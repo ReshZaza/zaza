@@ -20,6 +20,11 @@ for (const required of ['function getWalkCameraPose()', 'function setWalkView(mo
   if (!app.includes(required)) throw new Error('Missing explorer/process feature: ' + required);
 }
 console.log('Dual-view controls and connected process routes check passed.');
+if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)")) throw new Error('Explorer spawn must be inside the front hall aisle.');
+if (!app.includes("walkYaw=0;walkPitch=.02")) throw new Error('Explorer must face the front entrance on spawn.');
+if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
+if (!html.includes("app.js?v=20261214-06") || !html.includes("style.css?v=20261214-06")) throw new Error('Cache-busted assets are missing.');
+console.log('Explorer spawn, character articulation and cache-busting checks passed.');
 
 const assetFiles = [
   'aterro_sanitario.glb',
