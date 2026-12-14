@@ -6,8 +6,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
-const htmlIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((m) => m[1]));
-const jsIds = new Set([...app.matchAll(/\\$\\('([^']+)'\\)/g)].map((m) => m[1]));
+const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+const jsIds = new Set([...app.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]));
 const missingIds = [...jsIds].filter((id) => !htmlIds.has(id));
 if (missingIds.length) {
   throw new Error('Missing HTML element IDs referenced from app.js: ' + missingIds.join(', '));
@@ -32,7 +32,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-10") || !html.includes("style.css?v=20261214-10")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-11") || !html.includes("style.css?v=20261214-11")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
