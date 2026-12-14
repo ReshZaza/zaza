@@ -5,6 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (id) => document.getElementById(id);
 const host = $('scene');
+const partExplorerNode = $('part-explorer');
+const partExplorerHome = partExplorerNode?.parentNode;
+const partExplorerHomeNext = partExplorerNode?.nextSibling || null;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 120, 230);
@@ -86,6 +89,7 @@ const walkColliders=[];
 const npcActors=[];
 let playerAvatar=null,walkYaw=Math.PI,walkPitch=.12,jumpVelocity=0,jumpOffset=0,playerGrounded=true;
 let lastWalkAmount=0;
+let sceneFadeTargets=[],sceneFadeLabels=[],sceneFadeProgress=0,sceneFadeTransition=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
@@ -305,6 +309,7 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
     model.rotation.y=rotationY;
     env.add(model);
     loadedWorldAssets.push(model);
+    if(exploded)trackFadeRoot(model);
     if(linkedComponentId){
       const linked=components.find(c=>c.id===linkedComponentId);
       if(linked){
@@ -323,7 +328,7 @@ function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFa
   gltfLoader.load(url,gltf=>{
     const model=fitGLTFModel(gltf.scene,targetFootprint);
     model.position.add(v(...position));model.rotation.y=rotationY;env.add(model);
-    loadedWorldAssets.push(model);loadedWorldAssetCount++;
+    loadedWorldAssets.push(model);if(exploded)trackFadeRoot(model);loadedWorldAssetCount++;
     $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
   },undefined,error=>{
     console.warn('Remote GLB unavailable:',name,error);
@@ -350,7 +355,7 @@ function loadWorldAssets(){
     const file=actor.assetKind==='truck'?'caminhao_lixo':'carro';
     gltfLoader.load('./assets/3d/'+file+'.glb',gltf=>{
       const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.4:3.35);
-      actor.group.clear();actor.group.add(model);actor.modelLoaded=true;
+      actor.group.clear();actor.group.add(model);actor.modelLoaded=true;if(exploded)trackFadeRoot(model);
     },undefined,error=>console.warn('Vehicle model fallback:',file,error));
   });
 }
@@ -1007,10 +1012,12 @@ for(const c of components){
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function walkForwardVector(){
-  return new THREE.Vector3(0,0,1).applyQuaternion(playerAvatar.root.quaternion).setY(0).normalize();
+  // Local +Z is the explorer's face direction. Use the same heading as the camera for W/ArrowUp.
+  return new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
 }
 function walkRightVector(){
-  return new THREE.Vector3(1,0,0).applyQuaternion(playerAvatar.root.quaternion).setY(0).normalize();
+  // Local +X rotated by the same heading keeps D/ArrowRight on the visible camera-right side.
+  return new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();
 }
 function getWalkCameraPose(){
   playerAvatar.root.rotation.y=walkYaw;
@@ -1059,8 +1066,8 @@ function setWalkView(mode){
   updateWalkViewButtons();
   updateWalkCamera(0,true);
   setWalkHint(walkView==='first'
-    ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง'
-    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง');
+    ?'บุคคลที่ 1 · W/A/S/D หรือปุ่มลูกศรเดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง'
+    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D หรือปุ่มลูกศรเดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง');
 }
 function enterWalkMode(){
   if(walkMode)return;
@@ -1103,8 +1110,8 @@ function walkBlocked(x,z){
 }
 function moveWalkPlayer(dt,time){
   const locked=document.pointerLockElement===renderer.domElement;
-  const forwardInput=locked?((walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0)):0;
-  const sideInput=locked?((walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0)):0;
+  const forwardInput=locked?((walkKeys.has('KeyW')||walkKeys.has('ArrowUp')?1:0)-(walkKeys.has('KeyS')||walkKeys.has('ArrowDown')?1:0)):0;
+  const sideInput=locked?((walkKeys.has('KeyD')||walkKeys.has('ArrowRight')?1:0)-(walkKeys.has('KeyA')||walkKeys.has('ArrowLeft')?1:0)):0;
   const moving=forwardInput!==0||sideInput!==0;
   const length=Math.hypot(forwardInput,sideInput)||1;
   const sprint=walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight');
@@ -1187,12 +1194,17 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Digit1'){e.preventDefault();setWalkView('first');return;}
   if(e.code==='Digit3'){e.preventDefault();setWalkView('third');return;}
   if(e.code==='KeyV'){e.preventDefault();setWalkView(walkView==='first'?'third':'first');return;}
-  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(e.code)){
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space'].includes(e.code)){
     e.preventDefault();walkKeys.add(e.code);
   }
   if(e.code==='KeyE'){e.preventDefault();inspectInFront();}
 });
 window.addEventListener('keyup',e=>walkKeys.delete(e.code));
+window.addEventListener('keydown',e=>{
+  if(!exploded||walkMode)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();navigateExplodedComponent(-1);}
+  else if(e.key==='ArrowRight'){e.preventDefault();navigateExplodedComponent(1);}
+});
 
 // Inspector and navigation
 function setTab(name){
@@ -1301,9 +1313,17 @@ function renderParts(c){
 }
 function focusComponent(c){
   if(!c)return;
-  const target=c.group.getWorldPosition(new THREE.Vector3()).add(v(0,1,0));
+  c.group.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(c.group);
+  const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+  const target=sphere.center.clone();
+  const radius=Math.max(1.6,sphere.radius);
+  const distance=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.72;
+  const viewDirection=new THREE.Vector3(1,.68,1.22).normalize();
   controls.target.copy(target);
-  camera.position.copy(target.clone().add(v(5.8,4.4,7.2)));
+  camera.position.copy(target).addScaledVector(viewDirection,distance);
+  controls.minDistance=Math.max(2,radius*.72);
+  controls.maxDistance=Math.max(70,radius*10);
   controls.update();
 }
 function focusPart(p){
@@ -1319,16 +1339,107 @@ function selectComponent(c){
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
   setTab('components');
 }
+function trackFadeRoot(root,skipRoot=null){
+  const visit=node=>{
+    if(!node||node===skipRoot)return;
+    if(node.isMesh&&!node.userData.sceneFadeTracked){
+      const originalMaterial=node.material;
+      const sourceMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
+      const copies=sourceMaterials.map(source=>{
+        const clone=source.clone();
+        const baseOpacity=source.opacity??1;
+        clone.transparent=true;clone.depthWrite=false;clone.opacity=baseOpacity*(1-sceneFadeProgress);
+        return {clone,baseOpacity};
+      });
+      node.material=Array.isArray(originalMaterial)?copies.map(entry=>entry.clone):copies[0].clone;
+      sceneFadeTargets.push({node,originalMaterial,copies,castShadow:node.castShadow,receiveShadow:node.receiveShadow});
+      node.userData.sceneFadeTracked=true;
+      node.castShadow=false;node.receiveShadow=false;
+    }
+    node.children?.forEach(visit);
+  };
+  visit(root);
+}
+function captureExplodedScene(){
+  sceneFadeTargets=[];sceneFadeLabels=[];
+  trackFadeRoot(env);
+  trackFadeRoot(flowGroup);
+  trackFadeRoot(plant,selected?.group||null);
+  labelObjects.forEach(obj=>{
+    const element=obj.element;
+    sceneFadeLabels.push({element,opacity:element.style.opacity,transition:element.style.transition,baseOpacity:element.style.opacity===''?1:Number(element.style.opacity)});
+  });
+}
+function applySceneFade(progress){
+  sceneFadeProgress=THREE.MathUtils.clamp(progress,0,1);
+  sceneFadeTargets.forEach(entry=>entry.copies.forEach(material=>{
+    material.clone.opacity=material.baseOpacity*(1-sceneFadeProgress);
+  }));
+  sceneFadeLabels.forEach(entry=>{
+    entry.element.style.transition='none';
+    entry.element.style.opacity=String(entry.baseOpacity*(1-sceneFadeProgress));
+  });
+}
+function restoreSceneFade(){
+  sceneFadeTargets.forEach(entry=>{
+    entry.node.material=entry.originalMaterial;
+    entry.node.castShadow=entry.castShadow;entry.node.receiveShadow=entry.receiveShadow;
+    delete entry.node.userData.sceneFadeTracked;
+    entry.copies.forEach(material=>material.clone.dispose());
+  });
+  sceneFadeLabels.forEach(entry=>{
+    entry.element.style.opacity=entry.opacity;
+    entry.element.style.transition=entry.transition;
+  });
+  sceneFadeTargets=[];sceneFadeLabels=[];sceneFadeProgress=0;sceneFadeTransition=null;
+}
+function beginSceneFade(target,duration=.95){
+  if(target>0&&!sceneFadeTargets.length){captureExplodedScene();applySceneFade(0);}
+  if(!sceneFadeTargets.length)return;
+  sceneFadeTransition={from:sceneFadeProgress,to:target,elapsed:0,duration};
+}
+function updateSceneFade(dt){
+  if(!sceneFadeTransition)return;
+  const transition=sceneFadeTransition;
+  transition.elapsed+=dt;
+  const raw=Math.min(1,transition.elapsed/transition.duration);
+  const eased=raw*raw*(3-2*raw);
+  applySceneFade(THREE.MathUtils.lerp(transition.from,transition.to,eased));
+  if(raw>=1){
+    sceneFadeTransition=null;
+    if(transition.to===0)restoreSceneFade();
+  }
+}
+function restoreSceneFadeImmediately(){
+  if(sceneFadeTargets.length)restoreSceneFade();
+  else{sceneFadeProgress=0;sceneFadeTransition=null;}
+}
+function navigateExplodedComponent(direction){
+  if(!exploded||!selected)return;
+  const index=components.indexOf(selected);
+  const next=components[(index+direction+components.length)%components.length];
+  exitExploded(true);
+  enterExploded(next);
+}
+
 function enterExploded(c){
   c=c||selected||components[0];
   if(!c)return;
-  if(exploded)exitExploded();
+  if(exploded)exitExploded(true);
+  else if(sceneFadeTargets.length)restoreSceneFadeImmediately();
   selected=c;exploded=true;
-  components.forEach(item=>{item.group.visible=item===c;});
-  flowGroup.visible=false;
+  components.forEach(item=>{item.group.visible=true;});
+  flowGroup.visible=true;
+  beginSceneFade(1,1.05);
+  const workspace=document.querySelector('.workspace');
+  workspace?.classList.add('exploded-mode');
+  if(partExplorerNode)host.closest('.viewport')?.appendChild(partExplorerNode);
+  partExplorerNode?.classList.add('horizontal-explorer');
   $('exploded-hint').classList.remove('hidden');
   $('explodeButton').textContent='กลับสู่ภาพรวมอุปกรณ์';
   $('exploded-hint').querySelector('b').textContent='EXPLODED VIEW · '+c.title;
+  const currentIndex=components.indexOf(c)+1;
+  $('explodedIndex').textContent=String(currentIndex).padStart(2,'0')+' / '+String(components.length).padStart(2,'0');
   renderParts(c);
   c.parts.forEach((p,i)=>{
     const d=p.originalPosition.clone();const dir=new THREE.Vector3(d.x,d.y-.65,d.z);
@@ -1343,9 +1454,13 @@ function enterExploded(c){
   focusComponent(c);updateComponentPanel(c);
   $('sceneStatus').textContent='EXPLODED: '+c.id.toUpperCase();
   setTab('components');
+  requestAnimationFrame(resize);
 }
-function exitExploded(){
+function exitExploded(instantFade=false){
+  if(!exploded&&!sceneFadeTargets.length)return;
   exploded=false;selectedPart=null;
+  if(instantFade)restoreSceneFadeImmediately();
+  else if(sceneFadeTargets.length)beginSceneFade(0,.72);
   components.forEach(c=>{
     c.group.visible=true;
     c.parts.forEach(p=>{
@@ -1355,11 +1470,15 @@ function exitExploded(){
   });
   flowGroup.visible=true;
   $('exploded-hint').classList.add('hidden');
-  $('part-explorer').classList.add('hidden');
+  partExplorerNode?.classList.remove('horizontal-explorer');
+  partExplorerNode?.classList.add('hidden');
+  if(partExplorerHome&&partExplorerNode)partExplorerHome.insertBefore(partExplorerNode,partExplorerHomeNext);
+  document.querySelector('.workspace')?.classList.remove('exploded-mode');
   $('explodeButton').textContent='แยกชิ้นส่วนเพื่อสำรวจ';
   updatePartPanel(null);
   if(boxHelper){scene.remove(boxHelper);boxHelper=null;}
   $('sceneStatus').textContent='ASSEMBLED VIEW';
+  requestAnimationFrame(resize);
 }
 function setLabels(on){
   labelsOn=on;
@@ -1389,6 +1508,14 @@ function rotateSelectedPart(axis){
 document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotateSelectedPart(b.dataset.rotate)));
 
 document.addEventListener('click',(e)=>{
+  const explodedNav=e.target.closest('[data-exploded-nav]');
+  if(explodedNav){
+    const action=explodedNav.dataset.explodedNav;
+    if(action==='prev')navigateExplodedComponent(-1);
+    else if(action==='next')navigateExplodedComponent(1);
+    else if(action==='close')exitExploded();
+    return;
+  }
   const componentBtn=e.target.closest('[data-component]');
   if(componentBtn){const c=components.find(x=>x.id===componentBtn.dataset.component);if(c)selectComponent(c);return;}
   const guideBtn=e.target.closest('[data-guide]');
@@ -1461,6 +1588,7 @@ let frames=0,lastFps=performance.now();
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  updateSceneFade(dt);
   if(!walkMode)controls.update();
   if(walkTransition){
     walkTransition.elapsed+=dt;const raw=Math.min(1,walkTransition.elapsed/walkTransition.duration),eased=raw*raw*(3-2*raw);
