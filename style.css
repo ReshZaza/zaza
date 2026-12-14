@@ -161,9 +161,9 @@ button,a{font:inherit}button{cursor:pointer}.app-shell{height:100vh;min-height:6
 .walk-hud.mode-third .walk-crosshair{opacity:.28}
 .walk-hud.mode-first .walk-crosshair{opacity:1}
 .walk-hud.mode-first .walk-crosshair:before,.walk-hud.mode-first .walk-crosshair:after{opacity:.85}
-.scene.walking .scene-heading,.scene.walking .scene-legend{opacity:0;pointer-events:none}
-.scene.walking .scene-tools{opacity:.28}
-.scene.walking .scene-footer{opacity:.35}
+.viewport.walking .scene-heading,.viewport.walking .scene-legend{opacity:0;pointer-events:none}
+.viewport.walking .scene-tools{opacity:.28}
+.viewport.walking .scene-footer{opacity:.35}
 .walk-hud .walk-hint{max-width:min(650px,78vw)}
 @media(max-width:760px){
   .walk-mode-switch{top:10px;left:10px}
