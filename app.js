@@ -890,8 +890,8 @@ function setWalkView(mode){
   updateWalkViewButtons();
   updateWalkCamera(0,true);
   setWalkHint(walkView==='first'
-    ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ'
-    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
+    ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง'
+    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง');
 }
 function enterWalkMode(){
   if(walkMode)return;
@@ -994,8 +994,8 @@ document.addEventListener('pointerlockchange',()=>{
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement){
     setWalkHint(walkView==='first'
-      ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ'
-      :'บุคคลที่ 3 · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
+      ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง'
+      :'บุคคลที่ 3 · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง');
     $('sceneStatus').textContent=walkView==='first'?'FIRST PERSON · WALKING':'THIRD PERSON · WALKING';
   }else{
     walkKeys.clear();
