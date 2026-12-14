@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-22") || !html.includes("style.css?v=20261214-22")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-23") || !html.includes("style.css?v=20261214-23")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.28,engine:1.20,transformer:1.02}")) throw new Error('Equipment-specific proportional scale settings are missing.');
