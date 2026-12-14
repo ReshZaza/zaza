@@ -26,3 +26,16 @@ CC0 permits reuse, modification and redistribution without requiring attribution
 ## Scope note
 
 The imported models are for the surrounding city, landscape, landfill context and utility-site backdrop. The clickable process components (gas wells, header, blower, treatment equipment, flare, engine-generator and transformer) remain bespoke procedural models in this project. They are conceptual educational geometry, not vendor-specific CAD or construction-ready engineering drawings.
+
+
+## Additional CC0 models loaded from public GLB URLs
+These external GLBs are loaded at runtime from Mint's public asset host. Procedural fallbacks are created if a remote request fails.
+
+| Model | Source page | License | Use |
+|---|---|---|---|
+| Low Poly Factory Building | https://mint.gg/free-3d-models/low-poly-factory-building | CC0 1.0 | Main industrial building |
+| Low Poly Warehouse | https://mint.gg/free-3d-models/low-poly-warehouse | CC0 1.0 | Workshop / warehouse |
+| Industrial Cooling Tower | https://mint.gg/free-3d-models/cooling-tower | CC0 1.0 | Cooling tower cluster |
+| Low-Poly Grain Silo | https://mint.gg/free-3d-models/low-poly-farm-silo | CC0 1.0 | Storage silo pair |
+
+The source pages identify the models as CC0 1.0 Universal. The models are static display geometry. Remote delivery depends on the source host being reachable by the visitor's browser; fallback geometry is provided for the industrial set pieces.
