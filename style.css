@@ -219,3 +219,33 @@ button,a{font:inherit}button{cursor:pointer}.app-shell{height:100vh;min-height:6
 .process-tour-button:hover,.process-tour-button.active{background:rgba(88,224,179,.20);border-color:var(--mint);color:#e2fff5}
 .playback{gap:10px}
 @media(max-width:760px){.process-tour-button{font-size:8px;padding:6px 7px}.playback{gap:6px}}
+
+
+/* Cinematic process guide: current equipment and part description. */
+.process-tour-card{
+  position:absolute;z-index:4;left:30px;bottom:76px;width:min(520px,calc(100% - 60px));
+  max-height:43%;overflow:auto;padding:15px 17px 14px;
+  border:1px solid rgba(89,225,198,.38);border-left:3px solid #58e0b3;border-radius:9px;
+  background:linear-gradient(135deg,rgba(6,22,31,.94),rgba(7,30,38,.91));
+  box-shadow:0 14px 44px rgba(0,0,0,.38),0 0 24px rgba(67,218,190,.11);
+  backdrop-filter:blur(12px);pointer-events:none;
+  animation:tourCardIn .38s cubic-bezier(.2,.8,.2,1) both;
+}
+.process-tour-card.hidden{display:none}
+@keyframes tourCardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tour-card-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#72e5ca;font:700 9px Inter,'IBM Plex Sans Thai',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.tour-card-topline span:last-child{color:#9ab3c0;font-size:8px;white-space:nowrap}
+.process-tour-card h2{margin:8px 0 5px;color:#f0faf9;font-size:16px;line-height:1.4;font-weight:700}
+.process-tour-card>p{margin:0;color:#b1c5ce;font-size:11px;line-height:1.72}
+.tour-part-focus{margin-top:10px;padding:9px 11px 9px 12px;border:1px solid rgba(255,203,116,.23);border-left:2px solid #ffd278;border-radius:5px;background:rgba(255,207,125,.055)}
+.tour-part-focus small,.tour-part-focus b{display:block}
+.tour-part-focus small{font:700 8px Inter,'IBM Plex Sans Thai',sans-serif;letter-spacing:1px;color:#ffd278;margin-bottom:4px}
+.tour-part-focus b{font-size:12px;color:#fff0cf}
+.tour-part-focus p{margin:4px 0 0;color:#c1cbd0;font-size:10px;line-height:1.65}
+@media(max-width:760px){
+  .process-tour-card{left:10px;bottom:78px;width:calc(100% - 20px);max-height:38%;padding:11px 12px}
+  .process-tour-card h2{font-size:14px;margin:6px 0 4px}
+  .process-tour-card>p{font-size:10px}
+  .tour-part-focus{margin-top:7px;padding:7px 9px}
+  .tour-part-focus p{font-size:9px}
+}
