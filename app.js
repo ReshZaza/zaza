@@ -9,8 +9,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 68, 145);
 
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 240);
-camera.position.set(42, 35, 43);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
+camera.position.set(29, 25, 32);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
 renderer.shadowMap.enabled = true;
@@ -30,9 +30,9 @@ host.appendChild(labelRenderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=.055;
-controls.target.set(0,0.6,0);
-controls.minDistance=12;
-controls.maxDistance=100;
+controls.target.set(0,1.0,0);
+controls.minDistance=8;
+controls.maxDistance=78;
 controls.maxPolarAngle=Math.PI*.47;
 
 scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
@@ -127,20 +127,15 @@ function finishComponent(c,labelText,labelPos){
   label(c.group,labelText,labelPos);
 }
 function addGround(){
-  const ground=mesh(env,new THREE.PlaneGeometry(180,180),M.grass,[0,-.72,0],false);
-  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
-  // gentle terrain mounds around the outer city edge
-  for(let i=0;i<16;i++){
-    const x=Math.sin(i*9.13)*63,z=Math.cos(i*5.71)*61;
-    const h=3.5+(i%5)*.9;
-    sphere(env,[x,-.5+h*.18,z],[8+(i%4)*2,h,7+(i%3)*2],i%2?M.grass2:M.foliage,20);
-  }
-  // low rolling hills at the horizon
-  for(let i=0;i<9;i++){
-    const x=-64+i*16;const h=5+(i%3)*3;
-    sphere(env,[x,-1,-67],[12,h,14],i%2?M.grass2:M.foliage,20);
-  }
+  // Quiet, uncluttered site backdrop: keep the industrial hall as the clear focal point.
+  const ground=mesh(env,new THREE.PlaneGeometry(96,82),M.grass,[0,-.72,0],false);
+  ground.rotation.x=-Math.PI/2;
+  ground.receiveShadow=true;
+  const apron=mesh(env,new THREE.PlaneGeometry(49,38),M.concrete,[0,-.665,0],false);
+  apron.rotation.x=-Math.PI/2;
+  apron.receiveShadow=true;
 }
+
 function addTree(parent,x,z,s=1){
   const g=new THREE.Group();g.position.set(x,-.65,z);g.scale.setScalar(s);parent.add(g);
   cyl(g,[0,.9,0],.18,.24,1.8,M.bark,10);
@@ -311,21 +306,17 @@ function addPlantFoundation(){
   box(plant,[0,.075,-12.7],[40,.09,2.0],M.road,false);
   box(plant,[-20,.075,0],[2, .09,26],M.road,false);
   box(plant,[20,.075,0],[2,.09,26],M.road,false);
-  // Equipment pads
-  for(const a of [[-12,-4,10,8],[ -4,3,7,7],[5,3,11,8],[12,4,5,6],[11,-7,5,5]]){
-    box(plant,[a[0],.11,a[1]],[a[2],.18,a[3]],M.curb,false);
-  }
-  // Fence line with metal posts
-  for(let x=-20;x<=20;x+=2.5){
+  // Minimal perimeter fence: fewer posts keep the equipment silhouettes clear.
+  for(let x=-20;x<=20;x+=5){
     for(const z of [-14.7,14.7]){
       cyl(plant,[x,.85,z],.055,.055,1.6,M.steelDark,8);
-      if(x<20)pipe(plant,[x,.55,z],[Math.min(20,x+2.5),.55,z],.025,M.steel);
+      if(x<20)pipe(plant,[x,.55,z],[Math.min(20,x+5),.55,z],.025,M.steel);
     }
   }
-  for(let z=-14.7;z<=14.7;z+=2.5){
+  for(let z=-14.7;z<=14.7;z+=5){
     for(const x of [-20,20]){
       cyl(plant,[x,.85,z],.055,.055,1.6,M.steelDark,8);
-      if(z<14.7)pipe(plant,[x,.55,z],[x, .55,Math.min(14.7,z+2.5)],.025,M.steel);
+      if(z<14.7)pipe(plant,[x,.55,z],[x,.55,Math.min(14.7,z+5)],.025,M.steel);
     }
   }
   // Security gate
@@ -723,29 +714,7 @@ function addFacilityHall(){
   }
   box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.dark);
   box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.dark);
-  // Overhead gas and electrical service racks.
-  pipe(plant,[-10.4,4.65,-1.9],[8.2,4.65,-1.9],.12,M.gas);
-  pipe(plant,[8.2,4.65,-1.9],[18.8,4.65,-1.9],.10,M.pipe);
-  box(plant,[5,4.95,7.2],[27,.13,.72],M.steelDark);
-  for(let x=-8;x<=18;x+=2.6)box(plant,[x,4.86,7.2],[.08,.32,.08],M.steel);
-  // Lighting, crane rail, trolley and hook above the generator bay.
-  for(const x of [-7,0,7,14]){
-    const lamp=mesh(plant,new THREE.BoxGeometry(1.15,.12,.26),M.window,[x,5.48,1.1],false);
-    const glow=mat('#ffe5a6',.05,.25,'#ffe5a6');glow.emissiveIntensity=.5;lamp.material=glow;
-  }
-  box(plant,[10,5.05,4],[9,.22,.24],M.steel);
-  box(plant,[10,4.83,4],[.8,.18,.45],M.yellow);
-  pipe(plant,[10,4.78,4],[10,3.3,4],.045,M.steelDark);
-  // Service benches, inspection cabinet and electrical control console.
-  box(plant,[15.2,.72,-1.25],[3.0,.12,1.0],M.steelDark);
-  for(const x of [14.0,16.4])box(plant,[x,.38,-1.25],[.12,.68,.12],M.steel);
-  for(let i=0;i<3;i++){
-    box(plant,[14.1+i*.9,1.18,-1.62],[.72,.52,.08],M.dark);
-    box(plant,[14.1+i*.9,1.2,-1.57],[.62,.37,.025],M.power,false);
-  }
-  box(plant,[18.7,.8,-1.1],[1.1,1.6,.8],M.white);
-  box(plant,[18.7,1.1,-.67],[.85,.46,.04],M.glass,false);
-  for(let i=0;i<6;i++)box(plant,[18.2+(i%2)*.95,.55+Math.floor(i/2)*.16,-.66],[.12,.05,.025],i%2?M.red:M.green,false);
+  // Keep the open roof and machine bays visually clean; detailed cable trays and benches are omitted.
   // Cutaway internals exposed through translucent shells in the gas conditioning area.
   const treatment=components.find(c=>c.id==='treatment');
   if(treatment){
@@ -803,13 +772,9 @@ function addFacilityHall(){
 function addWorkerNPCs(){
   const staff=[
     {name:'Operator A',position:[-8.2,.1,5.7],yaw:Math.PI*.42,action:'valve',phase:.2},
-    {name:'Technician B',position:[2.0,.1,6.8],yaw:Math.PI*.9,action:'maintenance',phase:1.1},
-    {name:'Technician C',position:[8.0,.1,6.5],yaw:Math.PI*.9,action:'maintenance',phase:2.1},
+    {name:'Gas Technician',position:[2.0,.1,6.8],yaw:Math.PI*.9,action:'maintenance',phase:1.1},
     {name:'Engine Operator',position:[12.7,.1,6.5],yaw:Math.PI*.9,action:'clipboard',phase:2.8},
-    {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7},
-    {name:'Electrical Technician',position:[19.4,.1,5.7],yaw:Math.PI,action:'valve',phase:3.2},
-    {name:'Process Inspector',position:[-8.8,.1,-.9],yaw:Math.PI/2,action:'clipboard',phase:4.1},
-    {name:'Flare Technician',position:[15.4,.1,-9.8],yaw:-Math.PI/2,action:'maintenance',phase:5.0}
+    {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7}
   ];
   for(const spec of staff){
     const actor=createHumanoid({bodyMat:M.white,vestMat:M.orange,helmetMat:M.yellow,action:spec.action,phase:spec.phase});
@@ -828,9 +793,11 @@ function addWorkerNPCs(){
 
 
 // Build the site and all functional equipment
-addGround();addRoadsAndCity();createTraffic();loadWorldAssets();addPlantFoundation();
+addGround();addPlantFoundation();
 buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
 addFacilityHall();addWorkerNPCs();
+// Make the seven process units more legible without changing their floor positions.
+components.forEach(component=>component.group.scale.setScalar(1.12));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
 playerAvatar.root.position.set(5,.1,12.5);playerAvatar.root.rotation.y=Math.PI;playerAvatar.root.visible=false;
 // Coarse equipment footprints keep the avatar from walking through the machinery meshes.
@@ -847,7 +814,7 @@ for(const x of [-17,-10,-3,4,11,18]){
   cyl(lamp,[0,2,0],.055,.07,4,M.steelDark,10);pipe(lamp,[0,3.9,0],[.55,4.1,0],.04,M.steelDark);
   sphere(lamp,[.55,4.07,0],[.19,.09,.16],M.window,12);
 }
-for(let i=0;i<14;i++)addTree(env,-22+(i%7)*7, i<7?-28:28, .75+(i%3)*.08);
+// No decorative tree row around the process hall; keep the engineering equipment unobstructed.
 
 // Process flow pipes and particle streams
 // Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
@@ -1167,14 +1134,14 @@ function focusComponent(c){
   if(!c)return;
   const target=c.group.getWorldPosition(new THREE.Vector3()).add(v(0,1,0));
   controls.target.copy(target);
-  camera.position.copy(target.clone().add(v(8,6,10)));
+  camera.position.copy(target.clone().add(v(5.8,4.4,7.2)));
   controls.update();
 }
 function focusPart(p){
   if(!p)return;
   const target=p.group.getWorldPosition(new THREE.Vector3());
   controls.target.copy(target);
-  camera.position.copy(target.clone().add(v(5,3.5,6)));
+  camera.position.copy(target.clone().add(v(3.8,2.8,4.8)));
   controls.update();
 }
 function selectComponent(c){
@@ -1229,7 +1196,7 @@ function setLabels(on){labelsOn=on;labelObjects.forEach(o=>o.element.style.displ
 function setView(which){
   if(which==='top'){camera.position.set(0,65,.1);controls.target.set(0,0,0);}
   else if(which==='side'){camera.position.set(0,16,68);controls.target.set(0,1,0);}
-  else{camera.position.set(42,35,43);controls.target.set(0,.6,0);}
+  else{camera.position.set(29,25,32);controls.target.set(0,1.0,0);}
   controls.update();
 }
 function nextTour(){
@@ -1305,7 +1272,7 @@ function addSelectionHelper(){
 }
 
 // update the initial inspector and simulation
-updateMetrics();updateComponentPanel(null);
+setLabels(false);updateMetrics();updateComponentPanel(null);
 
 // Viewport sizing and animation
 const clock=new THREE.Clock();
