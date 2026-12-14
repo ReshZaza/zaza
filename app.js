@@ -771,7 +771,8 @@ function addWorkerNPCs(){
     {name:'Engine Operator',position:[12.7,.1,6.5],yaw:Math.PI*.9,action:'clipboard',phase:2.8},
     {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7},
     {name:'Electrical Technician',position:[19.4,.1,5.7],yaw:Math.PI,action:'valve',phase:3.2},
-    {name:'Process Inspector',position:[-8.8,.1,-.9],yaw:Math.PI/2,action:'clipboard',phase:4.1}
+    {name:'Process Inspector',position:[-8.8,.1,-.9],yaw:Math.PI/2,action:'clipboard',phase:4.1},
+    {name:'Flare Technician',position:[15.4,.1,-9.8],yaw:-Math.PI/2,action:'maintenance',phase:5.0}
   ];
   for(const spec of staff){
     const actor=createHumanoid({bodyMat:M.white,vestMat:M.orange,helmetMat:M.yellow,action:spec.action,phase:spec.phase});
@@ -795,6 +796,13 @@ buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();b
 addFacilityHall();addWorkerNPCs();
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
 playerAvatar.root.position.set(5,.1,12.5);playerAvatar.root.rotation.y=Math.PI;playerAvatar.root.visible=false;
+// Coarse equipment footprints keep the avatar from walking through the machinery meshes.
+plant.updateMatrixWorld(true);
+for(const component of components){
+  if(component.id==='pipe')continue;
+  const bounds=new THREE.Box3().setFromObject(component.group);
+  if(!bounds.isEmpty())walkColliders.push({minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z});
+}
 
 // Service gantries, lights and small safety signs add scale to the plant scene
 for(const x of [-17,-10,-3,4,11,18]){
@@ -889,7 +897,7 @@ function enterWalkMode(){
   walkView='third';
   playerAvatar.root.position.set(5,walkFloorHeight(5,12.5),12.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
-  controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.classList.add('walking');
+  controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
   camera.fov=55;camera.updateProjectionMatrix();
   updateWalkViewButtons();
   setWalkHint('คลิกในฉากเพื่อเริ่มควบคุม · เลือกมุมมองบุคคลที่ 1 หรือ 3 ได้จากมุมซ้ายบน');
@@ -903,7 +911,7 @@ function exitWalkMode(){
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
   walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;
-  $('walk-hud').classList.add('hidden');host.classList.remove('walking');controls.enabled=true;
+  $('walk-hud').classList.add('hidden');host.closest('.viewport')?.classList.remove('walking');controls.enabled=true;
   if(walkReturn){
     camera.position.copy(walkReturn.position);camera.quaternion.copy(walkReturn.quaternion);
     camera.fov=walkReturn.fov;controls.target.copy(walkReturn.target);walkReturn=null;
