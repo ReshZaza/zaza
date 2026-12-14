@@ -662,8 +662,8 @@ function addFacilityHall(){
   // Rear opening connects the process hall to the outdoor flare pad.
   addWalkWall(-5.5,-4,28,.42);
   addWalkWall(18.5,-4,6,.42);
-  addWalkWall(-12.025,10,14.95,.42);
-  addWalkWall(18.025,10,7.0,.42);
+  addWalkWall(-8.5,10,11,.42);
+  addWalkWall(14.5,10,14,.42);
   // Entrance frame and open double-door threshold.
   box(plant,[2.05,2.55,10],[.22,5.1,.55],M.white);
   box(plant,[7.95,2.55,10],[.22,5.1,.55],M.white);
