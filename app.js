@@ -884,6 +884,7 @@ function updateWalkViewButtons(){
 function setWalkView(mode){
   if(!walkMode||!['first','third'].includes(mode))return;
   walkView=mode;
+  playerAvatar.root.rotation.y=walkYaw;
   playerAvatar.root.visible=walkView==='third';
   camera.fov=walkView==='first'?72:55;
   camera.updateProjectionMatrix();
@@ -1007,7 +1008,7 @@ document.addEventListener('mousemove',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
   walkYaw+=e.movementX*.0025;
   walkPitch=Math.max(-.45,Math.min(.62,walkPitch-e.movementY*.0018));
-  if(walkView==='third')playerAvatar.root.rotation.y=walkYaw;
+  playerAvatar.root.rotation.y=walkYaw;
 });
 document.addEventListener('pointerdown',e=>{
   if(walkMode&&document.pointerLockElement===renderer.domElement&&!host.contains(e.target)&&!e.target.closest('#walk-hud'))document.exitPointerLock();
