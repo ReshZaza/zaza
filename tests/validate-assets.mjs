@@ -39,7 +39,7 @@ if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must 
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
 if (!html.includes("app.js?v=20261214-17") || !html.includes("style.css?v=20261214-17")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
-if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=walkView==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
+if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
 if (!app.includes("return walkForward.set(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();") || !app.includes("return walkRight.set(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();")) throw new Error('Third-person walk camera must not feed its smoothed quaternion back into movement heading.');
