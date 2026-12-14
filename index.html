@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08131c">
+<title>Landfill Gas to Energy | 3D Engineering Demo</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main class="app-shell">
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · ENGINEERING DEMO</small></span></a>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE MODEL</span><i></i><span>REV 01 · TH</span></div>
+  <div class="top-right"><span class="confidential">CONCEPT MODEL</span></div>
+</header>
+<section class="workspace">
+  <aside class="tool-rail" aria-label="เครื่องมือโมเดล">
+    <button class="rail-button active" data-action="overview" title="ภาพรวม"><span>⌂</span><small>ภาพรวม</small></button>
+    <button class="rail-button" data-action="explode" title="แยกชุดอุปกรณ์"><span>⤢</span><small>แยกชุด</small></button>
+    <button class="rail-button" data-action="labels" title="ป้ายกำกับ"><span>⌖</span><small>ป้ายชื่อ</small></button>
+    <div class="rail-divider"></div>
+    <button class="rail-button" data-action="tour" title="นำชม"><span>▷</span><small>นำชม</small></button>
+    <button class="rail-button" data-action="reset" title="รีเซ็ตมุมมอง"><span>⟳</span><small>รีเซ็ต</small></button>
+  </aside>
+  <section class="viewport">
+    <div id="scene" class="scene" aria-label="โมเดลโรงงานสามมิติ"></div>
+    <div class="scene-vignette"></div>
+    <div class="scene-heading"><span class="eyebrow">PROCESS MODEL / LFG-01</span><h1>ระบบผลิตพลังงานจากก๊าซหลุมฝังกลบ</h1><p>คลิกอุปกรณ์เพื่อดูรายละเอียด · ลากเพื่อหมุน · เลื่อนเพื่อซูม</p></div>
+    <div class="scene-tools"><button class="small-tool" data-action="top">TOP</button><button class="small-tool" data-action="side">SIDE</button><button class="small-tool" data-action="reset">FIT</button></div>
+    <div class="scene-legend"><span><i class="legend-dot gas"></i> ก๊าซชีวภาพ</span><span><i class="legend-dot power"></i> พลังงานไฟฟ้า</span><span><i class="legend-dot flare"></i> ก๊าซส่วนเกิน</span></div>
+    <div class="scene-footer"><span>แบบจำลองเชิงแนวคิด · ไม่ใช่แบบก่อสร้าง</span><span id="sceneStatus">SIMULATION READY</span></div>
+    <div id="loading" class="loading">กำลังสร้างโมเดล 3 มิติ…</div>
+  </section>
+  <aside class="info-panel">
+    <div class="panel-topline"><span>COMPONENT INSPECTOR</span><span class="panel-index" id="panelIndex">01 / 07</span></div>
+    <div class="selected-type" id="detailTag">SYSTEM OVERVIEW</div>
+    <h2 id="detailTitle">ภาพรวมระบบ</h2>
+    <p class="detail-summary" id="detailSummary">เลือกอุปกรณ์บนโมเดลเพื่อเรียนรู้หน้าที่และลำดับการทำงานของระบบ</p>
+    <div class="detail-divider"></div>
+    <div class="detail-section"><div class="section-label">หน้าที่หลัก <span>FUNCTION</span></div><p id="detailFunction">รวบรวมก๊าซจากการย่อยสลายขยะ แล้วปรับปรุงคุณภาพก่อนนำไปใช้กับเครื่องยนต์ผลิตไฟฟ้า</p></div>
+    <div class="detail-section"><div class="section-label">อุปกรณ์สำคัญ <span>KEY EQUIPMENT</span></div><ul id="detailEquipment"><li>บ่อดักก๊าซและท่อรวบรวม</li><li>ชุดปรับปรุงคุณภาพก๊าซ</li><li>เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า</li></ul></div>
+    <div class="detail-section"><div class="section-label">ข้อมูลสาธิต <span>SIMULATED DATA</span></div>
+      <div class="metric-grid"><div class="metric"><span id="metricOneLabel">อัตราการไหล</span><b id="metricOne">680</b><small id="metricOneUnit">Nm³/h</small></div><div class="metric"><span id="metricTwoLabel">ความดัน</span><b id="metricTwo">4.8</b><small id="metricTwoUnit">kPa</small></div></div>
+      <p class="simulation-note">ค่าตัวอย่างเพื่อการนำเสนอเท่านั้น ไม่ใช่ค่าปฏิบัติการของโรงงานจริง</p>
+    </div>
+    <div class="detail-actions"><button class="outline-button" data-action="explode">แยกชิ้นส่วน</button><button class="solid-button" data-action="tour">นำชมระบบถัดไป <span>→</span></button></div>
+  </aside>
+</section>
+<footer class="control-bar">
+  <div class="process-state"><span class="state-light"></span><span id="processLabel">พร้อมสาธิตกระบวนการ</span></div>
+  <div class="timeline"><span>LANDFILL</span><div class="timeline-track"><b id="timelineProgress"></b></div><span>POWER</span></div>
+  <div class="playback"><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
+</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
