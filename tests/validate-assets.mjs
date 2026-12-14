@@ -98,7 +98,7 @@ for (const file of assetFiles) {
 if (html.includes('data-walk-view="first" data-action=') || html.includes('data-walk-view="third" data-action=')) throw new Error('Walk view buttons must use their explicit data-walk-view mapping only.');
 if (!app.includes("button.addEventListener('click',()=>setWalkView(button.dataset.walkView))")) throw new Error('Walk view buttons must map directly to their declared first/third mode.');
 if (!app.includes("if(!walkMode)return;\n  // View selection is always available while walking; only movement requires pointer lock.")) throw new Error('1st/3rd person keyboard selection must work without pointer lock.');
-if (!app.includes("camera.lookAt(controls.target);\n  // OrbitControls is intentionally not updated during the tour")) throw new Error('Process camera must remain under tour control during machine explanation.');
+if (!app.includes("camera.lookAt(controls.target);\n  }\n  // OrbitControls is intentionally not updated during the tour")) throw new Error('Process camera must remain under tour control during machine explanation.');
 if (!app.includes("s.duration=2.7") || !app.includes("s.phase='collapse'")) throw new Error('The process tour must explain every part before collapsing and zooming out.');
 if (!app.includes("s.phase='move';s.elapsed=0;s.duration=1.9;") || !app.includes("s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();")) throw new Error('Each equipment tour must move directly to one inspection camera position.');
 if (app.includes("s.phase='approach'") || app.includes("s.phase='zoom-out'") || app.includes("s.wide=getTourPose")) throw new Error('The process tour must not double-zoom or zoom out between part explanations.');
