@@ -216,7 +216,7 @@ for(let i=0;i<8;i++)makeParticle(powerCurve,'#72c4ff',.07,i/8);
 for(let i=0;i<6;i++)makeParticle(flareCurve,'#ff8a59',.045,i/6);
 
 // Place major groups across plant footprint
-const layout={landfill:[-6.6,0,-1],pipe:[-2.8,0,.2],blower:[-.2,0,-.6],treatment:[2.2,0,2.1],flare:[6.7,0,-3.6],engine:[5.3,0,2.1],transformer:[8.2,0,-.3]};
+const layout={landfill:[0,0,0],pipe:[0,0,0],blower:[-.2,0,-.6],treatment:[2.2,0,2.1],flare:[6.7,0,-3.6],engine:[5.3,0,2.1],transformer:[8.2,0,-.3]};
 for(const c of components){c.group.position.add(v(...layout[c.id]));c.original=c.group.position.clone();c.group.traverse(o=>{if(o.isMesh&&o.material?.emissiveIntensity!==undefined)o.material=o.material.clone()})}
 
 function updatePanel(c){
