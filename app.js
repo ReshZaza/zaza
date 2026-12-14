@@ -1348,8 +1348,8 @@ function trackFadeRoot(root,skipRoot=null){
       const copies=sourceMaterials.map(source=>{
         const clone=source.clone();
         const baseOpacity=source.opacity??1;
-        clone.transparent=true;clone.depthWrite=false;clone.opacity=baseOpacity*(1-sceneFadeProgress);
-        return {clone,baseOpacity};
+        clone.transparent=true;clone.depthWrite=source.depthWrite;clone.opacity=baseOpacity*(1-sceneFadeProgress);
+        return {clone,baseOpacity,baseDepthWrite:source.depthWrite};
       });
       node.material=Array.isArray(originalMaterial)?copies.map(entry=>entry.clone):copies[0].clone;
       sceneFadeTargets.push({node,originalMaterial,copies,castShadow:node.castShadow,receiveShadow:node.receiveShadow});
@@ -1374,6 +1374,7 @@ function applySceneFade(progress){
   sceneFadeProgress=THREE.MathUtils.clamp(progress,0,1);
   sceneFadeTargets.forEach(entry=>entry.copies.forEach(material=>{
     material.clone.opacity=material.baseOpacity*(1-sceneFadeProgress);
+    material.clone.depthWrite=sceneFadeProgress<.002?material.baseDepthWrite:false;
   }));
   sceneFadeLabels.forEach(entry=>{
     entry.element.style.transition='none';
