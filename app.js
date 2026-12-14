@@ -739,8 +739,10 @@ function animate(){
       a.group.position.set(point.x,-.49,point.z);
       a.group.rotation.y=Math.atan2(tangent.x,tangent.z);
     });
-    components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
-    components.find(c=>c.id==='engine')?.spinPart?.group.rotateZ(dt*1.2);
+    if(!exploded){
+      components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
+      components.find(c=>c.id==='engine')?.spinPart?.group.rotateZ(dt*1.2);
+    }
   }
   components.forEach(c=>c.parts.forEach(p=>{
     if(p.targetPosition)p.group.position.lerp(p.targetPosition,1-Math.pow(.002,dt));
