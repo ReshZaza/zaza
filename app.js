@@ -886,22 +886,31 @@ function buildFlare(){
     'เผาทำลายก๊าซส่วนเกินหรือก๊าซที่ไม่สามารถส่งเข้าเครื่องยนต์ได้ในช่วงที่ระบบไม่พร้อมใช้งาน เพื่อช่วยลดการปล่อยมีเทนโดยตรง',
     'ท่อส่งก๊าซเข้าสู่หัวเผา มีระบบจุดติดไฟและอุปกรณ์ตรวจจับเปลวไฟ ระบบจริงต้องออกแบบตามมาตรฐานความปลอดภัยและข้อกำหนดสิ่งแวดล้อม',
     {a:'13',b:'900'},[12,0,-8]);
-  const foundation=part(c,'foundation','ฐานคอนกรีตและสมอยึด','ฐานรับแรงจากปล่องและลวดสลิงยึดโยง ป้องกันการโคลงจากลม',[0,.2,0]);
-  cyl(foundation.group,[0,.27,0],.95,.95,.48,M.concrete,32);
-  const stack=part(c,'stack','ปล่อง Flare','ปล่องยกหัวเผาสูงจากพื้นเพื่อให้เกิดการเผาไหม้อย่างเหมาะสม', [0,2.5,0]);
-  cyl(stack.group,[0,0,0],.24,.29,4.7,M.steel,24);
-  cyl(stack.group,[0,2.35,0],.32,.26,.3,M.steelDark,24);
-  const burner=part(c,'burner','หัวเผาและ Pilot Burner','หัวจ่ายก๊าซและชุด Pilot ใช้จุดติดไฟและรักษาเปลวไฟตามการควบคุมระบบ',[0,5.0,0]);
-  cyl(burner.group,[0,0,0],.34,.25,.35,M.steelDark,24);
-  const flame=sphere(burner.group,[0,.8,0],[.25,.75,.25],mat('#ff8e3b',.05,.28,'#ff5a18'),20);
-  const flame2=sphere(burner.group,[0,.65,.02],[.12,.48,.12],mat('#ffdc7a',0,.2,'#ffb52c'),18);
+  const foundation=part(c,'foundation','ฐานคอนกรีตและสมอยึด','ฐานคอนกรีตเสริมเหล็กพร้อมแผ่นฐานและสมอยึดขนาดใหญ่ รองรับปล่อง Flare สูงแบบอุตสาหกรรม',[0,.2,0]);
+  cyl(foundation.group,[0,.27,0],1.55,1.55,.62,M.concrete,40);
+  cyl(foundation.group,[0,.60,0],1.02,1.02,.16,M.steelDark,32);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*1.18,z=Math.sin(a)*1.18;cyl(foundation.group,[x,.69,z],.11,.11,.18,M.steel,12);}
+  const stack=part(c,'stack','ปล่อง Flare สูงและปลอกทนความร้อน','ปล่องเหล็กอุตสาหกรรมยกก๊าซขึ้นไปเผาไหม้ในระดับสูง พร้อมปลอกและขอบเสริมความแข็งแรง',[0,6.15,0]);
+  cyl(stack.group,[0,0,0],.36,.43,11.7,M.steel,32);
+  cyl(stack.group,[0,-5.78,0],.49,.49,.32,M.steelDark,32);
+  cyl(stack.group,[0,0,0],.47,.47,.12,M.steelDark,32);
+  for(const y of [-4.5,-1.5,1.5,4.5]){const ring=cyl(stack.group,[0,y,0],.405,.405,.10,M.steelDark,32);}
+  const ladder=part(c,'ladder','บันไดตรวจสอบปล่อง','บันไดแนวดิ่งและห่วงป้องกันตกสำหรับงานตรวจสอบและบำรุงรักษา',[.48,6.0,0]);
+  for(const x of [-.22,.22])pipe(ladder.group,[x,-5.7,0],[x,5.6,0],.035,M.yellow);
+  for(let y=-5.4;y<=5.2;y+=.48)pipe(ladder.group,[-.22,y,0],[.22,y,0],.024,M.steelDark);
+  const burner=part(c,'burner','หัวเผาและ Pilot Burner','ชุดหัวเผาก๊าซและหัวจุด Pilot ขนาดอุตสาหกรรม พร้อมปลายหัวเผาและอุปกรณ์จุดติดไฟ',[0,12.15,0]);
+  cyl(burner.group,[0,0,0],.56,.43,.55,M.steelDark,32);
+  cyl(burner.group,[0,.30,0],.34,.30,.22,M.steel,24);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;pipe(burner.group,[Math.cos(a)*.38,-.10,Math.sin(a)*.38],[Math.cos(a)*.38,.50,Math.sin(a)*.38],.045,M.yellow);}
+  const flame=sphere(burner.group,[0,1.0,0],[.43,1.75,.43],mat('#ff8e3b',.05,.28,'#ff5a18'),24);
+  const flame2=sphere(burner.group,[0,.86,.025],[.22,1.18,.22],mat('#ffdc7a',0,.2,'#ffb52c'),20);
   c.flame=flame;c.flameInner=flame2;
-  const guys=part(c,'guys','ลวดสลิงยึดโยง','ลวดสลิงกระจายแรงและยึดปล่องกับสมอรอบฐาน',[0,2.2,0]);
-  for(let i=0;i<4;i++){const a=i*Math.PI/2;pipe(guys.group,[0,1.6,0],[Math.cos(a)*1.45,-1.5,Math.sin(a)*1.45],.025,M.white);}
-  const gasline=part(c,'gasline','ท่อป้อนก๊าซและวาล์วนิรภัย','ท่อป้อนก๊าซมีวาล์วตัดฉุกเฉินและอุปกรณ์ตรวจวัดตามการออกแบบจริง',[0,.8,1]);
-  pipe(gasline.group,[-2,0,0],[-.2,0,0],.09,M.pipe);
-  cyl(gasline.group,[-1.1,.14,0],.22,.22,.3,M.red,20);
-  finishComponent(c,'05  GAS FLARE',[0,6.3,0]);return c;
+  const guys=part(c,'guys','ลวดสลิงยึดโยงหลายทิศทาง','ลวดสลิงเหล็กหลายแนวช่วยรับแรงลมและรักษาเสถียรภาพของปล่องสูง โดยยึดกับสมอรอบฐาน',[0,6.0,0]);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;pipe(guys.group,[0,5.7,0],[Math.cos(a)*3.8,-5.65,Math.sin(a)*3.8],.035,M.white);}
+  const gasline=part(c,'gasline','ท่อป้อนก๊าซและวาล์วนิรภัย','ท่อป้อนก๊าซขนาดใหญ่พร้อมวาล์วตัดฉุกเฉินและอุปกรณ์ตรวจวัดก่อนส่งเข้าหัวเผา',[0,.9,1.25]);
+  pipe(gasline.group,[-3,0,0],[-.35,0,0],.13,M.pipe);
+  cyl(gasline.group,[-1.55,.20,0],.30,.30,.42,M.red,24);
+  finishComponent(c,'05  GAS FLARE',[0,15.0,0]);return c;
 }
 function buildEngine(){
   const c=makeComponent('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION',
@@ -1304,7 +1313,7 @@ addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
 buildLandfill();addLandfillYard();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
 addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();
 // Make the seven process units more legible without changing their floor positions.
-const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.28,engine:1.20,transformer:1.02};
+const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.18,engine:1.20,transformer:1.02};
 components.forEach(component=>component.group.scale.setScalar(equipmentScale[component.id]??1.0));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
 playerAvatar.root.position.set(5,.1,12.5);playerAvatar.root.rotation.y=Math.PI;playerAvatar.root.visible=false;
