@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07131d">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=20261214-06">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -14,7 +14,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 05 · DUAL VIEW EXPLORER</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 06 · WALK CAMERA FIX</span></div>
   <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span><button class="walk-launch" data-action="walk">เข้าโหมดสำรวจ <small>FIRST / THIRD PERSON</small></button></div>
 </header>
 
@@ -42,7 +42,7 @@
         <button type="button" data-walk-view="third" data-action="view-third" class="active">บุคคลที่ 3</button>
       </div>
       <div class="walk-crosshair"></div>
-      <div class="walk-hint"><b>FACTORY EXPLORER · FIRST / THIRD PERSON</b><span id="walkHint">คลิกในฉากเพื่อเริ่มควบคุม · กด V หรือ 1 / 3 เพื่อสลับมุมมอง</span></div>
+      <div class="walk-hint"><b>FACTORY EXPLORER · FIRST / THIRD PERSON</b><span id="walkHint">เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · กด V หรือ 1 / 3 เพื่อสลับมุมมอง</span></div>
       <button class="walk-interact" data-action="walk-interact">E · สำรวจเครื่องจักร</button>
       <button class="walk-exit" data-action="walk-exit">ออกจากโหมดเดิน ×</button>
     </div>
@@ -129,6 +129,6 @@
   <div class="playback"><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=20261214-06"></script>
 </body>
 </html>
