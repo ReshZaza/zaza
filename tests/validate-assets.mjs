@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-18") || !html.includes("style.css?v=20261214-18")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-19") || !html.includes("style.css?v=20261214-19")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
@@ -103,5 +103,12 @@ if (!app.includes("s.duration=2.7") || !app.includes("s.phase='collapse'")) thro
 if (!app.includes("s.phase='move';s.elapsed=0;s.duration=1.9;") || !app.includes("s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();")) throw new Error('Each equipment tour must move directly to one inspection camera position.');
 if (app.includes("s.phase='approach'") || app.includes("s.phase='zoom-out'") || app.includes("s.wide=getTourPose")) throw new Error('The process tour must not double-zoom or zoom out between part explanations.');
 if (!app.includes("if(!walkMode&&!processTour)controls.update();")) throw new Error('OrbitControls must not compete with the process-tour camera tween.');
+if (!app.includes("if(s.phase==='move'||s.phase==='return'){")) throw new Error('The camera may move only when entering a machine or returning to the overview.');
+const tourUpdate = app.slice(app.indexOf("function updateProcessTour(dt)"), app.indexOf("\nfunction rotateSelectedPart", app.indexOf("function updateProcessTour(dt)")));
+const cameraGate = tourUpdate.indexOf("if(s.phase==='move'||s.phase==='return'){");
+const cameraTween = tourUpdate.indexOf("camera.position.lerpVectors");
+const cameraGateEnd = tourUpdate.indexOf("\n  }\n  // OrbitControls", cameraGate);
+if (cameraGate < 0 || cameraTween < cameraGate || cameraTween > cameraGateEnd) throw new Error('Camera interpolation must stay inside the move/return phase gate.');
+if (!tourUpdate.includes("Keep the camera at the same close-up for every part.")) throw new Error('Part explanations must retain one fixed inspection camera position.');
 
 if (!app.includes("อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length")) throw new Error('Part-by-part explanation progress must be shown.');
