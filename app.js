@@ -91,6 +91,7 @@ let playerAvatar=null,walkYaw=Math.PI,walkPitch=.12,jumpVelocity=0,jumpOffset=0,
 let lastWalkAmount=0;
 let sceneFadeTargets=[],sceneFadeLabels=[],sceneFadeProgress=0,sceneFadeTransition=null;
 let landfillDumpSystem=null,processTour=null;
+let tourComponentHelper=null,tourPartHelper=null,tourLight=null,tourHalo=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
@@ -621,13 +622,13 @@ function buildBlower(){
   cyl(motor.group,[0,.45,0],.58,.58,1.65,M.blue,32).rotation.z=Math.PI/2;
   for(let i=0;i<8;i++){const x=-.72+i*.2;box(motor.group,[x,.46,0],[.06,.7,1.0],M.steel);}
   cyl(motor.group,[.95,.45,0],.15,.15,.35,M.steel).rotation.z=Math.PI/2;
-  const casing=part(c,'casing','ตัวเรือน Blower','ตัวเรือนปิดชุดใบพัด/โรเตอร์ ช่วยนำก๊าซผ่านช่องดูดและช่องจ่าย', [.8,.95,0]);
+  const casing=part(c,'casing','ตัวเรือน Blower','ตัวเรือนและหน้าแปลนจัดแนวร่วมแกนกับมอเตอร์ เพื่อครอบชุดโรเตอร์และนำก๊าซผ่านช่องดูด/จ่าย',[.55,.95,0]);
   cyl(casing.group,[0,.55,0],.82,.82,1.05,M.tank,40).rotation.z=Math.PI/2;
-  const face=cyl(casing.group,[0,.55,.56],.61,.61,.1,M.steelDark,36);face.rotation.x=Math.PI/2;
-  const impeller=part(c,'impeller','โรเตอร์และใบพัด','ชิ้นส่วนหมุนสร้างการเคลื่อนที่ของก๊าซภายในตัวเรือน ในแบบจริงต้องเลือกตามชนิด Blower และ curve ผู้ผลิต',[.8,.95,.1]);
-  const rotor=cyl(impeller.group,[0,.55,.64],.34,.34,.2,M.yellow,28);rotor.rotation.x=Math.PI/2;
-  const fanHub=cyl(impeller.group,[0,.55,.78],.13,.13,.12,M.steelDark,24);fanHub.rotation.x=Math.PI/2;
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;const b=box(impeller.group,[Math.cos(a)*.22,.55+Math.sin(a)*.22,.82],[.3,.06,.05],M.yellow);b.rotation.z=a;}
+  const face=cyl(casing.group,[-.53,.55,0],.61,.61,.10,M.steelDark,36);face.rotation.z=Math.PI/2;
+  const impeller=part(c,'impeller','โรเตอร์และใบพัด','โรเตอร์วางร่วมแกนกับเพลามอเตอร์ หมุนภายในตัวเรือนเพื่อเพิ่มแรงดันและส่งก๊าซไปยังท่อจ่าย',[.55,.95,0]);
+  const rotor=cyl(impeller.group,[0,.55,0],.34,.34,.20,M.yellow,28);rotor.rotation.z=Math.PI/2;
+  const fanHub=cyl(impeller.group,[.14,.55,0],.13,.13,.12,M.steelDark,24);fanHub.rotation.z=Math.PI/2;
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const blade=box(impeller.group,[.08,.55+Math.cos(a)*.22,Math.sin(a)*.22],[.28,.055,.07],M.yellow);blade.rotation.x=a;}
   const instrument=part(c,'instrument','เกจและวาล์วกันกลับ','Pressure gauge และ Check valve ใช้ตรวจสอบสภาพการเดินระบบและป้องกันการไหลย้อนกลับ',[0,1.95,.95]);
   cyl(instrument.group,[0,.2,0],.22,.22,.13,M.steel,20).rotation.x=Math.PI/2;
   cyl(instrument.group,[0,.47,0],.17,.17,.08,M.white,20).rotation.x=Math.PI/2;
@@ -698,10 +699,13 @@ function buildEngine(){
   const block=part(c,'block','เสื้อสูบและชุดเครื่องยนต์','ส่วนเครื่องยนต์หลัก ประกอบด้วยเสื้อสูบ ฝาสูบ และระบบวาล์ว รับพลังงานจากการเผาไหม้ของก๊าซ',[ -1.0,1.0,0]);
   box(block.group,[0,.5,0],[3.0,1.2,2.05],M.red);
   for(let i=0;i<6;i++){box(block.group,[-1.15+i*.46,1.22,-.25],[.35,.72,1.1],M.steelDark);cyl(block.group,[-1.15+i*.46,1.61,-.25],.15,.15,.09,M.steel,18);}
-  const alternator=part(c,'alternator','เครื่องกำเนิดไฟฟ้า Alternator','แปลงพลังงานกลจากเพลาเครื่องยนต์เป็นพลังงานไฟฟ้ากระแสสลับ',[2.05,1.05,0]);
+  const alternator=part(c,'alternator','เครื่องกำเนิดไฟฟ้า Alternator','แปลงพลังงานกลจากเพลาเครื่องยนต์เป็นพลังงานไฟฟ้ากระแสสลับ โดยรับกำลังจากเพลาขับร่วมแนวแกน',[2.05,1.05,0]);
   cyl(alternator.group,[0,.55,0],.78,.78,1.65,M.blue,36).rotation.z=Math.PI/2;
   cyl(alternator.group,[0,.55,.86],.52,.52,.12,M.steel,30);
   for(let i=0;i<12;i++){const a=i*Math.PI/6;box(alternator.group,[Math.cos(a)*.65,.55+Math.sin(a)*.65,0],[.08,.13,1.2],M.steelDark).rotation.z=a;}
+  const coupling=part(c,'coupling','เพลาขับและข้อต่อคัปปลิง','เพลาถ่ายทอดแรงบิดจากเครื่องยนต์ไปยัง Alternator โดยต้องจัดแนวศูนย์กลางเพลาและข้อต่อให้ตรงกันเพื่อลดแรงสั่นสะเทือน',[.86,.95,0]);
+  const shaft=cyl(coupling.group,[0,.55,0],.13,.13,.76,M.steel,24);shaft.rotation.z=Math.PI/2;
+  for(const x of [-.32,.32]){const flange=cyl(coupling.group,[x,.55,0],.22,.22,.12,M.steelDark,24);flange.rotation.z=Math.PI/2;}
   const radiator=part(c,'radiator','หม้อน้ำและระบบหล่อเย็น','ระบายความร้อนจากเครื่องยนต์และรักษาอุณหภูมิให้อยู่ในช่วงการทำงานที่กำหนด',[-2.3,1.0,1.65]);
   box(radiator.group,[0,.65,0],[1.2,1.45,.52],M.green);
   for(let i=0;i<7;i++)box(radiator.group,[-.48+i*.16,.65,.29],[.04,1.1,.04],M.steel);
@@ -1074,18 +1078,13 @@ for(const c of components){
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function walkForwardVector(){
-  // Camera local -Z is the direction the player actually sees. W/ArrowUp always follows it.
-  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-  forward.y=0;
-  if(forward.lengthSq()<.001)forward.set(Math.sin(walkYaw),0,Math.cos(walkYaw));
-  return forward.normalize();
+  // Keep movement tied to the mouse-controlled yaw, not the camera quaternion.
+  // Deriving movement from the smoothed camera creates a feedback loop that can slowly rotate the view.
+  return walkForward.set(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
 }
 function walkRightVector(){
-  // Camera local +X is screen-right, so A/D never inherit an inverted avatar-local axis.
-  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
-  right.y=0;
-  if(right.lengthSq()<.001)right.set(Math.cos(walkYaw),0,-Math.sin(walkYaw));
-  return right.normalize();
+  // Stable screen-right axis from yaw; independent of camera interpolation.
+  return walkRight.set(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();
 }
 function getWalkCameraPose(){
   playerAvatar.root.rotation.y=walkYaw;
@@ -1515,16 +1514,8 @@ function enterExploded(c){
   const currentIndex=components.indexOf(c)+1;
   $('explodedIndex').textContent=String(currentIndex).padStart(2,'0')+' / '+String(components.length).padStart(2,'0');
   renderParts(c);
-  c.parts.forEach((p,i)=>{
-    const d=p.originalPosition.clone();const dir=new THREE.Vector3(d.x,d.y-.65,d.z);
-    if(dir.length()<.25){dir.set(Math.cos(i*2.4),.4,Math.sin(i*2.4));}
-    dir.normalize();
-    const offset=dir.multiplyScalar(1.25+(i%3)*.42);
-    offset.y+=.35+(i%2)*.2;
-    p.targetPosition=p.originalPosition.clone().add(offset);
-    p.group.position.copy(p.originalPosition);
-    p.group.userData.targetQuaternion=p.originalQuaternion.clone();
-  });
+  setExplodedPartTargets(c,1.08);
+  c.parts.forEach(p=>p.group.position.copy(p.originalPosition));
   focusComponent(c);updateComponentPanel(c);
   $('sceneStatus').textContent='EXPLODED: '+c.id.toUpperCase();
   setTab('components');
@@ -1571,37 +1562,230 @@ function setView(which){
 }
 function getTourSteps(){
   const landfill=components.find(c=>c.id==='landfill');
-  return [{kind:'waste',title:'รถขยะเข้าเทขยะที่จุดรับขยะ',component:landfill},{kind:'component',title:'หลุมฝังกลบและบ่อรวบรวมก๊าซ',component:landfill},...components.filter(c=>c.id!=='landfill').map(c=>({kind:'component',title:c.title,component:c}))];
+  return [
+    {kind:'waste',title:'รถขยะเข้าจุดรับและเทขยะ',description:'รถขนส่งขยะเข้าสู่ลานรับเท ก่อนนำขยะไปจัดการในพื้นที่ฝังกลบ จุดนี้เป็นจุดเริ่มต้นของวัตถุดิบอินทรีย์ที่จะย่อยสลายและเกิดก๊าซชีวภาพ',detail:'สังเกตการเคลื่อนที่ของรถ การยกกระบะ และการถ่ายขยะลงบริเวณรับขยะ',component:landfill},
+    ...components.map(c=>({kind:'component',title:c.title,description:c.summary,detail:c.fn,component:c}))
+  ];
 }
 function getTourPose(step,zoom=1){
-  let target,radius;
-  if(step.kind==='waste'){target=v(-39,1.1,17.2);radius=8.5;}
-  else{step.component.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(step.component.group),sphere=bounds.getBoundingSphere(new THREE.Sphere());target=sphere.center;radius=Math.max(2,sphere.radius);}
-  const direction=new THREE.Vector3(1,.64,1.24).normalize(),base=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5)),distance=Math.max(6.8,base*.78*zoom);
-  return {position:target.clone().addScaledVector(direction,distance),target:target.clone()};
+  const bounds=new THREE.Box3();
+  if(step.kind==='waste'&&landfillDumpSystem){
+    landfillDumpSystem.root.updateMatrixWorld(true);landfillDumpSystem.pile.updateMatrixWorld(true);
+    bounds.expandByObject(landfillDumpSystem.root);bounds.expandByObject(landfillDumpSystem.pile);
+  }else{
+    step.component.group.updateMatrixWorld(true);bounds.setFromObject(step.component.group);
+  }
+  const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+  const target=sphere.center.clone(),radius=Math.max(step.kind==='waste'?4.8:1.8,sphere.radius);
+  const direction=new THREE.Vector3(1,.54,1.22).normalize();
+  const distance=Math.max(6.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.72*zoom);
+  return {position:target.clone().addScaledVector(direction,distance),target};
 }
-function setTourButton(){const b=$('processTourButton');if(!b)return;b.textContent=!processTour?'▶ เริ่มกระบวนการ':processTour.paused?'▶ ทำงานต่อ':'Ⅱ หยุดนำชม';b.classList.toggle('active',!!processTour&&!processTour.paused);b.setAttribute('aria-pressed',String(!!processTour&&!processTour.paused));}
+function setTourButton(){
+  const b=$('processTourButton');if(!b)return;
+  b.textContent=!processTour?'▶ เริ่มกระบวนการ':processTour.paused?'▶ ทำงานต่อ':'Ⅱ หยุดนำชม';
+  b.classList.toggle('active',!!processTour&&!processTour.paused);
+  b.setAttribute('aria-pressed',String(!!processTour&&!processTour.paused));
+}
+function restoreComponentPartPositions(c){
+  if(!c)return;
+  c.parts.forEach(p=>{p.targetPosition=p.originalPosition.clone();p.group.userData.targetQuaternion=p.originalQuaternion.clone();});
+}
+function setExplodedPartTargets(c,spread=1){
+  if(!c)return;
+  c.group.updateMatrixWorld(true);
+  const componentBounds=new THREE.Box3().setFromObject(c.group);
+  const componentCenter=c.group.worldToLocal(componentBounds.getCenter(new THREE.Vector3()));
+  const componentSize=componentBounds.getSize(new THREE.Vector3());
+  c.parts.forEach((p,i)=>{
+    p.group.updateMatrixWorld(true);
+    const partBounds=new THREE.Box3().setFromObject(p.group);
+    const partCenter=c.group.worldToLocal(partBounds.getCenter(new THREE.Vector3()));
+    let direction=partCenter.sub(componentCenter);
+    if(direction.length()<.16)direction.set(Math.cos(i*2.399),.28+((i%3)-1)*.18,Math.sin(i*2.399));
+    direction.normalize();
+    const partSize=partBounds.getSize(new THREE.Vector3()).length();
+    const distance=THREE.MathUtils.clamp(componentSize.length()*.085,.55,1.35)+THREE.MathUtils.clamp(partSize*.035,.08,.28);
+    p.targetPosition=p.originalPosition.clone().add(direction.multiplyScalar(distance*spread));
+    p.group.userData.targetQuaternion=p.originalQuaternion.clone();
+  });
+}
+function removeTourHelper(helper){
+  if(!helper)return;
+  scene.remove(helper);helper.geometry?.dispose();helper.material?.dispose();
+}
+function clearTourHighlight(){
+  removeTourHelper(tourComponentHelper);removeTourHelper(tourPartHelper);
+  tourComponentHelper=null;tourPartHelper=null;
+  if(tourLight){scene.remove(tourLight);tourLight=null;}
+  if(tourHalo){scene.remove(tourHalo);tourHalo.geometry.dispose();tourHalo.material.dispose();tourHalo=null;}
+}
+function setTourComponentHighlight(object,color='#54e4c0'){
+  clearTourHighlight();
+  if(!object)return;
+  object.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+  tourComponentHelper=new THREE.BoxHelper(object,new THREE.Color(color));
+  tourComponentHelper.material.depthTest=false;tourComponentHelper.material.transparent=true;tourComponentHelper.material.opacity=.78;
+  scene.add(tourComponentHelper);
+  const ringRadius=Math.max(1.35,Math.max(size.x,size.z)*.62);
+  tourHalo=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,64),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.32,depthWrite:false}));
+  tourHalo.rotation.x=Math.PI/2;tourHalo.position.set(center.x,Math.max(-.35,bounds.min.y+.1),center.z);tourHalo.scale.setScalar(ringRadius);scene.add(tourHalo);
+  tourLight=new THREE.PointLight(new THREE.Color(color),2.1,Math.max(9,ringRadius*4),2);
+  tourLight.position.copy(center);scene.add(tourLight);
+}
+function setTourPartHighlight(p){
+  removeTourHelper(tourPartHelper);tourPartHelper=null;
+  if(!p)return;
+  p.group.updateMatrixWorld(true);
+  tourPartHelper=new THREE.BoxHelper(p.group,new THREE.Color('#ffd278'));
+  tourPartHelper.material.depthTest=false;tourPartHelper.material.transparent=true;tourPartHelper.material.opacity=.98;
+  scene.add(tourPartHelper);
+  if(tourLight){const center=new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3());tourLight.position.copy(center);}
+}
+function updateTourHighlights(time){
+  tourComponentHelper?.update();tourPartHelper?.update();
+  const pulse=.78+.22*Math.sin(time*5.2);
+  if(tourLight)tourLight.intensity=1.65+1.15*pulse;
+  if(tourHalo)tourHalo.material.opacity=.22+.18*pulse;
+}
+function showTourCard(step,phase,part=null){
+  const card=$('process-tour-card');if(!card)return;
+  card.classList.remove('hidden');card.dataset.phase=phase;
+  $('tourPhaseLabel').textContent=phase;
+  $('tourStepCount').textContent='STEP '+String(processTour.index+1).padStart(2,'0')+' / '+String(processTour.steps.length).padStart(2,'0');
+  $('tourTitle').textContent=step.title;
+  $('tourDescription').textContent=step.description||step.component?.summary||'';
+  if(part){
+    const partIndex=step.component.parts.indexOf(part)+1;
+    $('tourPartLabel').textContent='ชิ้นส่วน '+partIndex+' / '+step.component.parts.length;
+    $('tourPartTitle').textContent=part.title;
+    $('tourPartDescription').textContent=part.description;
+  }else{
+    $('tourPartLabel').textContent=step.kind==='waste'?'จุดรับขยะ':'หลักการทำงาน';
+    $('tourPartTitle').textContent=step.kind==='waste'?'การเทขยะและจุดพักรับขยะ':'ภาพรวมการทำงานของอุปกรณ์';
+    $('tourPartDescription').textContent=step.detail||step.component?.fn||'ระบบจะพาไปดูชิ้นส่วนสำคัญทีละส่วน';
+  }
+}
 function beginTourStep(index){
-  if(!processTour)return;const steps=processTour.steps;
-  if(index>=steps.length){processTour.phase='return';processTour.elapsed=0;processTour.duration=1.8;processTour.fromPosition=camera.position.clone();processTour.fromTarget=controls.target.clone();processTour.toPosition=processTour.initialPosition.clone();processTour.toTarget=processTour.initialTarget.clone();$('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการครบทุกขั้นตอน · กลับสู่ภาพรวม';return;}
-  const step=steps[index];processTour.index=index;processTour.step=step;processTour.wide=getTourPose(step,1.42);processTour.close=getTourPose(step,.76);
-  processTour.phase='approach';processTour.elapsed=0;processTour.duration=1.35;processTour.fromPosition=camera.position.clone();processTour.fromTarget=controls.target.clone();processTour.toPosition=processTour.wide.position.clone();processTour.toTarget=processTour.wide.target.clone();
-  selected=step.component;updateComponentPanel(step.component);setTab('components');$('timelineProgress').style.width=(index/steps.length*100)+'%';$('processLabel').textContent='ขั้น '+(index+1)+'/'+steps.length+' · '+step.title;$('sceneStatus').textContent='PROCESS TOUR · STEP '+(index+1)+' OF '+steps.length;
+  const s=processTour;if(!s)return;
+  restoreSceneFadeImmediately();clearTourHighlight();
+  if(s.step)restoreComponentPartPositions(s.step.component);
+  if(index>=s.steps.length){
+    s.phase='return';s.elapsed=0;s.duration=1.9;
+    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
+    s.toPosition=s.initialPosition.clone();s.toTarget=s.initialTarget.clone();
+    $('timelineProgress').style.width='100%';$('processLabel').textContent='ครบทุกขั้นตอน · กลับสู่ภาพรวม';
+    $('tourPhaseLabel').textContent='เสร็จสิ้นกระบวนการ';
+    $('tourTitle').textContent='การเปลี่ยนก๊าซหลุมฝังกลบเป็นพลังงานไฟฟ้า';
+    $('tourDescription').textContent='ผ่านจุดรับขยะ การรวบรวมก๊าซ การปรับปรุงคุณภาพ การผลิตไฟฟ้า และการส่งจ่ายพลังงานครบแล้ว';
+    $('tourPartLabel').textContent='PROCESS COMPLETE';$('tourPartTitle').textContent='ครบทุกขั้นตอน';$('tourPartDescription').textContent='กำลังถอยกล้องกลับสู่ภาพรวมของโรงงาน';
+    return;
+  }
+  const step=s.steps[index];s.index=index;s.step=step;s.partIndex=0;
+  s.wide=getTourPose(step,1.28);s.close=getTourPose(step,.78);
+  s.phase='approach';s.elapsed=0;s.duration=1.5;
+  s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
+  s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
+  selected=step.component;updateComponentPanel(step.component);setTab('components');
+  $('timelineProgress').style.width=(index/s.steps.length*100)+'%';
+  $('processLabel').textContent='ขั้น '+(index+1)+'/'+s.steps.length+' · '+step.title;
+  $('sceneStatus').textContent='PROCESS TOUR · STEP '+(index+1)+' OF '+s.steps.length;
+  showTourCard(step,'กำลังเคลื่อนกล้อง',null);
+  if(step.kind==='component'){
+    captureExplodedScene();applySceneFade(0);beginSceneFade(.82,.85);
+    setTourComponentHighlight(step.component.group);
+  }else if(landfillDumpSystem){
+    setTourComponentHighlight(landfillDumpSystem.root,'#ffbd70');
+  }
 }
 function startProcessTour(){
-  if(walkMode)exitWalkMode();if(exploded)exitExploded(true);playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
-  processTour={steps:getTourSteps(),index:0,phase:'approach',elapsed:0,duration:1.35,paused:false,initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),initialDamping:controls.enableDamping,initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance};
-  controls.enabled=true;controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=160;$('sceneStatus').textContent='PROCESS TOUR STARTED';beginTourStep(0);setTourButton();
+  if(walkMode)exitWalkMode();if(exploded)exitExploded(true);
+  if(processTour)stopProcessTour(false);
+  playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
+  processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,
+    initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),
+    initialDamping:controls.enableDamping,initialEnabled:controls.enabled,
+    initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance};
+  controls.enabled=false;controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=160;
+  $('sceneStatus').textContent='PROCESS TOUR STARTED';beginTourStep(0);setTourButton();
 }
-function stopProcessTour(restoreCamera=false){if(!processTour)return;const s=processTour;processTour=null;controls.enableDamping=s.initialDamping;controls.enabled=true;controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}setTourButton();}
-function toggleProcessTour(){if(!processTour){startProcessTour();return;}processTour.paused=!processTour.paused;setTourButton();$('sceneStatus').textContent=processTour.paused?'PROCESS TOUR PAUSED':'PROCESS TOUR RUNNING';}
+function stopProcessTour(restoreCamera=false){
+  if(!processTour)return;
+  const s=processTour;processTour=null;
+  s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
+  restoreSceneFadeImmediately();clearTourHighlight();
+  $('process-tour-card')?.classList.add('hidden');
+  controls.enableDamping=s.initialDamping;controls.enabled=s.initialEnabled;
+  controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
+  if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
+  setTourButton();
+}
+function toggleProcessTour(){
+  if(!processTour){startProcessTour();return;}
+  processTour.paused=!processTour.paused;setTourButton();
+  $('sceneStatus').textContent=processTour.paused?'PROCESS TOUR PAUSED':'PROCESS TOUR RUNNING';
+  if(!processTour.paused)showTourCard(processTour.step,processTour.phase==='inspect'?'กำลังอธิบายชิ้นส่วน':'กำลังดำเนินกระบวนการ',processTour.step?.component?.parts[processTour.partIndex]||null);
+}
 function updateProcessTour(dt){
-  const s=processTour;if(!s||s.paused)return;s.elapsed+=dt;const raw=Math.min(1,s.elapsed/s.duration),e=raw*raw*(3-2*raw);camera.position.lerpVectors(s.fromPosition,s.toPosition,e);controls.target.lerpVectors(s.fromTarget,s.toTarget,e);controls.update();if(raw<1)return;
-  if(s.phase==='approach'){s.phase='zoom';s.elapsed=0;s.duration=.95;s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();}
-  else if(s.phase==='zoom'){s.phase='hold';s.elapsed=0;s.duration=2.35;$('processLabel').textContent='กำลังทำงาน · '+s.step.title;}
-  else if(s.phase==='hold'){s.phase='zoom-out';s.elapsed=0;s.duration=.78;s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();}
-  else if(s.phase==='zoom-out')beginTourStep(s.index+1);
-  else if(s.phase==='return'){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.enableDamping=s.initialDamping;controls.enabled=true;controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;processTour=null;setTourButton();$('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';$('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();}
+  const s=processTour;if(!s||s.paused)return;
+  s.elapsed+=dt;
+  const raw=Math.min(1,s.elapsed/s.duration),e=raw*raw*(3-2*raw);
+  camera.position.lerpVectors(s.fromPosition,s.toPosition,e);
+  controls.target.lerpVectors(s.fromTarget,s.toTarget,e);controls.update();
+  if(raw<1)return;
+  if(s.phase==='approach'){
+    s.phase='zoom';s.elapsed=0;s.duration=1.05;
+    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
+    s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();
+    showTourCard(s.step,'กำลังซูมเข้าอุปกรณ์',null);
+  }else if(s.phase==='zoom'){
+    if(s.step.kind==='waste'){
+      s.phase='hold';s.elapsed=0;s.duration=3.1;
+      showTourCard(s.step,'สาธิตการรับและเทขยะ',null);
+    }else{
+      setExplodedPartTargets(s.step.component,1.08);
+      s.phase='explode';s.elapsed=0;s.duration=1.15;
+      showTourCard(s.step,'กำลังแยกชิ้นส่วนเครื่องจักร',null);
+    }
+  }else if(s.phase==='explode'){
+    s.phase='inspect';s.elapsed=0;s.duration=1.6;s.partIndex=0;
+    const part=s.step.component.parts[0]||null;setTourPartHighlight(part);
+    showTourCard(s.step,'กำลังอธิบายชิ้นส่วน',part);
+  }else if(s.phase==='inspect'){
+    s.partIndex++;
+    if(s.partIndex<s.step.component.parts.length){
+      s.elapsed=0;s.duration=1.6;
+      const part=s.step.component.parts[s.partIndex];setTourPartHighlight(part);
+      showTourCard(s.step,'กำลังอธิบายชิ้นส่วน',part);
+    }else{
+      restoreComponentPartPositions(s.step.component);beginSceneFade(0,.82);
+      s.phase='collapse';s.elapsed=0;s.duration=.92;
+      showTourCard(s.step,'ประกอบชิ้นส่วนกลับ',null);
+    }
+  }else if(s.phase==='hold'){
+    s.phase='zoom-out';s.elapsed=0;s.duration=1.25;
+    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
+    s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
+    showTourCard(s.step,'ถอยกล้องไปขั้นตอนถัดไป',null);
+  }else if(s.phase==='collapse'){
+    s.phase='zoom-out';s.elapsed=0;s.duration=1.25;
+    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
+    s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
+    showTourCard(s.step,'ถอยกล้องไปขั้นตอนถัดไป',null);
+  }else if(s.phase==='zoom-out'){
+    beginTourStep(s.index+1);
+  }else if(s.phase==='return'){
+    camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);
+    controls.enableDamping=s.initialDamping;controls.enabled=s.initialEnabled;
+    controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
+    restoreSceneFadeImmediately();clearTourHighlight();
+    s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
+    processTour=null;setTourButton();
+    $('process-tour-card').classList.add('hidden');
+    $('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';
+    $('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();
+  }
 }
 
 function rotateSelectedPart(axis){
@@ -1725,6 +1909,7 @@ function animate(){
     if(p.group.userData.targetQuaternion)p.group.quaternion.slerp(p.group.userData.targetQuaternion,1-Math.pow(.002,dt));
   }));
   if(boxHelper&&selectedPart)boxHelper.update();
+  updateTourHighlights(t);
   renderer.render(scene,camera);labelRenderer.render(scene,camera);
   frames++;const now=performance.now();
   if(now-lastFps>1000){$('fps').textContent=String(Math.min(60,Math.round(frames*1000/(now-lastFps))));frames=0;lastFps=now;}
