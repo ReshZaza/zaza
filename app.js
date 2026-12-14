@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -28,6 +29,7 @@ labelRenderer.domElement.style.zIndex='2';
 host.appendChild(labelRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+const pointerControls = new PointerLockControls(camera, renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=.055;
 controls.target.set(0,0.6,0);
@@ -78,6 +80,11 @@ const environmentHitTargets=[];
 let loadedWorldAssetCount=0;
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let boxHelper=null;
+let walkMode=false,walkTransition=null,walkReturn=null;
+const walkKeys=new Set();
+const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=14;
+const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
+let walkColliders=[];
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
@@ -539,6 +546,68 @@ for(const c of components){
   for(let i=0;i<c.parts.length;i++)c.parts[i].originalPosition=c.parts[i].group.position.clone();
 }
 
+// Cache approximate equipment footprints for simple first-person collision checks.
+walkColliders=components.map(c=>{const b=new THREE.Box3().setFromObject(c.group);return {minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z};}).filter(b=>Number.isFinite(b.minX)&&b.maxX-b.minX<24&&b.maxZ-b.minZ<24);
+
+// First-person plant exploration: smooth drop-in, WASD movement, mouse look and E-to-inspect.
+function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
+function enterWalkMode(){
+  if(walkMode)return;
+  if(exploded)exitExploded();
+  walkReturn={position:camera.position.clone(),target:controls.target.clone()};
+  controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');
+  setWalkHint('คลิกในฉากเพื่อจับเมาส์ · WASD เดิน · Shift วิ่ง · E สำรวจเครื่องจักร · Esc ปล่อยเมาส์');
+  $('sceneStatus').textContent='FIRST PERSON · CLICK SCENE TO LOOK AROUND';
+  const destination=v(0,1.72,-12),lookObject=new THREE.Object3D();
+  lookObject.position.copy(destination);lookObject.lookAt(v(0,1.72,0));
+  walkTransition={elapsed:0,duration:1.25,fromPosition:camera.position.clone(),toPosition:destination,fromQuaternion:camera.quaternion.clone(),toQuaternion:lookObject.quaternion.clone()};
+}
+function exitWalkMode(){
+  if(!walkMode)return;
+  if(pointerControls.isLocked)pointerControls.unlock();
+  walkMode=false;walkTransition=null;walkKeys.clear();$('walk-hud').classList.add('hidden');controls.enabled=true;
+  if(walkReturn){camera.position.copy(walkReturn.position);controls.target.copy(walkReturn.target);camera.lookAt(controls.target);walkReturn=null;}
+  controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
+}
+function walkFloorHeight(x,z){return Math.abs(x)<=21.6&&Math.abs(z)<=15.6?.08:-.65;}
+function walkBlocked(x,z){
+  if(x<-52||x>52||z<-52||z>52)return true;
+  return walkColliders.some(b=>x>b.minX-.48&&x<b.maxX+.48&&z>b.minZ-.48&&z<b.maxZ+.48);
+}
+function moveWalkPlayer(dt){
+  const forward=(walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0);
+  const side=(walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0);
+  if(!forward&&!side)return;
+  camera.getWorldDirection(walkForward);walkForward.y=0;walkForward.normalize();
+  walkRight.crossVectors(walkForward,camera.up).normalize();
+  const length=Math.hypot(forward,side)||1,speed=(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight'))?8.2:4.8;
+  const dx=(walkForward.x*forward+walkRight.x*side)/length*speed*dt;
+  const dz=(walkForward.z*forward+walkRight.z*side)/length*speed*dt;
+  const nextX=camera.position.x+dx;if(!walkBlocked(nextX,camera.position.z))camera.position.x=nextX;
+  const nextZ=camera.position.z+dz;if(!walkBlocked(camera.position.x,nextZ))camera.position.z=nextZ;
+  camera.position.y=walkFloorHeight(camera.position.x,camera.position.z)+1.64;
+}
+function inspectInFront(){
+  if(!walkMode)return;
+  walkRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  const hits=walkRaycaster.intersectObjects([...components.map(c=>c.group),...environmentHitTargets],true);
+  for(const hit of hits){
+    let object=hit.object,component=object.userData.componentRef;
+    while(!component&&object.parent){object=object.parent;component=object.userData.componentRef;}
+    if(component){selected=component;updateComponentPanel(component);setTab('components');$('sceneStatus').textContent='INSPECTING · '+component.id.toUpperCase()+' · '+hit.distance.toFixed(1)+' m';return;}
+  }
+  $('sceneStatus').textContent='ไม่พบเครื่องจักรตรงหน้า · เข้าใกล้และเล็งใหม่';
+}
+pointerControls.addEventListener('lock',()=>{setWalkHint('WASD เดิน · เมาส์หันมอง · Shift วิ่ง · E สำรวจเครื่องจักร · Esc ปล่อยเมาส์');$('sceneStatus').textContent='FIRST PERSON · WALKING';});
+pointerControls.addEventListener('unlock',()=>{walkKeys.clear();if(walkMode){setWalkHint('เมาส์ถูกปล่อยแล้ว · คลิกในฉากเพื่อควบคุมต่อ · WASD เดิน · E สำรวจ');$('sceneStatus').textContent='FIRST PERSON · CLICK SCENE TO RESUME';}});
+renderer.domElement.addEventListener('click',()=>{if(walkMode&&!pointerControls.isLocked&&!walkTransition)pointerControls.lock();});
+window.addEventListener('keydown',e=>{
+  if(!walkMode||!pointerControls.isLocked)return;
+  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();walkKeys.add(e.code);}
+  if(e.code==='KeyE'){e.preventDefault();inspectInFront();}
+});
+window.addEventListener('keyup',e=>walkKeys.delete(e.code));
+
 // Inspector and navigation
 function setTab(name){
   document.querySelectorAll('.panel-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
@@ -736,11 +805,14 @@ document.addEventListener('click',(e)=>{
   const button=e.target.closest('[data-action]');
   if(!button)return;
   const action=button.dataset.action;
-  if(action==='overview'){exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='walk')enterWalkMode();
+  if(action==='walk-exit')exitWalkMode();
+  if(action==='walk-interact')inspectInFront();
+  if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
   if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
   if(action==='labels')setLabels(!labelsOn);
   if(action==='tour')nextTour();
-  if(action==='reset'){exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='reset'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
   if(action==='top'||action==='side')setView(action);
   if(action==='focus'){if(exploded&&selectedPart)focusPart(selectedPart);else focusComponent(selected);}
   if(action==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED';}
@@ -751,6 +823,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 let pointerDown=null;
 renderer.domElement.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
 renderer.domElement.addEventListener('pointerup',e=>{
+  if(walkMode){pointerDown=null;return;}
   if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>5){pointerDown=null;return;}
   pointerDown=null;
   const rect=renderer.domElement.getBoundingClientRect();
@@ -793,7 +866,14 @@ let frames=0,lastFps=performance.now();
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  controls.update();
+  if(!walkMode)controls.update();
+  if(walkTransition){
+    walkTransition.elapsed+=dt;const raw=Math.min(1,walkTransition.elapsed/walkTransition.duration),eased=raw*raw*(3-2*raw);
+    camera.position.lerpVectors(walkTransition.fromPosition,walkTransition.toPosition,eased);
+    camera.quaternion.slerpQuaternions(walkTransition.fromQuaternion,walkTransition.toQuaternion,eased);
+    if(raw>=1)walkTransition=null;
+  }
+  if(walkMode&&pointerControls.isLocked&&!walkTransition)moveWalkPlayer(dt);
   if(playing){
     particles.forEach(p=>{const speed=p.speed||.04;p.mesh.position.copy(p.curve.getPointAt((t*speed+p.offset)%1));});
     const flare=components.find(c=>c.id==='flare');
