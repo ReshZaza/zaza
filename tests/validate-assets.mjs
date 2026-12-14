@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-16") || !html.includes("style.css?v=20261214-16")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-17") || !html.includes("style.css?v=20261214-17")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=walkView==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
@@ -94,3 +94,10 @@ for (const file of assetFiles) {
   }
   console.log('GLB OK: ' + file + ' (' + Math.round(bytes.length / 1024) + ' KB)');
 }
+
+if (html.includes('data-walk-view="first" data-action=') || html.includes('data-walk-view="third" data-action=')) throw new Error('Walk view buttons must use their explicit data-walk-view mapping only.');
+if (!app.includes("button.addEventListener('click',()=>setWalkView(button.dataset.walkView))")) throw new Error('Walk view buttons must map directly to their declared first/third mode.');
+if (!app.includes("if(!walkMode)return;\n  // View selection is always available while walking; only movement requires pointer lock.")) throw new Error('1st/3rd person keyboard selection must work without pointer lock.');
+if (!app.includes("camera.lookAt(controls.target);\n  // OrbitControls is intentionally not updated during the tour")) throw new Error('Process camera must remain under tour control during machine explanation.');
+if (!app.includes("s.duration=2.7") || !app.includes("s.phase='collapse'")) throw new Error('The process tour must explain every part before collapsing and zooming out.');
+if (!app.includes("อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length")) throw new Error('Part-by-part explanation progress must be shown.');
