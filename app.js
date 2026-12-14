@@ -542,6 +542,35 @@ function createHumanoid(options={}){
     box(root,[0,1.42,-.395],[.29,.28,.045],accentMat,false);
     cyl(root,[0,2.42,0],.30,.31,.08,accentMat,24);
     box(root,[0,1.62,.24],[.43,.055,.035],accentMat,false);
+    // Original mecha-chameleon inspired explorer: layered armor, sensor fins and articulated tail.
+    box(root,[0,1.42,-.405],[.52,.58,.12],M.steelDark);
+    box(root,[0,1.45,-.475],[.34,.34,.035],M.blue,false);
+    for(const side of [-1,1]){
+      const shoulder=box(root,[side*.43,1.59,0],[.34,.26,.38],M.steel);
+      shoulder.rotation.z=side*.16;
+      box(root,[side*.45,1.61,.18],[.18,.10,.055],accentMat,false);
+      const thigh=box(root,[side*.18,.67,.08],[.29,.30,.20],M.steelDark);
+      thigh.rotation.x=-.12;
+      box(root,[side*.18,.68,.19],[.20,.06,.025],accentMat,false);
+      sphere(root,[side*.33,2.12,.02],[.055,.16,.065],M.yellow,12);
+    }
+    // Back-mounted reactor grille and small cooling fins.
+    box(root,[0,1.57,-.31],[.30,.43,.15],M.dark);
+    for(let i=0;i<5;i++)box(root,[-.105+i*.052,1.57,-.395],[.025,.31,.025],M.power,false);
+    // Flexible segmented tail; its tip glows to make the character silhouette recognizable.
+    const tail=new THREE.Group();tail.position.set(0,1.08,-.20);root.add(tail);
+    const tailSegments=[];
+    let tailParent=tail;
+    for(let i=0;i<4;i++){
+      const joint=new THREE.Group();joint.position.set(0,0,i===0?-.05:-.34);tailParent.add(joint);
+      const segment=mesh(joint,new THREE.CapsuleGeometry(.105-i*.014,.24,4,8),i%2?M.steelDark:M.steel,[0,0,-.18]);
+      segment.rotation.x=Math.PI/2;
+      const band=cyl(joint,[0,0,-.34],.09-i*.014,.09-i*.014,.055,accentMat,12);
+      band.rotation.x=Math.PI/2;
+      tailSegments.push(joint);tailParent=joint;
+    }
+    sphere(tailParent,[0,0,-.36],[.12,.12,.17],M.power,14);
+    options._tailSegments=tailSegments;
   }else{
     // High-visibility vest with reflective bands and hard hat for plant staff.
     box(root,[0,1.37,.245],[.53,.52,.075],vestMat,false);
@@ -578,7 +607,7 @@ function createHumanoid(options={}){
   rig.leftLeg=leftLeg;rig.rightLeg=rightLeg;
   rig.leftKnee=leftLeg.knee;rig.rightKnee=rightLeg.knee;
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  return {root,rig,player:isPlayer,action:options.action||'idle',phase:options.phase||0,moveAmount:0,airborne:false};
+  return {root,rig,tailSegments:options._tailSegments||[],player:isPlayer,action:options.action||'idle',phase:options.phase||0,moveAmount:0,airborne:false};
 }
 
 function animateHumanoid(actor,time){
@@ -597,6 +626,10 @@ function animateHumanoid(actor,time){
     r.rightElbow.rotation.x=actor.airborne?-.45:.08;
     r.torso.rotation.x=actor.airborne?-.12:stride*.045;
     r.torso.scale.y=1+.012*Math.sin(time*2.5);
+    actor.tailSegments.forEach((joint,i)=>{
+      joint.rotation.y=Math.sin(time*2.2-i*.62)*(.12+i*.055)+(stride?Math.sin(gait-i*.55)*.11:0);
+      joint.rotation.x=-.08+Math.sin(time*1.7-i*.45)*.055;
+    });
     actor.root.position.y=walkFloorHeight(actor.root.position.x,actor.root.position.z)+jumpOffset;
   }else{
     const wave=Math.sin(time*2.1+actor.phase);
