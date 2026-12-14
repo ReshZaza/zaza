@@ -1101,8 +1101,8 @@ function getWalkCameraPose(){
     looker.lookAt(position.clone().add(direction));
     return {position,quaternion:looker.quaternion.clone()};
   }
-  const target=root.clone().add(v(0,1.18,0)).add(v(0,walkPitch*2.0,0));
-  const position=root.clone().addScaledVector(forward,-4.6).addScaledVector(right,.35).add(v(0,2.35,0));
+  const target=root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0));
+  const position=root.clone().addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0));
   looker.position.copy(position);
   looker.lookAt(target);
   return {position,quaternion:looker.quaternion.clone()};
@@ -1110,7 +1110,7 @@ function getWalkCameraPose(){
 function updateWalkCamera(dt,snap=false){
   const pose=getWalkCameraPose();
   if(snap){camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);camera.updateMatrixWorld();return;}
-  const a=1-Math.exp(-dt*(walkView==='first'?16:8));
+  const a=1-Math.exp(-dt*(walkView==='first'?16:9));
   camera.position.lerp(pose.position,a);
   camera.quaternion.slerp(pose.quaternion,a);
   camera.updateMatrixWorld();
@@ -1129,7 +1129,7 @@ function setWalkView(mode){
   walkView=mode;
   playerAvatar.root.rotation.y=walkYaw;
   playerAvatar.root.visible=walkView==='third';
-  camera.fov=walkView==='first'?72:55;
+  camera.fov=walkView==='first'?72:60;
   camera.updateProjectionMatrix();
   updateWalkViewButtons();
   updateWalkCamera(0,true);
@@ -1147,7 +1147,7 @@ function enterWalkMode(){
   playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
-  camera.fov=55;camera.updateProjectionMatrix();
+  camera.fov=60;camera.updateProjectionMatrix();
   updateWalkViewButtons();
   setWalkHint('เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · เลือกมุมมองได้จากปุ่มมุมซ้ายบน');
   const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone();
