@@ -597,7 +597,6 @@ function resetSimulation(){
   $('flowInput').value=250;$('methaneInput').value=52;$('pressureInput').value=4.5;$('efficiencyInput').value=38;$('flareInput').value=5;
   updateMetrics();
 }
-$('reset-sim')?.addEventListener('click',resetSimulation);
 
 function updateComponentPanel(c){
   selected=c;
