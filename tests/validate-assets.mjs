@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-19") || !html.includes("style.css?v=20261214-19")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-20") || !html.includes("style.css?v=20261214-20")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
@@ -112,3 +112,8 @@ if (cameraGate < 0 || cameraTween < cameraGate || cameraTween > cameraGateEnd) t
 if (!tourUpdate.includes("Keep the camera at the same close-up for every part.")) throw new Error('Part explanations must retain one fixed inspection camera position.');
 
 if (!app.includes("อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length")) throw new Error('Part-by-part explanation progress must be shown.');
+if (!app.includes("function addDialGauge(") || !app.includes("function addEquipmentMicroDetails(") || !app.includes("function addSafetyBarrier(")) throw new Error('Industrial micro-detail kit is missing.');
+if (!app.includes("function addRoamingPeople(") || !app.includes("actor.walkCurve=new THREE.CatmullRomCurve3(") || !app.includes("npcActors.forEach(actor=>animateHumanoid(actor,t,dt))")) throw new Error('NPC roaming paths and frame-based movement are missing.');
+if (!app.includes("const isHuman=!!options.human;") || !app.includes("if(isHuman){") || !app.includes("options.hardHat")) throw new Error('Human NPC faces, clothing and safety equipment are missing.');
+if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));")) throw new Error('High-DPI viewport rendering setting is missing.');
+
