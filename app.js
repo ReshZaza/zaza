@@ -701,8 +701,8 @@ function buildEngine(){
   for(let i=0;i<6;i++){box(block.group,[-1.15+i*.46,1.22,-.25],[.35,.72,1.1],M.steelDark);cyl(block.group,[-1.15+i*.46,1.61,-.25],.15,.15,.09,M.steel,18);}
   const alternator=part(c,'alternator','เครื่องกำเนิดไฟฟ้า Alternator','แปลงพลังงานกลจากเพลาเครื่องยนต์เป็นพลังงานไฟฟ้ากระแสสลับ โดยรับกำลังจากเพลาขับร่วมแนวแกน',[2.05,1.05,0]);
   cyl(alternator.group,[0,.55,0],.78,.78,1.65,M.blue,36).rotation.z=Math.PI/2;
-  cyl(alternator.group,[0,.55,.86],.52,.52,.12,M.steel,30);
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;box(alternator.group,[Math.cos(a)*.65,.55+Math.sin(a)*.65,0],[.08,.13,1.2],M.steelDark).rotation.z=a;}
+  const endCap=cyl(alternator.group,[.88,.55,0],.52,.52,.12,M.steel,30);endCap.rotation.z=Math.PI/2;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;const rib=box(alternator.group,[0,.55+Math.cos(a)*.77,Math.sin(a)*.77],[.95,.085,.085],M.steelDark);rib.rotation.x=a;}
   const coupling=part(c,'coupling','เพลาขับและข้อต่อคัปปลิง','เพลาถ่ายทอดแรงบิดจากเครื่องยนต์ไปยัง Alternator โดยต้องจัดแนวศูนย์กลางเพลาและข้อต่อให้ตรงกันเพื่อลดแรงสั่นสะเทือน',[.86,.95,0]);
   const shaft=cyl(coupling.group,[0,.55,0],.13,.13,.76,M.steel,24);shaft.rotation.z=Math.PI/2;
   for(const x of [-.32,.32]){const flange=cyl(coupling.group,[x,.55,0],.22,.22,.12,M.steelDark,24);flange.rotation.z=Math.PI/2;}
@@ -1900,8 +1900,8 @@ function animate(){
       a.group.rotation.y=Math.atan2(tangent.x,tangent.z)+(a.modelLoaded?Math.PI:0);
     });
     if(!exploded){
-      components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
-      components.find(c=>c.id==='engine')?.spinPart?.group.rotateZ(dt*1.2);
+      components.find(c=>c.id==='blower')?.spinPart?.group.rotateX(dt*1.7);
+      components.find(c=>c.id==='engine')?.spinPart?.group.rotateX(dt*1.2);
     }
   }
   components.forEach(c=>c.parts.forEach(p=>{
