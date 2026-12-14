@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08131c">
-<title>Landfill Gas to Energy | 3D Engineering Demo</title>
+<meta name="theme-color" content="#07131d">
+<title>Landfill Gas to Energy | Interactive 3D Engineering</title>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
@@ -13,43 +13,102 @@
 <body>
 <main class="app-shell">
 <header class="topbar">
-  <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · ENGINEERING DEMO</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE MODEL</span><i></i><span>REV 01 · TH</span></div>
-  <div class="top-right"><span class="confidential">CONCEPT MODEL</span></div>
+  <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 02 · TH</span></div>
+  <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span></div>
 </header>
+
 <section class="workspace">
   <aside class="tool-rail" aria-label="เครื่องมือโมเดล">
     <button class="rail-button active" data-action="overview" title="ภาพรวม"><span>⌂</span><small>ภาพรวม</small></button>
-    <button class="rail-button" data-action="explode" title="แยกชุดอุปกรณ์"><span>⤢</span><small>แยกชุด</small></button>
+    <button class="rail-button" data-action="explode" title="แยกชิ้นส่วน"><span>⤢</span><small>แยกชิ้น</small></button>
     <button class="rail-button" data-action="labels" title="ป้ายกำกับ"><span>⌖</span><small>ป้ายชื่อ</small></button>
     <div class="rail-divider"></div>
     <button class="rail-button" data-action="tour" title="นำชม"><span>▷</span><small>นำชม</small></button>
     <button class="rail-button" data-action="reset" title="รีเซ็ตมุมมอง"><span>⟳</span><small>รีเซ็ต</small></button>
   </aside>
+
   <section class="viewport">
-    <div id="scene" class="scene" aria-label="โมเดลโรงงานสามมิติ"></div>
+    <div id="scene" class="scene" aria-label="โมเดลโรงงาน 3 มิติ"></div>
     <div class="scene-vignette"></div>
-    <div class="scene-heading"><span class="eyebrow">PROCESS MODEL / LFG-01</span><h1>ระบบผลิตพลังงานจากก๊าซหลุมฝังกลบ</h1><p>คลิกอุปกรณ์เพื่อดูรายละเอียด · ลากเพื่อหมุน · เลื่อนเพื่อซูม</p></div>
-    <div class="scene-tools"><button class="small-tool" data-action="top">TOP</button><button class="small-tool" data-action="side">SIDE</button><button class="small-tool" data-action="reset">FIT</button></div>
-    <div class="scene-legend"><span><i class="legend-dot gas"></i> ก๊าซชีวภาพ</span><span><i class="legend-dot power"></i> พลังงานไฟฟ้า</span><span><i class="legend-dot flare"></i> ก๊าซส่วนเกิน</span></div>
-    <div class="scene-footer"><span>แบบจำลองเชิงแนวคิด · ไม่ใช่แบบก่อสร้าง</span><span id="sceneStatus">SIMULATION READY</span></div>
-    <div id="loading" class="loading">กำลังสร้างโมเดล 3 มิติ…</div>
-  </section>
-  <aside class="info-panel">
-    <div class="panel-topline"><span>COMPONENT INSPECTOR</span><span class="panel-index" id="panelIndex">01 / 07</span></div>
-    <div class="selected-type" id="detailTag">SYSTEM OVERVIEW</div>
-    <h2 id="detailTitle">ภาพรวมระบบ</h2>
-    <p class="detail-summary" id="detailSummary">เลือกอุปกรณ์บนโมเดลเพื่อเรียนรู้หน้าที่และลำดับการทำงานของระบบ</p>
-    <div class="detail-divider"></div>
-    <div class="detail-section"><div class="section-label">หน้าที่หลัก <span>FUNCTION</span></div><p id="detailFunction">รวบรวมก๊าซจากการย่อยสลายขยะ แล้วปรับปรุงคุณภาพก่อนนำไปใช้กับเครื่องยนต์ผลิตไฟฟ้า</p></div>
-    <div class="detail-section"><div class="section-label">อุปกรณ์สำคัญ <span>KEY EQUIPMENT</span></div><ul id="detailEquipment"><li>บ่อดักก๊าซและท่อรวบรวม</li><li>ชุดปรับปรุงคุณภาพก๊าซ</li><li>เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า</li></ul></div>
-    <div class="detail-section"><div class="section-label">ข้อมูลสาธิต <span>SIMULATED DATA</span></div>
-      <div class="metric-grid"><div class="metric"><span id="metricOneLabel">อัตราการไหล</span><b id="metricOne">680</b><small id="metricOneUnit">Nm³/h</small></div><div class="metric"><span id="metricTwoLabel">ความดัน</span><b id="metricTwo">4.8</b><small id="metricTwoUnit">kPa</small></div></div>
-      <p class="simulation-note">ค่าตัวอย่างเพื่อการนำเสนอเท่านั้น ไม่ใช่ค่าปฏิบัติการของโรงงานจริง</p>
+    <div class="scene-heading">
+      <span class="eyebrow">PROCESS MODEL / LFG-02</span>
+      <h1>โรงผลิตพลังงานจากก๊าซหลุมฝังกลบ</h1>
+      <p>พื้นที่โรงงานพร้อมภูมิทัศน์เมืองโดยรอบ · คลิกอุปกรณ์เพื่อสำรวจ</p>
     </div>
-    <div class="detail-actions"><button class="outline-button" data-action="explode">แยกชิ้นส่วน</button><button class="solid-button" data-action="tour">นำชมระบบถัดไป <span>→</span></button></div>
+    <div class="scene-tools">
+      <button class="small-tool" data-action="top">TOP</button>
+      <button class="small-tool" data-action="side">SIDE</button>
+      <button class="small-tool" data-action="reset">FIT</button>
+    </div>
+    <div class="scene-legend">
+      <span><i class="legend-dot gas"></i> ก๊าซชีวภาพ</span>
+      <span><i class="legend-dot power"></i> พลังงานไฟฟ้า</span>
+      <span><i class="legend-dot flare"></i> ก๊าซส่วนเกิน</span>
+      <span><i class="legend-dot road"></i> รถสัญจร</span>
+    </div>
+    <div class="scene-footer"><span>DRAG หมุนฉาก · SCROLL ซูม · คลิกเลือกอุปกรณ์</span><span id="sceneStatus">WORLD SIMULATION READY</span></div>
+    <div id="loading" class="loading">กำลังประกอบโรงงานและสภาพแวดล้อม 3 มิติ…</div>
+    <div id="exploded-hint" class="exploded-hint hidden"><b>EXPLODED VIEW</b><span>เลือกชิ้นส่วนด้านขวา หรือคลิกชิ้นส่วนที่แยกออกมา · ลากเพื่อหมุนมุมมอง</span></div>
+  </section>
+
+  <aside class="info-panel">
+    <div class="panel-topline"><span>ENGINEERING INSPECTOR</span><span class="panel-index" id="panelIndex">00 / 07</span></div>
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="components">อุปกรณ์</button>
+      <button class="panel-tab" data-tab="simulator">ทดลองค่า</button>
+      <button class="panel-tab" data-tab="guide">คู่มือ</button>
+    </div>
+
+    <section id="tab-components" class="panel-page active">
+      <div class="section-intro"><div class="selected-type" id="detailTag">SYSTEM OVERVIEW</div><h2 id="detailTitle">ภาพรวมระบบ</h2><p id="detailSummary" class="detail-summary">เลือกเครื่องจักรจากรายการ หรือคลิกอุปกรณ์ในโมเดลเพื่ออ่านคำอธิบาย</p></div>
+      <div class="component-list" id="componentList"></div>
+      <div class="detail-divider"></div>
+      <div class="detail-section"><div class="section-label">หน้าที่และหลักการ <span>FUNCTION</span></div><p id="detailFunction">รวบรวมก๊าซจากหลุมฝังกลบ ปรับปรุงคุณภาพ และเปลี่ยนพลังงานในก๊าซเป็นพลังงานไฟฟ้า</p></div>
+      <div class="detail-section"><div class="section-label">ชิ้นส่วนสำคัญ <span>COMPONENTS</span></div><ul id="detailEquipment"><li>ระบบรวบรวมก๊าซ</li><li>ชุดปรับปรุงคุณภาพก๊าซ</li><li>เครื่องยนต์และเครื่องกำเนิดไฟฟ้า</li></ul></div>
+      <div id="part-explorer" class="part-explorer hidden">
+        <div class="part-heading"><b>แยกชิ้นส่วนอุปกรณ์</b><span id="partCount">0 PARTS</span></div>
+        <p>เลือกชิ้นส่วนเพื่อดูข้อมูลและหมุนสำรวจเฉพาะชิ้นได้</p>
+        <div id="partList" class="part-list"></div>
+        <div class="part-rotation">
+          <span>หมุนชิ้นส่วนที่เลือก</span>
+          <div><button data-rotate="-x">X−</button><button data-rotate="+x">X+</button><button data-rotate="-y">Y−</button><button data-rotate="+y">Y+</button><button data-rotate="-z">Z−</button><button data-rotate="+z">Z+</button><button data-rotate="reset">รีเซ็ต</button></div>
+        </div>
+        <div class="part-detail-card"><small id="partType">PART DETAIL</small><b id="partTitle">เลือกชิ้นส่วน</b><p id="partDescription">รายละเอียดชิ้นส่วนที่เลือกจะแสดงที่นี่</p></div>
+      </div>
+      <div class="detail-actions">
+        <button id="explodeButton" class="outline-button" data-action="explode">แยกชิ้นส่วนเพื่อสำรวจ</button>
+        <button class="solid-button" data-action="focus">โฟกัสอุปกรณ์ <span>↗</span></button>
+      </div>
+    </section>
+
+    <section id="tab-simulator" class="panel-page">
+      <div class="section-intro"><div class="selected-type">LIVE PARAMETERS</div><h2>ทดลองปรับค่าจำลอง</h2><p class="detail-summary">ปรับตัวเลขเพื่อดูผลต่อกำลังไฟฟ้า ปริมาณก๊าซ และการไหลในโมเดลได้ทันที</p></div>
+      <div class="sim-controls">
+        <label class="sim-control"><span>อัตราการไหลก๊าซ <b id="flowValue">250</b></span><small>Nm³/h</small><input id="flowInput" type="range" min="50" max="1200" step="10" value="250"><div class="range-bounds"><span>50</span><span>1,200</span></div><input id="flowNumber" class="number-input" type="number" min="50" max="1200" step="10" value="250"></label>
+        <label class="sim-control"><span>มีเทนในก๊าซ <b id="methaneValue">52</b></span><small>% CH₄</small><input id="methaneInput" type="range" min="30" max="70" step="1" value="52"><div class="range-bounds"><span>30%</span><span>70%</span></div><input id="methaneNumber" class="number-input" type="number" min="30" max="70" step="1" value="52"></label>
+        <label class="sim-control"><span>ความดันก๊าซ <b id="pressureValue">4.5</b></span><small>kPa</small><input id="pressureInput" type="range" min="1" max="15" step="0.1" value="4.5"><div class="range-bounds"><span>1</span><span>15</span></div><input id="pressureNumber" class="number-input" type="number" min="1" max="15" step="0.1" value="4.5"></label>
+        <label class="sim-control"><span>ประสิทธิภาพเครื่องยนต์ <b id="efficiencyValue">38</b></span><small>%</small><input id="efficiencyInput" type="range" min="25" max="45" step="1" value="38"><div class="range-bounds"><span>25%</span><span>45%</span></div><input id="efficiencyNumber" class="number-input" type="number" min="25" max="45" step="1" value="38"></label>
+        <label class="sim-control"><span>สัดส่วนก๊าซส่งเข้า Flare <b id="flareValue">5</b></span><small>% ของก๊าซ</small><input id="flareInput" type="range" min="0" max="50" step="1" value="5"><div class="range-bounds"><span>0%</span><span>50%</span></div><input id="flareNumber" class="number-input" type="number" min="0" max="50" step="1" value="5"></label>
+      </div>
+      <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
+      <div class="result-grid">
+        <div class="result-card featured"><small>กำลังไฟฟ้าประมาณ</small><b id="powerOutput">464</b><span>kW</span></div>
+        <div class="result-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>ก๊าซไป Flare</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
+      </div>
+      <button class="reset-sim" data-action="reset-sim">คืนค่าเริ่มต้น</button>
+      <p class="simulation-note">สมการใช้ค่า LHV มีเทนประมาณ 9.94 kWh/Nm³ และประสิทธิภาพตามค่าที่ป้อน เป็นแบบจำลองเพื่อการเรียนรู้ ไม่ใช่การออกแบบหรือรับรองสมรรถนะโรงงานจริง</p>
+    </section>
+
+    <section id="tab-guide" class="panel-page">
+      <div class="section-intro"><div class="selected-type">PROCESS WALKTHROUGH</div><h2>ลำดับการทำงาน</h2><p class="detail-summary">กดแต่ละขั้นตอนเพื่อโฟกัสอุปกรณ์และอ่านคำอธิบายประกอบ</p></div>
+      <div id="guideList" class="guide-list"></div>
+      <div class="guide-note"><b>การใช้งานโมเดล</b><p>ใช้ปุ่มแยกชิ้นส่วนเพื่อดูองค์ประกอบของเครื่องจักร หมุนมุมมองด้วยเมาส์ และใช้ปุ่ม X/Y/Z เพื่อหมุนชิ้นส่วนที่เลือกทีละแกน</p></div>
+    </section>
   </aside>
 </section>
+
 <footer class="control-bar">
   <div class="process-state"><span class="state-light"></span><span id="processLabel">พร้อมสาธิตกระบวนการ</span></div>
   <div class="timeline"><span>LANDFILL</span><div class="timeline-track"><b id="timelineProgress"></b></div><span>POWER</span></div>
