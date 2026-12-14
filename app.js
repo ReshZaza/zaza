@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -29,7 +28,6 @@ labelRenderer.domElement.style.zIndex='2';
 host.appendChild(labelRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-const pointerControls = new PointerLockControls(camera, renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=.055;
 controls.target.set(0,0.6,0);
@@ -82,9 +80,12 @@ let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,to
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null;
 const walkKeys=new Set();
-const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=14;
+const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=18;
 const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
-let walkColliders=[];
+const walkColliders=[];
+const npcActors=[];
+let playerAvatar=null,walkYaw=Math.PI,walkPitch=.12,jumpVelocity=0,jumpOffset=0,playerGrounded=true;
+let lastWalkAmount=0;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
@@ -516,9 +517,275 @@ function buildTransformer(){
   finishComponent(c,'07  TRANSFORMER',[0,3.1,0]);return c;
 }
 
+
+function createHumanoid(options={}){
+  const isPlayer=!!options.player;
+  const root=new THREE.Group();
+  const bodyMat=options.bodyMat||M.white;
+  const vestMat=options.vestMat||M.orange;
+  const helmetMat=options.helmetMat||M.yellow;
+  const accentMat=options.accentMat||M.power;
+  world.add(root);
+  // Smooth, simple, toy-like humanoid silhouette inspired by playful hide-and-seek avatars,
+  // but built as an original model from procedural geometry.
+  const torso=mesh(root,new THREE.CapsuleGeometry(.29,.48,5,12),bodyMat,[0,1.34,0]);
+  torso.scale.set(1.05,1,.82);
+  sphere(root,[0,.91,0],[.29,.23,.24],bodyMat,18);
+  cyl(root,[0,1.78,0],.105,.12,.2,bodyMat,16);
+  sphere(root,[0,2.08,0],[.34,.38,.31],bodyMat,24);
+  // Minimal face panel and two bright eye lenses face toward local +Z.
+  box(root,[0,2.06,.286],[.35,.135,.045],mat('#273943',.25,.28),false);
+  sphere(root,[-.095,2.065,.32],[.035,.035,.018],M.power,12);
+  sphere(root,[.095,2.065,.32],[.035,.035,.018],M.power,12);
+  if(isPlayer){
+    box(root,[0,1.38,-.285],[.43,.48,.19],M.steelDark);
+    box(root,[0,1.42,-.395],[.29,.28,.045],accentMat,false);
+    cyl(root,[0,2.42,0],.30,.31,.08,accentMat,24);
+    box(root,[0,1.62,.24],[.43,.055,.035],accentMat,false);
+  }else{
+    // High-visibility vest with reflective bands and hard hat for plant staff.
+    box(root,[0,1.37,.245],[.53,.52,.075],vestMat,false);
+    box(root,[-.13,1.37,.289],[.045,.46,.018],M.yellow,false);
+    box(root,[.13,1.37,.289],[.045,.46,.018],M.yellow,false);
+    box(root,[0,1.17,.292],[.48,.055,.018],M.yellow,false);
+    sphere(root,[0,2.37,0],[.38,.17,.34],helmetMat,18);
+    box(root,[0,2.31,.22],[.62,.055,.22],helmetMat,false);
+    box(root,[0,2.42,-.12],[.16,.13,.18],M.dark,false);
+  }
+  const rig={torso,leftArm:null,rightArm:null,leftElbow:null,rightElbow:null,leftLeg:null,rightLeg:null,leftKnee:null,rightKnee:null,head:root.children[4]};
+  function makeArm(side){
+    const pivot=new THREE.Group();pivot.position.set(side*.39,1.56,0);root.add(pivot);
+    mesh(pivot,new THREE.CapsuleGeometry(.12,.23,4,9),bodyMat,[0,-.22,0]);
+    const elbow=new THREE.Group();elbow.position.set(0,-.43,0);pivot.add(elbow);
+    mesh(elbow,new THREE.CapsuleGeometry(.105,.22,4,9),bodyMat,[0,-.2,0]);
+    sphere(elbow,[0,-.4,.025],[.13,.13,.13],bodyMat,14);
+    if(isPlayer)box(elbow,[0,-.4,.13],[.17,.12,.12],accentMat,false);
+    return {pivot,elbow};
+  }
+  const leftArm=makeArm(-1),rightArm=makeArm(1);
+  function makeLeg(side){
+    const pivot=new THREE.Group();pivot.position.set(side*.17,.92,0);root.add(pivot);
+    mesh(pivot,new THREE.CapsuleGeometry(.145,.26,4,9),bodyMat,[0,-.26,0]);
+    const knee=new THREE.Group();knee.position.set(0,-.51,0);pivot.add(knee);
+    mesh(knee,new THREE.CapsuleGeometry(.115,.2,4,9),bodyMat,[0,-.19,0]);
+    box(knee,[0,-.39,.105],[.25,.13,.42],isPlayer?M.steelDark:M.dark);
+    if(isPlayer)box(knee,[0,-.315,.31],[.18,.025,.025],accentMat,false);
+    return {pivot,knee};
+  }
+  const leftLeg=makeLeg(-1),rightLeg=makeLeg(1);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return {root,rig,player:isPlayer,action:options.action||'idle',phase:options.phase||0,moveAmount:0,airborne:false};
+}
+
+function animateHumanoid(actor,time){
+  const r=actor.rig;
+  if(actor.player){
+    const gait=time*(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight')?12:8.5);
+    const stride=actor.moveAmount;
+    const swing=Math.sin(gait)*.62*stride;
+    r.leftLeg.pivot.rotation.x=swing;
+    r.rightLeg.pivot.rotation.x=-swing;
+    r.leftKnee.rotation.x=Math.max(0,-swing)*.9+(actor.airborne?.2:0);
+    r.rightKnee.rotation.x=Math.max(0,swing)*.9+(actor.airborne?.2:0);
+    r.leftArm.pivot.rotation.x=-swing*.72-(actor.airborne?.55:0);
+    r.rightArm.pivot.rotation.x=swing*.72-(actor.airborne?.55:0);
+    r.leftElbow.rotation.x=actor.airborne?-.45:.08;
+    r.rightElbow.rotation.x=actor.airborne?-.45:.08;
+    r.torso.rotation.x=actor.airborne?-.12:stride*.045;
+    r.torso.scale.y=1+.012*Math.sin(time*2.5);
+    actor.root.position.y=walkFloorHeight(actor.root.position.x,actor.root.position.z)+jumpOffset;
+  }else{
+    const wave=Math.sin(time*2.1+actor.phase);
+    r.leftLeg.pivot.rotation.x=.025*wave;
+    r.rightLeg.pivot.rotation.x=-.025*wave;
+    r.leftArm.pivot.rotation.x=.05*wave;
+    r.rightArm.pivot.rotation.x=.05*wave;
+    r.leftElbow.rotation.x=0;r.rightElbow.rotation.x=0;
+    if(actor.action==='console'){
+      r.rightArm.pivot.rotation.x=-.82+.08*wave;
+      r.rightArm.pivot.rotation.z=-.12;
+      r.rightElbow.rotation.x=-.8;
+      r.leftArm.pivot.rotation.x=-.48;
+      r.leftElbow.rotation.x=-.35;
+      r.torso.rotation.x=-.035;
+    }else if(actor.action==='valve'){
+      r.leftArm.pivot.rotation.x=-.88+.12*wave;
+      r.leftArm.pivot.rotation.z=-.22;
+      r.leftElbow.rotation.x=-.5+.1*wave;
+      r.rightArm.pivot.rotation.x=-.72-.1*wave;
+      r.rightArm.pivot.rotation.z=.2;
+      r.rightElbow.rotation.x=-.45;
+      r.torso.rotation.x=-.06;
+    }else if(actor.action==='maintenance'){
+      r.leftArm.pivot.rotation.x=-.95+.16*wave;
+      r.rightArm.pivot.rotation.x=-.9-.14*wave;
+      r.leftElbow.rotation.x=-.6;
+      r.rightElbow.rotation.x=-.75+.1*wave;
+      r.torso.rotation.x=-.11+.025*wave;
+    }else if(actor.action==='clipboard'){
+      r.leftArm.pivot.rotation.x=-.58;
+      r.leftElbow.rotation.x=-.5;
+      r.rightArm.pivot.rotation.x=-.78+.08*wave;
+      r.rightElbow.rotation.x=-.45;
+      r.head.rotation.x=-.08;
+    }else{
+      r.torso.rotation.x=.015*wave;
+    }
+    r.torso.scale.y=1+.008*Math.sin(time*2+actor.phase);
+  }
+}
+
+function addWalkWall(x,z,width,depth,height=6,y=3){
+  box(plant,[x,y,z],[width,height,depth],M.steelDark);
+  walkColliders.push({minX:x-width/2,maxX:x+width/2,minZ:z-depth/2,maxZ:z+depth/2});
+}
+function addFacilityHall(){
+  // Main walkable process hall: gas conditioning, genset and electrical switchgear share one open interior.
+  box(plant,[5,.05,3],[33,.1,14],M.concrete,false);
+  box(plant,[5,.112,3],[32.5,.025,13.5],M.curb,false);
+  // Yellow circulation lanes and equipment safety zones.
+  box(plant,[5,.135,8.05],[31,.025,.11],M.yellow,false);
+  box(plant,[5,.135,-2.15],[31,.025,.11],M.yellow,false);
+  for(const x of [-8.5,-1.5,5.0,10.2,18.0]){
+    const mark=box(plant,[x,.145,3.1],[.10,.025,9.5],M.yellow,false);
+  }
+  // Perimeter walls; the south/front wall has a wide open doorway for the avatar.
+  addWalkWall(-11.5,3,.42,14);
+  addWalkWall(21.5,3,.42,14);
+  addWalkWall(5,-4,33,.42);
+  addWalkWall(-4.55,10,13.9,.42);
+  addWalkWall(14.55,10,13.9,.42);
+  // Entrance frame and open double-door threshold.
+  box(plant,[2.05,2.55,10],[.22,5.1,.55],M.white);
+  box(plant,[7.95,2.55,10],[.22,5.1,.55],M.white);
+  box(plant,[5,5.15,10],[6.1,.25,.55],M.steelDark);
+  box(plant,[5,.19,10.15],[5.5,.08,1.1],M.dark,false);
+  // Side windows, translucent clerestory panels and steel columns.
+  for(const z of [-1.5,2.5,6.5]){
+    box(plant,[-11.27,3.1,z],[.035,1.7,2.4],M.glass,false);
+    box(plant,[21.27,3.1,z],[.035,1.7,2.4],M.glass,false);
+  }
+  for(const x of [-10.5,-4,2.5,9,15.5,20.5]){
+    for(const z of [-3.55,9.55]){
+      box(plant,[x,2.85,z],[.22,5.7,.22],M.steel);
+    }
+    box(plant,[x,5.88,3],[.18,.22,13.6],M.steelDark);
+  }
+  // Open-center roof framing keeps machinery visible while giving the hall real structure.
+  for(const z of [-3.6,-.5,2.6,5.7,9.5]){
+    box(plant,[5,5.95,z],[32.8,.16,.18],M.steelDark);
+  }
+  box(plant,[-9.2,6.1,3],[4.4,.18,13.2],M.dark);
+  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.dark);
+  // Overhead gas and electrical service racks.
+  pipe(plant,[-10.4,4.65,-1.9],[8.2,4.65,-1.9],.12,M.gas);
+  pipe(plant,[8.2,4.65,-1.9],[18.8,4.65,-1.9],.10,M.pipe);
+  box(plant,[5,4.95,7.2],[27,.13,.72],M.steelDark);
+  for(let x=-8;x<=18;x+=2.6)box(plant,[x,4.86,7.2],[.08,.32,.08],M.steel);
+  // Lighting, crane rail, trolley and hook above the generator bay.
+  for(const x of [-7,0,7,14]){
+    const lamp=mesh(plant,new THREE.BoxGeometry(1.15,.12,.26),M.window,[x,5.48,1.1],false);
+    const glow=mat('#ffe5a6',.05,.25,'#ffe5a6');glow.emissiveIntensity=.5;lamp.material=glow;
+  }
+  box(plant,[10,5.05,4],[9,.22,.24],M.steel);
+  box(plant,[10,4.83,4],[.8,.18,.45],M.yellow);
+  pipe(plant,[10,4.78,4],[10,3.3,4],.045,M.steelDark);
+  // Service benches, inspection cabinet and electrical control console.
+  box(plant,[15.2,.72,-1.25],[3.0,.12,1.0],M.steelDark);
+  for(const x of [14.0,16.4])box(plant,[x,.38,-1.25],[.12,.68,.12],M.steel);
+  for(let i=0;i<3;i++){
+    box(plant,[14.1+i*.9,1.18,-1.62],[.72,.52,.08],M.dark);
+    box(plant,[14.1+i*.9,1.2,-1.57],[.62,.37,.025],M.power,false);
+  }
+  box(plant,[18.7,.8,-1.1],[1.1,1.6,.8],M.white);
+  box(plant,[18.7,1.1,-.67],[.85,.46,.04],M.glass,false);
+  for(let i=0;i<6;i++)box(plant,[18.2+(i%2)*.95,.55+Math.floor(i/2)*.16,-.66],[.12,.05,.025],i%2?M.red:M.green,false);
+  // Cutaway internals exposed through translucent shells in the gas conditioning area.
+  const treatment=components.find(c=>c.id==='treatment');
+  if(treatment){
+    const knockout=treatment.parts.find(p=>p.id==='knockout');
+    knockout?.group.traverse(o=>{
+      if(o.isMesh&&o.material===M.tank){
+        const transparent=o.material.clone();transparent.transparent=true;transparent.opacity=.24;transparent.depthWrite=false;o.material=transparent;
+      }
+    });
+    const sep=part(treatment,'separator-internals','ภายใน Knockout Drum — Inlet, Baffle และ Demister','รายละเอียดภายในถังแยกหยดของเหลว: ท่อทางเข้า แผ่นเปลี่ยนทิศทาง และชั้น Demister ช่วยดักละอองก่อนส่งก๊าซต่อ',[-2,1.05,0]);
+    pipe(sep.group,[-.37,.12,.18],[-.37,1.23,.18],.07,M.pipe);
+    box(sep.group,[0,.75,0],[.72,.09,.64],M.steel);
+    cyl(sep.group,[0,1.48,0],.39,.39,.12,M.blue,28);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      cyl(sep.group,[Math.cos(a)*.28,1.48,Math.sin(a)*.28],.025,.025,.16,M.white,8);
+    }
+    const drain=part(treatment,'mist-drain','ชุดรวบรวมของเหลวภายในถัง','ท่อระบายของเหลวจากก้นถังเข้าสู่ระบบ Drain เพื่อลดการพาของเหลวไปกับก๊าซ',[-2,1.05,0]);
+    cyl(drain.group,[0,.16,0],.23,.23,.28,M.blue,20);
+    pipe(drain.group,[0,.08,0],[0,-.42,0],.055,M.pipe);
+    const filter=treatment.parts.find(p=>p.id==='filter');
+    filter?.group.traverse(o=>{
+      if(o.isMesh&&o.material===M.white&&o.geometry.type==='CylinderGeometry'){
+        const transparent=o.material.clone();transparent.transparent=true;transparent.opacity=.22;transparent.depthWrite=false;o.material=transparent;
+      }
+    });
+    const cartridge=part(treatment,'filter-cartridge','ไส้กรองและชั้นกรองภายใน','แกนกรองแบบ Cartridge พร้อมชั้นวัสดุกรองที่ถอดเปลี่ยนได้ เป็นองค์ประกอบตัวอย่างสำหรับแสดงแนวคิดการปรับปรุงคุณภาพก๊าซ',[0,1.0,0]);
+    cyl(cartridge.group,[0,.86,0],.25,.25,1.35,M.white,24);
+    for(let i=0;i<7;i++){
+      const ring=mesh(cartridge.group,new THREE.TorusGeometry(.31,.025,6,24),M.blue,[0,.3+i*.18,0]);ring.rotation.x=Math.PI/2;
+    }
+    cyl(cartridge.group,[0,1.58,0],.39,.39,.1,M.steel,24);
+  }
+  const engine=components.find(c=>c.id==='engine');
+  if(engine){
+    const ignition=part(engine,'ignition-rail','รางหัวเทียนและระบบจุดระเบิด','รายละเอียดหัวเทียน/คอยล์จุดระเบิดบนฝาสูบ เชื่อมต่อกับชุดควบคุมการจุดระเบิดของเครื่องยนต์ก๊าซ',[-1,1,0]);
+    for(let i=0;i<6;i++){
+      const x=-1.15+i*.46;
+      cyl(ignition.group,[x,1.23,-.25],.075,.075,.42,M.yellow,14);
+      cyl(ignition.group,[x,1.46,-.25],.095,.095,.08,M.dark,14);
+      pipe(ignition.group,[x,1.48,-.25],[x,1.78,-.48],.035,M.power);
+    }
+    const fuel=part(engine,'gas-manifold','ท่อร่วมจ่ายก๊าซและหัวฉีด','ท่อ Manifold กระจายก๊าซเชื้อเพลิงไปยังแต่ละกระบอกสูบ พร้อมจุดต่อหัวฉีด/วาล์วควบคุมตามแนวคิดเครื่องยนต์ก๊าซ',[-1,1,0]);
+    pipe(fuel.group,[-1.35,1.75,.65],[1.35,1.75,.65],.075,M.pipe);
+    for(let i=0;i<6;i++){
+      const x=-1.15+i*.46;
+      pipe(fuel.group,[x,1.75,.65],[x,1.25,.65],.045,M.gas);
+    }
+  }
+  label(plant,'GAS CONDITIONING · KNOCKOUT / FILTER',[1.8,5.15,-3.45]);
+  label(plant,'ENGINE & GENERATOR HALL',[11.6,5.15,-3.45]);
+  label(plant,'CONTROL / ELECTRICAL BAY',[17.8,3.1,-1.0]);
+}
+
+function addWorkerNPCs(){
+  const staff=[
+    {name:'Operator A',position:[-8.2,.1,5.7],yaw:Math.PI*.42,action:'valve',phase:.2},
+    {name:'Technician B',position:[2.0,.1,6.8],yaw:Math.PI*.9,action:'maintenance',phase:1.1},
+    {name:'Technician C',position:[8.0,.1,6.5],yaw:Math.PI*.9,action:'maintenance',phase:2.1},
+    {name:'Engine Operator',position:[12.7,.1,6.5],yaw:Math.PI*.9,action:'clipboard',phase:2.8},
+    {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7},
+    {name:'Electrical Technician',position:[19.4,.1,5.7],yaw:Math.PI,action:'valve',phase:3.2},
+    {name:'Process Inspector',position:[-8.8,.1,-.9],yaw:Math.PI/2,action:'clipboard',phase:4.1}
+  ];
+  for(const spec of staff){
+    const actor=createHumanoid({bodyMat:M.white,vestMat:M.orange,helmetMat:M.yellow,action:spec.action,phase:spec.phase});
+    actor.root.position.set(...spec.position);actor.root.rotation.y=spec.yaw;
+    actor.name=spec.name;
+    // Small handheld clipboard/tool makes the worker's task readable at a glance.
+    const prop=new THREE.Group();prop.position.set(.28,1.12,.28);actor.root.add(prop);
+    box(prop,[0,0,0],[.24,.32,.045],M.dark,false);
+    box(prop,[0,.04,.027],[.18,.22,.012],M.glass,false);
+    if(spec.action==='valve'||spec.action==='maintenance'){
+      pipe(prop,[-.25,-.23,0],[.25,.12,0],.025,M.yellow);
+    }
+    npcActors.push(actor);
+  }
+}
+
+
 // Build the site and all functional equipment
 addGround();addRoadsAndCity();createTraffic();loadWorldAssets();addPlantFoundation();
 buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
+addFacilityHall();addWorkerNPCs();
+playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
+playerAvatar.root.position.set(5,.1,12.5);playerAvatar.root.rotation.y=Math.PI;playerAvatar.root.visible=false;
 
 // Service gantries, lights and small safety signs add scale to the plant scene
 for(const x of [-17,-10,-3,4,11,18]){
@@ -546,46 +813,83 @@ for(const c of components){
   for(let i=0;i<c.parts.length;i++)c.parts[i].originalPosition=c.parts[i].group.position.clone();
 }
 
-// Cache approximate equipment footprints for simple first-person collision checks.
-walkColliders=components.map(c=>{const b=new THREE.Box3().setFromObject(c.group);return {minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z};}).filter(b=>Number.isFinite(b.minX)&&b.maxX-b.minX<24&&b.maxZ-b.minZ<24);
-
-// First-person plant exploration: smooth drop-in, WASD movement, mouse look and E-to-inspect.
+// Third-person character exploration with articulated movement and jump.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
+function getThirdPersonPose(){
+  const target=playerAvatar.root.position.clone().add(v(0,1.42,0));
+  const distance=5.15,vertical=2.45+Math.sin(walkPitch)*2.4;
+  const horizontal=distance*Math.cos(walkPitch);
+  const position=playerAvatar.root.position.clone().add(v(-Math.sin(walkYaw)*horizontal,vertical,-Math.cos(walkYaw)*horizontal));
+  const look=new THREE.Object3D();look.position.copy(position);look.lookAt(target);
+  return {position,quaternion:look.quaternion.clone()};
+}
+function updateThirdPersonCamera(dt,snap=false){
+  const pose=getThirdPersonPose();
+  if(snap){camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);return;}
+  const a=1-Math.exp(-dt*9);
+  camera.position.lerp(pose.position,a);camera.quaternion.slerp(pose.quaternion,a);
+}
 function enterWalkMode(){
   if(walkMode)return;
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),target:controls.target.clone()};
+  walkYaw=Math.PI;walkPitch=.12;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
+  playerAvatar.root.position.set(5,walkFloorHeight(5,12.5),12.5);
+  playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');
-  setWalkHint('คลิกในฉากเพื่อจับเมาส์ · WASD เดิน · Shift วิ่ง · E สำรวจเครื่องจักร · Esc ปล่อยเมาส์');
-  $('sceneStatus').textContent='FIRST PERSON · CLICK SCENE TO LOOK AROUND';
-  const destination=v(0,1.72,-12),lookObject=new THREE.Object3D();
-  lookObject.position.copy(destination);lookObject.lookAt(v(0,1.72,0));
-  walkTransition={elapsed:0,duration:1.25,fromPosition:camera.position.clone(),toPosition:destination,fromQuaternion:camera.quaternion.clone(),toQuaternion:lookObject.quaternion.clone()};
+  setWalkHint('คลิกฉากเพื่อควบคุม · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
+  $('sceneStatus').textContent='THIRD PERSON · FACTORY EXPLORER';
+  const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone();
+  updateThirdPersonCamera(0,true);
+  const toPosition=camera.position.clone(),toQuaternion=camera.quaternion.clone();
+  camera.position.copy(fromPosition);camera.quaternion.copy(fromQuaternion);
+  walkTransition={elapsed:0,duration:1.35,fromPosition,toPosition,fromQuaternion,toQuaternion};
 }
 function exitWalkMode(){
   if(!walkMode)return;
-  if(pointerControls.isLocked)pointerControls.unlock();
-  walkMode=false;walkTransition=null;walkKeys.clear();$('walk-hud').classList.add('hidden');controls.enabled=true;
+  if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
+  walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;$('walk-hud').classList.add('hidden');controls.enabled=true;
   if(walkReturn){camera.position.copy(walkReturn.position);controls.target.copy(walkReturn.target);camera.lookAt(controls.target);walkReturn=null;}
   controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
 }
-function walkFloorHeight(x,z){return Math.abs(x)<=21.6&&Math.abs(z)<=15.6?.08:-.65;}
-function walkBlocked(x,z){
-  if(x<-52||x>52||z<-52||z>52)return true;
-  return walkColliders.some(b=>x>b.minX-.48&&x<b.maxX+.48&&z>b.minZ-.48&&z<b.maxZ+.48);
+function walkFloorHeight(x,z){
+  if(x>=-11.2&&x<=21.2&&z>=-3.8&&z<=9.8)return .10;
+  if(Math.abs(x)<=21.6&&Math.abs(z)<=15.6)return .055;
+  return -.65;
 }
-function moveWalkPlayer(dt){
-  const forward=(walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0);
-  const side=(walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0);
-  if(!forward&&!side)return;
-  camera.getWorldDirection(walkForward);walkForward.y=0;walkForward.normalize();
-  walkRight.crossVectors(walkForward,camera.up).normalize();
-  const length=Math.hypot(forward,side)||1,speed=(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight'))?8.2:4.8;
-  const dx=(walkForward.x*forward+walkRight.x*side)/length*speed*dt;
-  const dz=(walkForward.z*forward+walkRight.z*side)/length*speed*dt;
-  const nextX=camera.position.x+dx;if(!walkBlocked(nextX,camera.position.z))camera.position.x=nextX;
-  const nextZ=camera.position.z+dz;if(!walkBlocked(camera.position.x,nextZ))camera.position.z=nextZ;
-  camera.position.y=walkFloorHeight(camera.position.x,camera.position.z)+1.64;
+function walkBlocked(x,z){
+  if(x<-22||x>24||z<-17||z>19)return true;
+  return walkColliders.some(b=>x>b.minX-.34&&x<b.maxX+.34&&z>b.minZ-.34&&z<b.maxZ+.34);
+}
+function moveWalkPlayer(dt,time){
+  const locked=document.pointerLockElement===renderer.domElement;
+  const canMove=locked;
+  const forward=canMove?((walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0)):0;
+  const side=canMove?((walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0)):0;
+  const moving=forward!==0||side!==0;
+  const length=Math.hypot(forward,side)||1;
+  const speed=(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight'))?7.2:4.25;
+  if(moving){
+    const fX=Math.sin(walkYaw),fZ=Math.cos(walkYaw),rX=Math.cos(walkYaw),rZ=-Math.sin(walkYaw);
+    const dx=(fX*forward+rX*side)/length*speed*dt;
+    const dz=(fZ*forward+rZ*side)/length*speed*dt;
+    const nx=playerAvatar.root.position.x+dx;
+    if(!walkBlocked(nx,playerAvatar.root.position.z))playerAvatar.root.position.x=nx;
+    const nz=playerAvatar.root.position.z+dz;
+    if(!walkBlocked(playerAvatar.root.position.x,nz))playerAvatar.root.position.z=nz;
+    playerAvatar.root.rotation.y=Math.atan2(dx,dz);
+  }
+  if(playerGrounded&&locked&&walkKeys.has('Space')){jumpVelocity=7.2;playerGrounded=false;walkKeys.delete('Space');}
+  const floor=walkFloorHeight(playerAvatar.root.position.x,playerAvatar.root.position.z);
+  if(!playerGrounded){
+    jumpVelocity-=18.5*dt;jumpOffset+=jumpVelocity*dt;
+    if(jumpOffset<=0){jumpOffset=0;jumpVelocity=0;playerGrounded=true;}
+  }
+  playerAvatar.root.position.y=floor+jumpOffset;
+  playerAvatar.moveAmount=moving?Math.min(1,Math.hypot(forward,side)):0;
+  playerAvatar.airborne=!playerGrounded;
+  animateHumanoid(playerAvatar,time);
+  updateThirdPersonCamera(dt);
 }
 function inspectInFront(){
   if(!walkMode)return;
@@ -594,16 +898,35 @@ function inspectInFront(){
   for(const hit of hits){
     let object=hit.object,component=object.userData.componentRef;
     while(!component&&object.parent){object=object.parent;component=object.userData.componentRef;}
-    if(component){selected=component;updateComponentPanel(component);setTab('components');$('sceneStatus').textContent='INSPECTING · '+component.id.toUpperCase()+' · '+hit.distance.toFixed(1)+' m';return;}
+    if(component){selected=component;updateComponentPanel(component);setTab('components');$('sceneStatus').textContent='สำรวจ: '+component.title+' · '+hit.distance.toFixed(1)+' m';return;}
   }
-  $('sceneStatus').textContent='ไม่พบเครื่องจักรตรงหน้า · เข้าใกล้และเล็งใหม่';
+  $('sceneStatus').textContent='เล็งไปที่เครื่องจักรหรืออุปกรณ์เพื่ออ่านรายละเอียด';
 }
-pointerControls.addEventListener('lock',()=>{setWalkHint('WASD เดิน · เมาส์หันมอง · Shift วิ่ง · E สำรวจเครื่องจักร · Esc ปล่อยเมาส์');$('sceneStatus').textContent='FIRST PERSON · WALKING';});
-pointerControls.addEventListener('unlock',()=>{walkKeys.clear();if(walkMode){setWalkHint('เมาส์ถูกปล่อยแล้ว · คลิกในฉากเพื่อควบคุมต่อ · WASD เดิน · E สำรวจ');$('sceneStatus').textContent='FIRST PERSON · CLICK SCENE TO RESUME';}});
-renderer.domElement.addEventListener('click',()=>{if(walkMode&&!pointerControls.isLocked&&!walkTransition)pointerControls.lock();});
+renderer.domElement.addEventListener('click',()=>{
+  if(walkMode&&document.pointerLockElement!==renderer.domElement&&!walkTransition)renderer.domElement.requestPointerLock();
+});
+document.addEventListener('pointerlockchange',()=>{
+  if(!walkMode)return;
+  if(document.pointerLockElement===renderer.domElement){
+    setWalkHint('W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจเครื่องจักร');
+    $('sceneStatus').textContent='THIRD PERSON · WALKING';
+  }else{
+    walkKeys.clear();
+    setWalkHint('เมาส์ถูกปล่อยแล้ว · คลิกฉากเพื่อควบคุมต่อ · ยังปรับค่าทดลองด้านขวาได้');
+    $('sceneStatus').textContent='THIRD PERSON · UI READY';
+  }
+});
+document.addEventListener('mousemove',e=>{
+  if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
+  walkYaw+=e.movementX*.0024;
+  walkPitch=Math.max(-.22,Math.min(.72,walkPitch+e.movementY*.0017));
+});
+document.addEventListener('pointerdown',e=>{
+  if(walkMode&&document.pointerLockElement===renderer.domElement&&!host.contains(e.target)&&!e.target.closest('#walk-hud'))document.exitPointerLock();
+});
 window.addEventListener('keydown',e=>{
-  if(!walkMode||!pointerControls.isLocked)return;
-  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();walkKeys.add(e.code);}
+  if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
+  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(e.code)){e.preventDefault();walkKeys.add(e.code);}
   if(e.code==='KeyE'){e.preventDefault();inspectInFront();}
 });
 window.addEventListener('keyup',e=>walkKeys.delete(e.code));
@@ -873,7 +1196,8 @@ function animate(){
     camera.quaternion.slerpQuaternions(walkTransition.fromQuaternion,walkTransition.toQuaternion,eased);
     if(raw>=1)walkTransition=null;
   }
-  if(walkMode&&pointerControls.isLocked&&!walkTransition)moveWalkPlayer(dt);
+  if(walkMode&&!walkTransition)moveWalkPlayer(dt,t);
+  npcActors.forEach(actor=>animateHumanoid(actor,t));
   if(playing){
     particles.forEach(p=>{const speed=p.speed||.04;p.mesh.position.copy(p.curve.getPointAt((t*speed+p.offset)%1));});
     const flare=components.find(c=>c.id==='flare');
