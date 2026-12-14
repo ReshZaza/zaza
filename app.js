@@ -127,13 +127,23 @@ function finishComponent(c,labelText,labelPos){
   label(c.group,labelText,labelPos);
 }
 function addGround(){
-  // Quiet, uncluttered site backdrop: keep the industrial hall as the clear focal point.
-  const ground=mesh(env,new THREE.PlaneGeometry(96,82),M.grass,[0,-.72,0],false);
+  // Broad landscaped terrain surrounding the process campus.
+  const ground=mesh(env,new THREE.PlaneGeometry(180,160),M.grass,[0,-.72,0],false);
   ground.rotation.x=-Math.PI/2;
   ground.receiveShadow=true;
-  const apron=mesh(env,new THREE.PlaneGeometry(49,38),M.concrete,[0,-.665,0],false);
+  const apron=mesh(env,new THREE.PlaneGeometry(52,39),M.concrete,[0,-.665,0],false);
   apron.rotation.x=-Math.PI/2;
   apron.receiveShadow=true;
+  // Low rolling hills frame the horizon without obscuring the plant.
+  for(let i=0;i<18;i++){
+    const x=Math.sin(i*9.13)*66,z=Math.cos(i*5.71)*59;
+    const h=3.8+(i%5)*1.1;
+    sphere(env,[x,-.62+h*.18,z],[9+(i%4)*2,h,8+(i%3)*2],i%2?M.grass2:M.foliage,18);
+  }
+  for(let i=0;i<9;i++){
+    const x=-72+i*18,h=6+(i%3)*2.5;
+    sphere(env,[x,-.8,-76],[14,h,16],i%2?M.grass2:M.foliage,18);
+  }
 }
 
 function addTree(parent,x,z,s=1){
@@ -176,6 +186,34 @@ function addStreetLamp(parent,x,z){
   pipe(g,[0,4,0],[.65,4.35,0],.045,M.steelDark);
   sphere(g,[.68,4.29,0],[.22,.09,.18],M.window,12);
 }
+
+function addParkBench(parent,x,z,rotation=0){
+  const g=new THREE.Group();g.position.set(x,-.65,z);g.rotation.y=rotation;parent.add(g);
+  box(g,[0,.58,0],[1.65,.13,.48],M.bark);
+  box(g,[0,1.02,-.19],[1.65,.72,.12],M.bark);
+  for(const sx of [-.62,.62]){
+    box(g,[sx,.28,0],[.11,.56,.12],M.steelDark);
+    box(g,[sx,.82,-.18],[.10,.5,.11],M.steelDark);
+  }
+  return g;
+}
+function addLitterBin(parent,x,z){
+  const g=new THREE.Group();g.position.set(x,-.65,z);parent.add(g);
+  cyl(g,[0,.48,0],.28,.25,.92,M.green,18);
+  cyl(g,[0,.96,0],.31,.31,.10,M.steelDark,18);
+  box(g,[0,.63,.245],[.20,.22,.025],M.dark,false);
+  return g;
+}
+function addFlowerBed(parent,x,z,scale=1){
+  box(parent,[x,-.55,z],[2.8*scale,.20,1.25*scale],M.curb,false);
+  box(parent,[x,-.43,z],[2.5*scale,.12,.96*scale],M.soil,false);
+  for(let i=0;i<9;i++){
+    const fx=x-1.0*scale+(i%5)*.5*scale;
+    const fz=z+(i<5?-.22:.25)*scale;
+    cyl(parent,[fx,-.22,fz],.025,.025,.42*scale,M.green,8);
+    sphere(parent,[fx,-.01,fz],[.13*scale,.10*scale,.13*scale],i%3===0?M.yellow:M.orange,10);
+  }
+}
 function addRoadsAndCity(){
   // Rectangular road loop around the industrial campus
   const roadY=-.56;
@@ -212,7 +250,13 @@ function addRoadsAndCity(){
   // park pond at far corner
   const pond=mesh(env,new THREE.CircleGeometry(7,48),M.water,[-43,-.59,2],false);pond.rotation.x=-Math.PI/2;
   for(let i=0;i<12;i++){const a=i*Math.PI*2/12;addTree(env,-43+Math.cos(a)*9,2+Math.sin(a)*9,.65);}
-  for(let i=0;i<20;i++){const x=-24+(i%10)*5.3;const z=(i<10?-17:17);addBush(env,x,z,.8);}
+  for(let i=0;i<20;i++){const x=-24+(i%10)*5.3;const z=(i<10?-26:26);addBush(env,x,z,.8);}
+  // Small public-space details make the green belt feel occupied, not like an empty backdrop.
+  addParkBench(env,-36,-5,.25);addParkBench(env,-49,4,Math.PI/2);
+  addLitterBin(env,-34,6);addLitterBin(env,-47,-7);
+  addFlowerBed(env,-35,-12,.9);addFlowerBed(env,-49,14,.8);
+  addParkBench(env,4,30,Math.PI);addParkBench(env,10,30,Math.PI);
+  addLitterBin(env,14,30);addFlowerBed(env,-5,31,1.05);
 }
 function addCar(color,offset,speed,assetKind='car'){
   const g=new THREE.Group();
@@ -269,20 +313,20 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
   });
 }
 function loadWorldAssets(){
-  // Selected assets from the CC0 Low Poly City Kit; engineering core remains bespoke and interactive.
-  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0);
-  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2);
-  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0);
-  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2);
-  loadWorldModel('parque_linear',[-2,-.65,36],10,Math.PI/2);
-  loadWorldModel('arvores_mata',[-47,-.65,2],8,0);
-  loadWorldModel('arvores_mata',[47,-.65,2],8,Math.PI);
-  loadWorldModel('arvores_mata',[0,-.65,-44],8,Math.PI/2);
-  // Replace traffic placeholders with real low-poly city vehicles.
-  carActors.forEach((actor,index)=>{
+  // CC0 Low Poly City Kit landmarks placed beyond the process fence.
+  loadWorldModel('aterro_sanitario',[-47,-.65,-35],10.5,0);
+  loadWorldModel('fabrica',[47,-.65,-35],10.0,Math.PI/2);
+  loadWorldModel('estacao_gas',[-47,-.65,35],10.0,0);
+  loadWorldModel('subestacao',[47,-.65,35],10.0,Math.PI/2);
+  loadWorldModel('parque_linear',[0,-.65,49],16.0,Math.PI/2);
+  loadWorldModel('arvores_mata',[-53,-.65,0],14.0,0);
+  loadWorldModel('arvores_mata',[53,-.65,0],14.0,Math.PI);
+  loadWorldModel('arvores_mata',[0,-.65,-54],14.0,Math.PI/2);
+  // Use the actual car/truck GLBs on the loop road; keep a procedural fallback while loading.
+  carActors.forEach(actor=>{
     const file=actor.assetKind==='truck'?'caminhao_lixo':'carro';
     gltfLoader.load('./assets/3d/'+file+'.glb',gltf=>{
-      const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.1:3.1);
+      const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.4:3.35);
       actor.group.clear();
       actor.group.add(model);
       actor.modelLoaded=true;
@@ -293,9 +337,11 @@ function createTraffic(){
   const points=[[-27,.0,-20],[0,.0,-20],[27,.0,-20],[30,.0,-8],[30,.0,8],[27,.0,20],[0,.0,20],[-27,.0,20],[-30,.0,8],[-30,.0,-8]];
   const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),true,'catmullrom',.18);
   addCar('#e5e7df',.02,.018,'car');
-  addCar('#d65e43',.25,.014,'truck');
-  addCar('#357f9b',.51,.012,'car');
-  addCar('#d9b14d',.76,.016,'car');
+  addCar('#d65e43',.19,.014,'truck');
+  addCar('#357f9b',.36,.012,'car');
+  addCar('#d9b14d',.53,.016,'car');
+  addCar('#c6d2da',.69,.013,'car');
+  addCar('#e18a47',.84,.011,'truck');
   carActors.forEach(a=>a.curve=curve);
 }
 
@@ -774,7 +820,10 @@ function addWorkerNPCs(){
     {name:'Operator A',position:[-8.2,.1,5.7],yaw:Math.PI*.42,action:'valve',phase:.2},
     {name:'Gas Technician',position:[2.0,.1,6.8],yaw:Math.PI*.9,action:'maintenance',phase:1.1},
     {name:'Engine Operator',position:[12.7,.1,6.5],yaw:Math.PI*.9,action:'clipboard',phase:2.8},
-    {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7}
+    {name:'Control Operator',position:[16.1,.1,-.1],yaw:-Math.PI/2,action:'console',phase:1.7},
+    {name:'Gate Security',position:[-10,-.65,-17.5],yaw:Math.PI/2,action:'clipboard',phase:3.4},
+    {name:'Site Inspector',position:[24,-.65,12],yaw:-Math.PI/2,action:'clipboard',phase:4.2},
+    {name:'Park Worker',position:[-39,-.65,8],yaw:Math.PI/3,action:'maintenance',phase:5.1}
   ];
   for(const spec of staff){
     const actor=createHumanoid({bodyMat:M.white,vestMat:M.orange,helmetMat:M.yellow,action:spec.action,phase:spec.phase});
@@ -793,9 +842,9 @@ function addWorkerNPCs(){
 
 
 // Build the site and all functional equipment
-addGround();addPlantFoundation();
+addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
 buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
-addFacilityHall();addWorkerNPCs();
+addFacilityHall();addWorkerNPCs();loadWorldAssets();
 // Make the seven process units more legible without changing their floor positions.
 components.forEach(component=>component.group.scale.setScalar(1.12));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
@@ -840,13 +889,14 @@ for(const c of components){
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function walkForwardVector(){
+  // Local +Z is the avatar's forward direction; camera pose uses the matching yaw.
   return new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
 }
 function getWalkCameraPose(){
   const root=playerAvatar.root.position;
   const forward=walkForwardVector();
   const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
-  const looker=new THREE.Object3D();
+  const looker=new THREE.PerspectiveCamera();
   if(walkView==='first'){
     const position=root.clone().add(v(0,1.72,0));
     const direction=new THREE.Vector3(
@@ -1006,6 +1056,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('mousemove',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
+  // With the camera quaternion corrected, mouse-right turns the view right and mouse-up looks up.
   walkYaw+=e.movementX*.0025;
   walkPitch=Math.max(-.55,Math.min(.72,walkPitch-e.movementY*.0018));
   playerAvatar.root.rotation.y=walkYaw;
