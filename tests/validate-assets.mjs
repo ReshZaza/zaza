@@ -22,7 +22,13 @@ for (const required of ['function getWalkCameraPose()', 'function setWalkView(mo
 console.log('Dual-view controls and connected process routes check passed.');
 if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)")) throw new Error('Explorer spawn must be inside the front hall aisle.');
 if (!app.includes("walkYaw=Math.PI;walkPitch=.02")) throw new Error('Explorer must face into the process hall on spawn.');
-if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the avatar local right axis.');
+if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the camera-aligned right axis.');
+if (!app.includes("Math.sin(walkYaw),0,Math.cos(walkYaw)")) throw new Error('Forward movement must match the camera heading.');
+if (!app.includes("ArrowUp") || !app.includes("ArrowDown")) throw new Error('Arrow-key movement alternatives are missing.');
+if (!app.includes("function captureExplodedScene()") || !app.includes("function updateSceneFade(dt)")) throw new Error('Dissolving scene isolation animation is missing.');
+if (!app.includes("function navigateExplodedComponent(direction)")) throw new Error('Previous/next machine navigation is missing.');
+if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-nav="next"')) throw new Error('Horizontal machine navigation controls are missing.');
+if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
 if (!html.includes("app.js?v=20261214-10") || !html.includes("style.css?v=20261214-10")) throw new Error('Cache-busted assets are missing.');
