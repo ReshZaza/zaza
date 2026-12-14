@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (id) => document.getElementById(id);
 const host = $('scene');
@@ -71,6 +72,9 @@ const particles=[];
 const pathCurves=[];
 const carActors=[];
 const labelObjects=[];
+const gltfLoader=new GLTFLoader();
+const loadedWorldAssets=[];
+let loadedWorldAssetCount=0;
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let boxHelper=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -194,8 +198,8 @@ function addRoadsAndCity(){
   for(let z=-12;z<=12;z+=12){addStreetLamp(env,-32,z);addStreetLamp(env,32,z);}
   // Buildings and homes on the outside of the ring road
   const blocks=[
-    [-39,-28,7,6,13],[-29,-34,5,5,8],[-18,-34,6,5,10],[-5,-35,8,6,15],[10,-35,6,5,9],[23,-34,7,6,12],[38,-28,8,6,16],
-    [-40,29,7,6,11],[-28,35,6,5,8],[-16,34,8,6,13],[-2,36,6,5,10],[12,34,7,6,15],[27,34,6,5,9],[40,28,7,6,13]
+    [-29,-34,5,5,8],[-18,-34,6,5,10],[-5,-35,8,6,15],[10,-35,6,5,9],[23,-34,7,6,12],
+    [-28,35,6,5,8],[-16,34,8,6,13],[12,34,7,6,15],[27,34,6,5,9]
   ];
   blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
   // Green belts, parks, roadside trees
@@ -206,9 +210,10 @@ function addRoadsAndCity(){
   for(let i=0;i<12;i++){const a=i*Math.PI*2/12;addTree(env,-43+Math.cos(a)*9,2+Math.sin(a)*9,.65);}
   for(let i=0;i<20;i++){const x=-24+(i%10)*5.3;const z=(i<10?-17:17);addBush(env,x,z,.8);}
 }
-function addCar(color,offset,speed){
+function addCar(color,offset,speed,assetKind='car'){
   const g=new THREE.Group();
   const bodyMat=mat(color,.3,.34),tire=mat('#171c1f',.05,.9),rim=mat('#9ca8a8',.65,.3);
+  // Keep a light procedural fallback until the licensed GLB finishes loading.
   box(g,[0,.53,0],[1.75,.62,3.35],bodyMat);
   box(g,[0,1.02,-.25],[1.42,.65,1.72],M.glass);
   box(g,[0,.88,1.12],[1.48,.22,.74],bodyMat);
@@ -221,12 +226,66 @@ function addCar(color,offset,speed){
     const hub=cyl(g,[x*1.01,.37,z],.18,.18,.19,rim,16);hub.rotation.z=Math.PI/2;
   }
   env.add(g);
-  carActors.push({group:g,offset,speed});
+  carActors.push({group:g,offset,speed,assetKind,modelLoaded:false});
+}
+function fitGLTFModel(model,targetFootprint){
+  model.updateMatrixWorld(true);
+  const before=new THREE.Box3().setFromObject(model);
+  const size=before.getSize(new THREE.Vector3());
+  const footprint=Math.max(size.x,size.z,.001);
+  model.scale.multiplyScalar(targetFootprint/footprint);
+  model.updateMatrixWorld(true);
+  const after=new THREE.Box3().setFromObject(model);
+  const center=after.getCenter(new THREE.Vector3());
+  model.position.x-=center.x;
+  model.position.z-=center.z;
+  model.position.y-=after.min.y;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return model;
+}
+function loadWorldModel(assetName,position,targetFootprint,rotationY=0,onLoaded){
+  gltfLoader.load('./assets/3d/'+assetName+'.glb',gltf=>{
+    const model=fitGLTFModel(gltf.scene,targetFootprint);
+    model.position.add(v(...position));
+    model.rotation.y=rotationY;
+    env.add(model);
+    loadedWorldAssets.push(model);
+    loadedWorldAssetCount++;
+    if(typeof onLoaded==='function')onLoaded(model);
+    $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
+  },undefined,error=>{
+    console.warn('GLB asset could not be loaded:',assetName,error);
+    $('sceneStatus').textContent='SOME 3D ASSETS UNAVAILABLE';
+  });
+}
+function loadWorldAssets(){
+  // Selected assets from the CC0 Low Poly City Kit; engineering core remains bespoke and interactive.
+  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0);
+  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2);
+  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0);
+  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2);
+  loadWorldModel('parque_linear',[-2,-.65,36],10,Math.PI/2);
+  loadWorldModel('arvores_mata',[-47,-.65,2],8,0);
+  loadWorldModel('arvores_mata',[47,-.65,2],8,Math.PI);
+  loadWorldModel('arvores_mata',[0,-.65,-44],8,Math.PI/2);
+  // Replace traffic placeholders with real low-poly city vehicles.
+  carActors.forEach((actor,index)=>{
+    const file=actor.assetKind==='truck'?'caminhao_lixo':'carro';
+    gltfLoader.load('./assets/3d/'+file+'.glb',gltf=>{
+      const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.1:3.1);
+      actor.group.clear();
+      actor.group.add(model);
+      actor.modelLoaded=true;
+    },undefined,error=>console.warn('Vehicle model fallback:',file,error));
+  });
 }
 function createTraffic(){
   const points=[[-27,.0,-20],[0,.0,-20],[27,.0,-20],[30,.0,-8],[30,.0,8],[27,.0,20],[0,.0,20],[-27,.0,20],[-30,.0,8],[-30,.0,-8]];
   const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),true,'catmullrom',.18);
-  addCar('#e5e7df',.02,.018);addCar('#d65e43',.25,.014);addCar('#357f9b',.51,.012);addCar('#d9b14d',.76,.016);
+  addCar('#e5e7df',.02,.018,'car');
+  addCar('#d65e43',.25,.014,'truck');
+  addCar('#357f9b',.51,.012,'car');
+  addCar('#d9b14d',.76,.016,'car');
   carActors.forEach(a=>a.curve=curve);
 }
 
@@ -444,7 +503,7 @@ function buildTransformer(){
 }
 
 // Build the site and all functional equipment
-addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
+addGround();addRoadsAndCity();createTraffic();loadWorldAssets();addPlantFoundation();
 buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
 
 // Service gantries, lights and small safety signs add scale to the plant scene
@@ -737,7 +796,7 @@ function animate(){
       const u=(t*a.speed+a.offset)%1;
       const point=a.curve.getPointAt(u),tangent=a.curve.getTangentAt(u);
       a.group.position.set(point.x,-.49,point.z);
-      a.group.rotation.y=Math.atan2(tangent.x,tangent.z);
+      a.group.rotation.y=Math.atan2(tangent.x,tangent.z)+(a.modelLoaded?Math.PI:0);
     });
     if(!exploded){
       components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
