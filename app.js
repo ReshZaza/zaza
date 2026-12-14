@@ -74,6 +74,7 @@ const carActors=[];
 const labelObjects=[];
 const gltfLoader=new GLTFLoader();
 const loadedWorldAssets=[];
+const environmentHitTargets=[];
 let loadedWorldAssetCount=0;
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let boxHelper=null;
@@ -243,13 +244,20 @@ function fitGLTFModel(model,targetFootprint){
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return model;
 }
-function loadWorldModel(assetName,position,targetFootprint,rotationY=0,onLoaded){
+function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedComponentId=null){
   gltfLoader.load('./assets/3d/'+assetName+'.glb',gltf=>{
     const model=fitGLTFModel(gltf.scene,targetFootprint);
     model.position.add(v(...position));
     model.rotation.y=rotationY;
     env.add(model);
     loadedWorldAssets.push(model);
+    if(linkedComponentId){
+      const linked=components.find(c=>c.id===linkedComponentId);
+      if(linked){
+        model.traverse(o=>{o.userData.componentRef=linked;});
+        environmentHitTargets.push(model);
+      }
+    }
     loadedWorldAssetCount++;
     if(typeof onLoaded==='function')onLoaded(model);
     $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
@@ -260,10 +268,10 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,onLoaded)
 }
 function loadWorldAssets(){
   // Selected assets from the CC0 Low Poly City Kit; engineering core remains bespoke and interactive.
-  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0);
-  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2);
-  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0);
-  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2);
+  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0,'landfill');
+  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2,'engine');
+  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0,'blower');
+  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2,'transformer');
   loadWorldModel('parque_linear',[-2,-.65,36],10,Math.PI/2);
   loadWorldModel('arvores_mata',[-47,-.65,2],8,0);
   loadWorldModel('arvores_mata',[47,-.65,2],8,Math.PI);
@@ -758,7 +766,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
       if(p){updatePartPanel(p);focusPart(p);}
     }
   }else{
-    const hits=raycaster.intersectObjects(components.map(c=>c.group),true);
+    const hits=raycaster.intersectObjects([...components.map(c=>c.group),...environmentHitTargets],true);
     if(hits.length){const c=hits[0].object.userData.componentRef;if(c)selectComponent(c);}
   }
 });
