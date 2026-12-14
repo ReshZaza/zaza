@@ -37,10 +37,10 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-21") || !html.includes("style.css?v=20261214-21")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-22") || !html.includes("style.css?v=20261214-22")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
-if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
+if (!app.includes("const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.28,engine:1.20,transformer:1.02}")) throw new Error('Equipment-specific proportional scale settings are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
 if (!app.includes("return walkForward.set(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();") || !app.includes("return walkRight.set(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();")) throw new Error('Third-person walk camera must not feed its smoothed quaternion back into movement heading.');
 if (!app.includes("function setExplodedPartTargets(c,spread=1)") || !app.includes("function setTourPartHighlight(p)") || !app.includes("function updateTourHighlights(time)")) throw new Error('Scale-aware exploded-part animation and visual focus are missing.');
@@ -114,8 +114,8 @@ if (!tourUpdate.includes("Keep the camera at the same close-up for every part.")
 if (!app.includes("อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length")) throw new Error('Part-by-part explanation progress must be shown.');
 if (!app.includes("function addDialGauge(") || !app.includes("function addEquipmentMicroDetails(") || !app.includes("function addSafetyBarrier(")) throw new Error('Industrial micro-detail kit is missing.');
 if (!app.includes("function addRoamingPeople(") || !app.includes("actor.walkCurve=new THREE.CatmullRomCurve3(") || !app.includes("npcActors.forEach(actor=>animateHumanoid(actor,t,dt))")) throw new Error('NPC roaming paths and frame-based movement are missing.');
-if (!app.includes("const wasteBagMats=") || !app.includes("for(let i=0;i<26;i++)") || !app.includes("A loose windrow of bags, broken packaging and paper at the toe of the slope.")) throw new Error('Visible mixed waste must cover the landfill slope and collect at its toe.');
-if (!app.includes("grassCap.scale.set(3.35,1.82,2.72)")) throw new Error('Landfill crown cover must leave exposed waste visible on the mound slopes.');
+if (!app.includes("const wasteBagMats=") || !app.includes("for(let i=0;i<64;i++)") || !app.includes("for(let i=0;i<26;i++)") || !app.includes("A loose windrow of bags, broken packaging and paper at the toe of the slope.")) throw new Error('Visible mixed waste must cover the landfill slope and collect at its toe.');
+if (!app.includes("mound.scale.set(10.2,3.2,8.0)") || !app.includes("grassCap.scale.set(5.55,2.25,4.35)")) throw new Error('Landfill crown cover must leave exposed waste visible on the mound slopes.');
 
 if (!app.includes("const isHuman=!!options.human;") || !app.includes("if(isHuman){") || !app.includes("options.hardHat")) throw new Error('Human NPC faces, clothing and safety equipment are missing.');
 if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));")) throw new Error('High-DPI viewport rendering setting is missing.');
