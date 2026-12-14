@@ -21,14 +21,21 @@ for (const required of ['function getWalkCameraPose()', 'function setWalkView(mo
 }
 console.log('Dual-view controls and connected process routes check passed.');
 if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)")) throw new Error('Explorer spawn must be inside the front hall aisle.');
-if (!app.includes("walkYaw=0;walkPitch=.02")) throw new Error('Explorer must face the front entrance on spawn.');
+if (!app.includes("walkYaw=Math.PI;walkPitch=.02")) throw new Error('Explorer must face into the process hall on spawn.');
+if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the avatar local right axis.');
+if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-08") || !html.includes("style.css?v=20261214-08")) throw new Error('Cache-busted assets are missing.');
-if (!app.includes("new THREE.PerspectiveCamera(38, 1")) throw new Error('Closer default camera framing is missing.');
+if (!html.includes("app.js?v=20261214-09") || !html.includes("style.css?v=20261214-09")) throw new Error('Cache-busted assets are missing.');
+if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
 if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
-if (!app.includes("addFacilityHall();addWorkerNPCs();loadWorldAssets();")) throw new Error('Decorative GLB environment models must load.');
+if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
+if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
+if (!app.includes("addFacilityHall();addIndustrialYard();addWorkerNPCs();loadWorldAssets();")) throw new Error('Industrial tank farm and GLB environment models must load.');
+if (!app.includes("https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321")) throw new Error('Factory building GLB must be included.');
+if (!app.includes("https://mint.gg/examples/library-imports/cooling-tower.glb")) throw new Error('Cooling tower GLB must be included.');
+if (!app.includes("function loadRemoteWorldModel(")) throw new Error('Remote GLB loader with fallback must be included.');
 console.log('Explorer spawn, character articulation and cache-busting checks passed.');
 
 const assetFiles = [
