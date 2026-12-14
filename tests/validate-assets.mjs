@@ -25,7 +25,7 @@ if (!app.includes("walkYaw=Math.PI;walkPitch=.02")) throw new Error('Explorer mu
 if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the avatar local right axis.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-09") || !html.includes("style.css?v=20261214-09")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-10") || !html.includes("style.css?v=20261214-10")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
@@ -33,6 +33,8 @@ if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundat
 if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
 if (!app.includes("addFacilityHall();addIndustrialYard();addWorkerNPCs();loadWorldAssets();")) throw new Error('Industrial tank farm and GLB environment models must load.');
+if (!app.includes("o.visible=on;")) throw new Error('CSS2D labels must be hidden using object visibility.');
+if (!app.includes("camera.position.set(76, 70, 82)")) throw new Error('Clear overview camera framing is missing.');
 if (!app.includes("https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321")) throw new Error('Factory building GLB must be included.');
 if (!app.includes("https://mint.gg/examples/library-imports/cooling-tower.glb")) throw new Error('Cooling tower GLB must be included.');
 if (!app.includes("function loadRemoteWorldModel(")) throw new Error('Remote GLB loader with fallback must be included.');
