@@ -4,6 +4,7 @@ import path from 'node:path';
 const root = process.cwd();
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
 const htmlIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((m) => m[1]));
 const jsIds = new Set([...app.matchAll(/\\$\\('([^']+)'\\)/g)].map((m) => m[1]));
