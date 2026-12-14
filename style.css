@@ -212,3 +212,10 @@ button,a{font:inherit}button{cursor:pointer}.app-shell{height:100vh;min-height:6
   .horizontal-explorer .part-item{min-width:90px;font-size:8px}
   .horizontal-explorer .part-rotation button{font-size:7px;padding:5px 3px}
 }
+
+
+/* REV 13 — process walkthrough controls */
+.process-tour-button{border:1px solid rgba(88,224,179,.42);border-radius:5px;padding:8px 11px;background:rgba(88,224,179,.10);color:#a9efd9;font-size:10px;font-weight:700;white-space:nowrap;transition:.18s}
+.process-tour-button:hover,.process-tour-button.active{background:rgba(88,224,179,.20);border-color:var(--mint);color:#e2fff5}
+.playback{gap:10px}
+@media(max-width:760px){.process-tour-button{font-size:8px;padding:6px 7px}.playback{gap:6px}}
