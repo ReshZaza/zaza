@@ -1116,7 +1116,9 @@ function updateWalkCamera(dt,snap=false){
 }
 function updateWalkViewButtons(){
   document.querySelectorAll('[data-walk-view]').forEach(button=>{
-    button.classList.toggle('active',button.dataset.walkView===walkView);
+    const active=button.dataset.walkView===walkView;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
   });
   $('walk-hud').classList.toggle('mode-first',walkView==='first');
   $('walk-hud').classList.toggle('mode-third',walkView==='third');
@@ -1124,18 +1126,21 @@ function updateWalkViewButtons(){
   $('sceneStatus').textContent=heading;
 }
 function setWalkView(mode){
-  if(!walkMode||!['first','third'].includes(mode))return;
+  if(!walkMode||!['first','third'].includes(mode)||walkView===mode)return;
   walkView=mode;
   playerAvatar.root.rotation.y=walkYaw;
-  playerAvatar.root.visible=walkView==='third';
-  camera.fov=walkView==='first'?72:60;
+  playerAvatar.root.visible=(mode==='third');
+  camera.fov=mode==='first'?72:60;
   camera.updateProjectionMatrix();
   updateWalkViewButtons();
   updateWalkCamera(0,true);
-  setWalkHint(walkView==='first'
-    ?'บุคคลที่ 1 · W/A/S/D หรือปุ่มลูกศรเดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง'
-    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D หรือปุ่มลูกศรเดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ · V สลับมุมมอง');
+  setWalkHint(mode==='first'
+    ?'บุคคลที่ 1 · กล้องอยู่ระดับสายตา · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ'
+    :'บุคคลที่ 3 · กล้องติดตามด้านหลังและเห็นตัวละครเต็มตัว · W/A/S/D เดิน · เมาส์หมุนมุมมอง · Space กระโดด · Shift วิ่ง · E สำรวจ');
 }
+document.querySelectorAll('[data-walk-view]').forEach(button=>{
+  button.addEventListener('click',()=>setWalkView(button.dataset.walkView));
+});
 function enterWalkMode(){
   if(walkMode)return;
   stopProcessTour(false);
@@ -1258,10 +1263,12 @@ document.addEventListener('pointerdown',e=>{
   if(walkMode&&document.pointerLockElement===renderer.domElement&&!host.contains(e.target)&&!e.target.closest('#walk-hud'))document.exitPointerLock();
 });
 window.addEventListener('keydown',e=>{
-  if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
+  if(!walkMode)return;
+  // View selection is always available while walking; only movement requires pointer lock.
   if(e.code==='Digit1'){e.preventDefault();setWalkView('first');return;}
   if(e.code==='Digit3'){e.preventDefault();setWalkView('third');return;}
   if(e.code==='KeyV'){e.preventDefault();setWalkView(walkView==='first'?'third':'first');return;}
+  if(document.pointerLockElement!==renderer.domElement)return;
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space'].includes(e.code)){
     e.preventDefault();walkKeys.add(e.code);
   }
@@ -1732,7 +1739,10 @@ function updateProcessTour(dt){
   s.elapsed+=dt;
   const raw=Math.min(1,s.elapsed/s.duration),e=raw*raw*(3-2*raw);
   camera.position.lerpVectors(s.fromPosition,s.toPosition,e);
-  controls.target.lerpVectors(s.fromTarget,s.toTarget,e);controls.update();
+  controls.target.lerpVectors(s.fromTarget,s.toTarget,e);
+  camera.lookAt(controls.target);
+  // OrbitControls is intentionally not updated during the tour: it must not move the camera
+  // while an equipment assembly is being explained.
   if(raw<1)return;
   if(s.phase==='approach'){
     s.phase='zoom';s.elapsed=0;s.duration=1.05;
@@ -1749,19 +1759,21 @@ function updateProcessTour(dt){
       showTourCard(s.step,'กำลังแยกชิ้นส่วนเครื่องจักร',null);
     }
   }else if(s.phase==='explode'){
-    s.phase='inspect';s.elapsed=0;s.duration=1.6;s.partIndex=0;
+    s.phase='inspect';s.elapsed=0;s.duration=2.7;s.partIndex=0;
     const part=s.step.component.parts[0]||null;setTourPartHighlight(part);
-    showTourCard(s.step,'กำลังอธิบายชิ้นส่วน',part);
+    showTourCard(s.step,'อธิบายชิ้นส่วน 1 / '+s.step.component.parts.length,part);
   }else if(s.phase==='inspect'){
+    // Keep the camera at the same close-up for every part. Only change the highlighted part
+    // and its explanation; do not start zooming out until the final part has finished.
     s.partIndex++;
     if(s.partIndex<s.step.component.parts.length){
-      s.elapsed=0;s.duration=1.6;
+      s.elapsed=0;s.duration=2.7;
       const part=s.step.component.parts[s.partIndex];setTourPartHighlight(part);
-      showTourCard(s.step,'กำลังอธิบายชิ้นส่วน',part);
+      showTourCard(s.step,'อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length,part);
     }else{
       restoreComponentPartPositions(s.step.component);beginSceneFade(0,.82);
-      s.phase='collapse';s.elapsed=0;s.duration=.92;
-      showTourCard(s.step,'ประกอบชิ้นส่วนกลับ',null);
+      s.phase='collapse';s.elapsed=0;s.duration=1.05;
+      showTourCard(s.step,'อธิบายครบแล้ว · ประกอบชิ้นส่วนกลับ',null);
     }
   }else if(s.phase==='hold'){
     s.phase='zoom-out';s.elapsed=0;s.duration=1.25;
