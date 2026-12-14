@@ -22,6 +22,7 @@ const labelRenderer = new CSS2DRenderer();
 labelRenderer.domElement.style.position = 'absolute';
 labelRenderer.domElement.style.inset = '0';
 labelRenderer.domElement.style.pointerEvents = 'none';
+labelRenderer.domElement.style.zIndex = '2';
 host.appendChild(labelRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -159,7 +160,7 @@ function treatment(){
   pipeBetween(g,[1.05,1.9,0],[2.1,1.9,0],.065,M.pipe);
   box(g,[.4,.2,0],[4.2,.16,1.9],M.concrete);
   addLabel(g,'04  GAS TREATMENT',[.4,2.8,0]);
-  register('treatment','ชุดปรับปรุงคุณภาพก๊าซ','GAS CONDITIONING','ลดความชื้นและสิ่งปนเปื้อนที่อาจส่งผลต่อเครื่องยนต์ เช่น หยดน้ำ ฝุ่น และสารประกอบบางชนิด ตามข้อกำหนดของผู้ผลิตเครื่องยนต์','ตัวอย่างแนวคิดประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น โดยระบบจริงต้องออกแบบตามองค์ประกอบก๊าซ','Knockout drum · Filter vessel · Gas cooler · Drain pot',['650','4.5'],g);
+  register('treatment','ชุดปรับปรุงคุณภาพก๊าซ','GAS CONDITIONING','ลดความชื้นและสิ่งปนเปื้อนที่อาจส่งผลต่อเครื่องยนต์ เช่น หยดน้ำ ฝุ่น และสารประกอบบางชนิด ตามข้อกำหนดของผู้ผลิตเครื่องยนต์','ตัวอย่างแนวคิดประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น โดยระบบจริงต้องออกแบบตามองค์ประกอบก๊าซ','Knockout drum · Filter vessel · Gas cooler · Drain pot',['650','-10'],g);
 }
 function flare(){
   const g=new THREE.Group();root.add(g);
@@ -173,7 +174,7 @@ function flare(){
   const f2=mesh(new THREE.ConeGeometry(.11,.63,16),mat('#ffcf69',.1,.25,'#ffc14f'),flame,[0,-.1,0]);f2.scale.set(1,1.1,1);
   g.userData.flame=flame;
   addLabel(g,'05  GAS FLARE',[0,5.5,0]);
-  register('flare','ระบบเผาก๊าซส่วนเกิน (Flare)','SAFETY FLARE','เผาทำลายก๊าซส่วนเกินหรือก๊าซที่ไม่สามารถส่งเข้าเครื่องยนต์ได้ในช่วงที่ระบบไม่พร้อมใช้งาน เพื่อลดการปล่อยมีเทนโดยตรง','ประกอบด้วยท่อส่งก๊าซ หัวเผา ระบบจุดติดไฟ และอุปกรณ์ตรวจจับเปลวไฟ/ระบบนิรภัยตามข้อกำหนด','Flare stack · Burner tip · Ignition · Flame detector',['30','4.2'],g);
+  register('flare','ระบบเผาก๊าซส่วนเกิน (Flare)','SAFETY FLARE','เผาทำลายก๊าซส่วนเกินหรือก๊าซที่ไม่สามารถส่งเข้าเครื่องยนต์ได้ในช่วงที่ระบบไม่พร้อมใช้งาน เพื่อลดการปล่อยมีเทนโดยตรง','ประกอบด้วยท่อส่งก๊าซ หัวเผา ระบบจุดติดไฟ และอุปกรณ์ตรวจจับเปลวไฟ/ระบบนิรภัยตามข้อกำหนด','Flare stack · Burner tip · Ignition · Flame detector',['30','900'],g);
 }
 function engine(){
   const g=new THREE.Group();root.add(g);
@@ -190,7 +191,7 @@ function engine(){
   for(let i=0;i<5;i++)box(g,[-1.5+i*.15,1,1.3],[.025,1.05,.05],M.steel);
   box(g,[.4,.2,0],[4.5,.18,2.8],M.concrete);
   addLabel(g,'06  GAS ENGINE + GENERATOR',[.2,3.35,0]);
-  register('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION','เผาไหม้ก๊าซชีวภาพในเครื่องยนต์เพื่อเปลี่ยนพลังงานเคมีเป็นพลังงานกล จากนั้นเพลาขับหมุนเครื่องกำเนิดไฟฟ้าเพื่อผลิตพลังงานไฟฟ้า','ชุดเครื่องยนต์แบบใช้ก๊าซ พร้อมระบบจ่ายเชื้อเพลิง ระบบระบายความร้อน ระบบไอเสีย และ Alternator','Gas engine · Alternator · Radiator · Exhaust · Control panel',['—','—'],g);
+  register('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION','เผาไหม้ก๊าซชีวภาพในเครื่องยนต์เพื่อเปลี่ยนพลังงานเคมีเป็นพลังงานกล จากนั้นเพลาขับหมุนเครื่องกำเนิดไฟฟ้าเพื่อผลิตพลังงานไฟฟ้า','ชุดเครื่องยนต์แบบใช้ก๊าซ พร้อมระบบจ่ายเชื้อเพลิง ระบบระบายความร้อน ระบบไอเสีย และ Alternator','Gas engine · Alternator · Radiator · Exhaust · Control panel',['500','38'],g);
 }
 function transformer(){
   const g=new THREE.Group();root.add(g);
@@ -202,7 +203,7 @@ function transformer(){
   pipeBetween(g,[-.9,1.7,0],[-2,2.4,0],.055,M.power);
   pipeBetween(g,[-2,2.4,0],[-2.6,2.4,0],.055,M.power);
   addLabel(g,'07  TRANSFORMER',[0,2.45,0]);
-  register('transformer','หม้อแปลงและระบบส่งกำลังไฟฟ้า','POWER DISTRIBUTION','ปรับระดับแรงดันไฟฟ้าจากเครื่องกำเนิดให้เหมาะสมกับระบบจำหน่ายหรือโหลดปลายทาง พร้อมอุปกรณ์ป้องกันและตัดแยกวงจร','รับพลังงานจากเครื่องกำเนิดไฟฟ้าผ่านตู้สวิตช์เกียร์ ก่อนส่งเข้า Transformer และระบบจำหน่าย','Switchgear · Transformer · Protection relay · Metering',['—','—'],g);
+  register('transformer','หม้อแปลงและระบบส่งกำลังไฟฟ้า','POWER DISTRIBUTION','ปรับระดับแรงดันไฟฟ้าจากเครื่องกำเนิดให้เหมาะสมกับระบบจำหน่ายหรือโหลดปลายทาง พร้อมอุปกรณ์ป้องกันและตัดแยกวงจร','รับพลังงานจากเครื่องกำเนิดไฟฟ้าผ่านตู้สวิตช์เกียร์ ก่อนส่งเข้า Transformer และระบบจำหน่าย','Switchgear · Transformer · Protection relay · Metering',['0.4','500'],g);
 }
 landfill();pipeNetwork();blower();treatment();flare();engine();transformer();
 
@@ -221,13 +222,25 @@ for(const c of components){c.group.position.add(v(...layout[c.id]));c.original=c
 
 function updatePanel(c){
   selected=c;
+  components.forEach(item=>item.group.traverse(o=>{if(o.isMesh&&o.material?.emissive){o.material.emissive.set('#000000');o.material.emissiveIntensity=.12;}}));
+  if(c)c.group.traverse(o=>{if(o.isMesh&&o.material?.emissive){o.material.emissive.set('#257d68');o.material.emissiveIntensity=.65;}});
   if(!c){$('detailTag').textContent='SYSTEM OVERVIEW';$('detailTitle').textContent='ภาพรวมระบบ';$('detailSummary').textContent='เลือกอุปกรณ์บนโมเดลเพื่อเรียนรู้หน้าที่และลำดับการทำงานของระบบ';$('detailFunction').textContent='รวบรวมก๊าซจากหลุมฝังกลบ ปรับปรุงคุณภาพก๊าซ และเปลี่ยนพลังงานในก๊าซเป็นพลังงานไฟฟ้า';$('detailEquipment').innerHTML='<li>ระบบรวบรวมก๊าซ</li><li>ระบบปรับปรุงคุณภาพก๊าซ</li><li>ระบบผลิตและส่งจ่ายไฟฟ้า</li>';$('panelIndex').textContent='00 / 07';$('metricOne').textContent='680';$('metricTwo').textContent='4.8';$('metricOneLabel').textContent='อัตราการไหล';$('metricOneUnit').textContent='Nm³/h';$('metricTwoLabel').textContent='ความดัน';$('metricTwoUnit').textContent='kPa';return;}
   $('detailTag').textContent=c.tag;$('detailTitle').textContent=c.title;$('detailSummary').textContent=c.summary;$('detailFunction').textContent=c.fn;
   $('detailEquipment').innerHTML=c.equipment.split(' · ').map(x=>'<li>'+x+'</li>').join('');
   $('panelIndex').textContent=String(components.indexOf(c)+1).padStart(2,'0')+' / 07';
   $('metricOne').textContent=c.metrics[0];$('metricTwo').textContent=c.metrics[1];
-  $('metricOneLabel').textContent=c.id==='engine'?'กำลังผลิต':'ค่าตัวอย่าง';$('metricTwoLabel').textContent=c.id==='engine'?'ประสิทธิภาพ':'ค่าตัวอย่าง';
-  $('metricOneUnit').textContent=c.id==='engine'?'kW':'ค่าจำลอง';$('metricTwoUnit').textContent=c.id==='engine'?'%':'ตามระบบ';
+  const meta={
+    landfill:[['อัตราการไหลก๊าซ','มีเทน'],['Nm³/h','%']],
+    pipe:[['อัตราการไหล','ความดัน'],['Nm³/h','kPa']],
+    blower:[['อัตราการไหล','แรงดันส่ง'],['Nm³/h','kPa']],
+    treatment:[['ก๊าซหลังบำบัด','จุดน้ำค้าง'],['Nm³/h','°C']],
+    flare:[['ก๊าซส่วนเกิน','อุณหภูมิเปลวไฟ'],['Nm³/h','°C']],
+    engine:[['กำลังไฟฟ้า','ประสิทธิภาพ'],['kW','%']],
+    transformer:[['แรงดันด้านออก','กำลังปรากฏ'],['kV','kVA']]
+  };
+  const m=meta[c.id]||[['ค่าจำลอง','ค่าจำลอง'],['—','—']];
+  $('metricOneLabel').textContent=m[0][0];$('metricTwoLabel').textContent=m[0][1];
+  $('metricOneUnit').textContent=m[1][0];$('metricTwoUnit').textContent=m[1][1];
 }
 updatePanel(null);
 
