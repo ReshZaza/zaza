@@ -138,3 +138,35 @@ button,a{font:inherit}button{cursor:pointer}.app-shell{height:100vh;min-height:6
   .walk-launch{max-width:145px}
   .walk-launch small{font-size:6px}
 }
+
+
+/* REV 05 — clean dual-view exploration HUD */
+.walk-mode-switch{
+  position:absolute;top:16px;left:16px;z-index:9;display:flex;gap:4px;
+  padding:4px;border:1px solid rgba(132,182,188,.3);border-radius:9px;
+  background:rgba(4,17,25,.88);backdrop-filter:blur(12px);
+  pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)
+}
+.walk-mode-switch button{
+  border:1px solid transparent;border-radius:6px;padding:9px 13px;
+  color:#b6cbd0;background:transparent;font:700 10px 'IBM Plex Sans Thai',sans-serif;
+  cursor:pointer;white-space:nowrap;transition:all .16s ease
+}
+.walk-mode-switch button:hover{background:rgba(255,255,255,.07);color:#fff}
+.walk-mode-switch button.active{
+  color:#06231d;border-color:#77e8c3;
+  background:linear-gradient(135deg,#83edc9,#45cda7);
+  box-shadow:0 2px 12px rgba(71,217,174,.22)
+}
+.walk-hud.mode-third .walk-crosshair{opacity:.28}
+.walk-hud.mode-first .walk-crosshair{opacity:1}
+.walk-hud.mode-first .walk-crosshair:before,.walk-hud.mode-first .walk-crosshair:after{opacity:.85}
+.scene.walking .scene-heading,.scene.walking .scene-legend{opacity:0;pointer-events:none}
+.scene.walking .scene-tools{opacity:.28}
+.scene.walking .scene-footer{opacity:.35}
+.walk-hud .walk-hint{max-width:min(650px,78vw)}
+@media(max-width:760px){
+  .walk-mode-switch{top:10px;left:10px}
+  .walk-mode-switch button{padding:8px 10px;font-size:9px}
+  .walk-hud .walk-hint{left:10px;right:10px;bottom:12px;max-width:none}
+}
