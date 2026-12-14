@@ -1012,12 +1012,18 @@ for(const c of components){
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function walkForwardVector(){
-  // Local +Z is the explorer's face direction. Use the same heading as the camera for W/ArrowUp.
-  return new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
+  // Camera local -Z is the direction the player actually sees. W/ArrowUp always follows it.
+  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  forward.y=0;
+  if(forward.lengthSq()<.001)forward.set(Math.sin(walkYaw),0,Math.cos(walkYaw));
+  return forward.normalize();
 }
 function walkRightVector(){
-  // Local +X rotated by the same heading keeps D/ArrowRight on the visible camera-right side.
-  return new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();
+  // Camera local +X is screen-right, so A/D never inherit an inverted avatar-local axis.
+  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+  right.y=0;
+  if(right.lengthSq()<.001)right.set(Math.cos(walkYaw),0,-Math.sin(walkYaw));
+  return right.normalize();
 }
 function getWalkCameraPose(){
   playerAvatar.root.rotation.y=walkYaw;
@@ -1475,6 +1481,7 @@ function exitExploded(instantFade=false){
   partExplorerNode?.classList.add('hidden');
   if(partExplorerHome&&partExplorerNode)partExplorerHome.insertBefore(partExplorerNode,partExplorerHomeNext);
   document.querySelector('.workspace')?.classList.remove('exploded-mode');
+  controls.minDistance=7;controls.maxDistance=140;
   $('explodeButton').textContent='แยกชิ้นส่วนเพื่อสำรวจ';
   updatePartPanel(null);
   if(boxHelper){scene.remove(boxHelper);boxHelper=null;}
