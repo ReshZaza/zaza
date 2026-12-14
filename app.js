@@ -510,8 +510,12 @@ function updateMetrics(){
   $('engineGasOutput').textContent=Math.round(engineGas).toLocaleString('en-US');
   $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
   particles.forEach((p,i)=>{
-    p.speed=(i<24?.045:i<34?.035:.055)*Math.max(.45,flow/250);
+    if(i<24){p.speed=.045*Math.max(.35,flow/250)*(.75+pressure/18);p.mesh.visible=true;}
+    else if(i<34){p.speed=.035*Math.max(.15,flareGas/13);p.mesh.visible=flareGas>.1;}
+    else{p.speed=.055*Math.max(.2,power/465);p.mesh.visible=power>1;}
   });
+  const flareUnit=components.find(c=>c.id==='flare');
+  if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
   if(selected)updateComponentPanel(selected);
   $('processLabel').textContent='จำลอง: '+Math.round(power).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
 }
