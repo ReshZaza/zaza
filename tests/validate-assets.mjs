@@ -53,7 +53,7 @@ if (!app.includes("const endCap=cyl(alternator.group,[.88,.55,0]") || !app.inclu
 if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
 if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
-if (!app.includes("addFacilityHall();addIndustrialYard();addWorkerNPCs();loadWorldAssets();")) throw new Error('Industrial tank farm and GLB environment models must load.');
+if (!app.includes("addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();")) throw new Error('Industrial tank farm, visual-detail pass, roaming staff and GLB environment models must load.');
 if (!app.includes("o.visible=on;")) throw new Error('CSS2D labels must be hidden using object visibility.');
 if (!app.includes("camera.position.set(76, 70, 82)")) throw new Error('Clear overview camera framing is missing.');
 if (!app.includes("https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321")) throw new Error('Factory building GLB must be included.');
