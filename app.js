@@ -90,6 +90,7 @@ const npcActors=[];
 let playerAvatar=null,walkYaw=Math.PI,walkPitch=.12,jumpVelocity=0,jumpOffset=0,playerGrounded=true;
 let lastWalkAmount=0;
 let sceneFadeTargets=[],sceneFadeLabels=[],sceneFadeProgress=0,sceneFadeTransition=null;
+let landfillDumpSystem=null,processTour=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
@@ -464,6 +465,62 @@ function addFactoryFallback(parent,x,z,scale=1){
   }
   return g;
 }
+function createLandfillDumpTruck(){
+  const root=new THREE.Group();env.add(root);
+  const tireMat=mat('#171d20',.02,.93),rimMat=mat('#9ba7a7',.7,.28),cabMat=mat('#d96e3d',.22,.5),binMat=mat('#d6dfdf',.28,.4);
+  box(root,[0,.62,-.05],[2.08,.36,5.2],M.steelDark);
+  const wheels=[];
+  for(const x of [-1.04,1.04])for(const z of [-1.86,1.72]){
+    const wheel=cyl(root,[x,.42,z],.45,.45,.27,tireMat,22);wheel.rotation.z=Math.PI/2;wheels.push(wheel);
+    const hub=cyl(root,[x*1.01,.42,z],.21,.21,.285,rimMat,18);hub.rotation.z=Math.PI/2;
+  }
+  // Cab faces local +Z; reversing its root heading makes it drive toward the landfill.
+  box(root,[0,1.34,1.30],[2.02,1.45,1.76],cabMat);
+  box(root,[0,1.88,1.37],[1.82,.70,1.20],M.glass,false);
+  box(root,[0,1.04,2.19],[1.9,.17,.06],binMat,false);
+  for(const x of [-.73,.73]){box(root,[x,.83,2.19],[.24,.16,.08],M.window,false);box(root,[x,2.12,.63],[.16,.14,.18],M.yellow,false);}
+  box(root,[0,.93,2.22],[.76,.26,.12],M.steelDark,false);
+  for(let i=0;i<5;i++)box(root,[-.34+i*.17,.94,2.29],[.045,.16,.03],M.steel,false);
+  for(const x of [-.95,.95]){const mirror=box(root,[x,1.77,1.55],[.10,.30,.12],M.steelDark);mirror.rotation.z=x*.12;}
+  const binPivot=new THREE.Group();binPivot.position.set(0,.94,-.52);root.add(binPivot);
+  box(binPivot,[0,.63,-1.13],[1.92,1.24,2.86],binMat);
+  box(binPivot,[0,1.27,-1.13],[2.00,.13,2.96],M.steelDark);
+  for(const x of [-.94,.94]){box(binPivot,[x,.78,-1.13],[.11,1.36,2.9],M.steelDark);for(let z=-2.25;z<=-.1;z+=.52)box(binPivot,[x*1.02,.82,z],[.08,.10,.12],M.yellow,false);}
+  for(const z of [-2.35,-.05])box(binPivot,[0,.78,z],[1.92,.10,.12],M.steelDark);
+  const tailgate=new THREE.Group();tailgate.position.set(0,1.22,-2.55);binPivot.add(tailgate);
+  box(tailgate,[0,-.54,0],[1.82,1.04,.12],cabMat);
+  for(let x=-.6;x<=.61;x+=.3)box(tailgate,[x,-.52,.07],[.045,.82,.025],M.yellow,false);
+  // Visible tipping bay and a textured waste heap that grows a little each cycle.
+  const pile=new THREE.Group();pile.position.set(-39,-.49,19.6);env.add(pile);
+  sphere(pile,[0,.48,0],[3.3,.85,2.15],mat('#66574d',0,.98),20);
+  const colors=['#6d6656','#8a795f','#52656a','#b28a55','#424d51','#92735a'];
+  for(let i=0;i<18;i++){
+    const a=i*2.399,r=.55+(i%5)*.43,item=new THREE.Group();item.position.set(Math.cos(a)*r,.38+(i%4)*.16,Math.sin(a)*r*.6);item.rotation.y=a;
+    if(i%3===0){sphere(item,[0,.22,0],[.35,.28,.30],mat(colors[i%6],0,.98),12);box(item,[.06,.03,.03],[.23,.18,.22],M.orange,false);}
+    else if(i%3===1){box(item,[0,.18,0],[.48,.35,.36],mat(colors[i%6],0,.96));box(item,[0,.365,0],[.42,.025,.31],M.yellow,false);}
+    else sphere(item,[0,.2,0],[.31,.22,.42],mat(colors[i%6],0,.99),12);
+    pile.add(item);
+  }
+  const starts=[[-.55,1.55,-2.25],[.45,1.48,-2.25],[-.25,1.65,-1.95],[.65,1.5,-1.9],[0,1.7,-2.35]];
+  const drops=starts.map((p,i)=>{const g=new THREE.Group();env.add(g);g.visible=false;if(i%2===0){sphere(g,[0,0,0],[.33,.25,.32],mat(colors[i],0,.98),12);box(g,[.12,-.04,.12],[.18,.16,.17],M.orange,false);}else box(g,[0,0,0],[.48,.34,.42],mat(colors[i],0,.97));return {group:g,startLocal:v(...p),target:v(-39+[-1.1,-.45,.35,1,-.1][i],[-.1,.35,.05,.2,.55][i],19.6+[-.2,.35,-.1,.35,.75][i]),delay:i*.48};});
+  landfillDumpSystem={root,binPivot,tailgate,wheels,pile,drops,cycle:24,lastPhase:-1};updateLandfillDumpTruck(0);
+}
+function smooth01(x){const t=THREE.MathUtils.clamp(x,0,1);return t*t*(3-2*t);}
+function updateLandfillDumpTruck(time){
+  const truck=landfillDumpSystem;if(!truck)return;
+  const phase=time%truck.cycle,cycleNumber=Math.floor(time/truck.cycle);
+  const approach=smooth01(phase/6),retreat=smooth01((phase-14.2)/5.6);
+  const z=phase<6?THREE.MathUtils.lerp(34,15,approach):phase<14.2?15:phase<19.8?THREE.MathUtils.lerp(15,34,retreat):34;
+  truck.root.position.set(-39,-.59,z);truck.root.rotation.y=Math.PI;
+  const tipping=smooth01((phase-7)/2.7),lowering=1-smooth01((phase-11.3)/2);
+  truck.binPivot.rotation.x=phase>=11.3?Math.max(0,.58*lowering):.58*tipping;
+  truck.tailgate.rotation.x=phase>=7&&phase<13.6?.92*tipping:0;
+  if(phase<truck.lastPhase)truck.drops.forEach(drop=>drop.group.visible=false);truck.lastPhase=phase;
+  truck.pile.scale.setScalar(.82+Math.min(cycleNumber,3)*.045+tipping*.04);
+  truck.root.updateMatrixWorld(true);
+  const dumping=phase>=7&&phase<11.4;
+  truck.drops.forEach(drop=>{const p=dumping?smooth01((phase-7.15-drop.delay)/1.6):0;drop.group.visible=dumping&&phase>=7.15+drop.delay;if(drop.group.visible){const start=truck.binPivot.localToWorld(drop.startLocal.clone());drop.group.position.lerpVectors(start,drop.target,p);drop.group.position.y+=Math.sin(p*Math.PI)*.9;drop.group.rotation.set(p*1.2,p*(drop.delay%2?1:-1),p*.7);}});
+}
 function addLandfillYard(){
   box(env,[-39,-.35,0],[18,.7,16],M.concrete,false);
   box(env,[-39,.015,0],[17.4,.08,15.4],M.grass2,false);
@@ -478,8 +535,13 @@ function addLandfillYard(){
   for(let z=-8;z<=8;z+=3.2)for(const x of [-47.5,-30.5])cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
   box(env,[-43,-.56,10.8],[14,.12,3.2],M.road,false);
   for(let x=-49;x<=-38;x+=3.5)box(env,[x,-.485,10.8],[1.8,.025,.09],M.line,false);
+  box(env,[-39,-.35,14.3],[18,.7,12.0],M.concrete,false);
+  box(env,[-39,-.56,26.0],[4.8,.12,14.0],M.road,false);
+  for(let z=20.5;z<33;z+=3.2)box(env,[-39,-.485,z],[.10,.025,1.45],M.line,false);
+  box(env,[-48.2,-.48,14.3],[.3,.25,12],M.curb,false);box(env,[-29.8,-.48,14.3],[.3,.25,12],M.curb,false);
   box(env,[-39,.18,-7.95],[3.6,.20,.25],M.yellow,false);
-  label(env,'LANDFILL · GAS WELL FIELD',[-39,5.8,0]);
+  createLandfillDumpTruck();
+  label(env,'LANDFILL · GAS WELL FIELD',[-39,5.8,0]);label(env,'WASTE RECEIVING / TIP BAY',[-39,3.2,14.3]);
 }
 function addIndustrialYard(){
   box(env,[33,-.35,1],[23,.7,22],M.concrete,false);
@@ -1077,6 +1139,7 @@ function setWalkView(mode){
 }
 function enterWalkMode(){
   if(walkMode)return;
+  stopProcessTour(false);
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
   walkYaw=Math.PI;walkPitch=.02;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
@@ -1340,6 +1403,7 @@ function focusPart(p){
   controls.update();
 }
 function selectComponent(c){
+  stopProcessTour(false);
   if(exploded)exitExploded();
   updateComponentPanel(c);if(!walkMode)focusComponent(c);
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
@@ -1371,6 +1435,8 @@ function captureExplodedScene(){
   trackFadeRoot(env);
   trackFadeRoot(flowGroup);
   trackFadeRoot(plant,selected?.group||null);
+  npcActors.forEach(actor=>trackFadeRoot(actor.root));
+  if(playerAvatar?.root)trackFadeRoot(playerAvatar.root);
   labelObjects.forEach(obj=>{
     const element=obj.element;
     sceneFadeLabels.push({element,opacity:element.style.opacity,transition:element.style.transition,baseOpacity:element.style.opacity===''?1:Number(element.style.opacity)});
@@ -1430,6 +1496,7 @@ function navigateExplodedComponent(direction){
 }
 
 function enterExploded(c){
+  stopProcessTour(false);
   c=c||selected||components[0];
   if(!c)return;
   if(exploded)exitExploded(true);
@@ -1502,11 +1569,41 @@ function setView(which){
   else{camera.position.set(76,70,82);controls.target.set(0,.35,0);}
   controls.update();
 }
-function nextTour(){
-  const c=components[tourIndex%components.length];selectComponent(c);tourIndex++;
-  $('timelineProgress').style.width=(tourIndex/components.length*100)+'%';
-  $('processLabel').textContent='นำชม: '+c.title;
+function getTourSteps(){
+  const landfill=components.find(c=>c.id==='landfill');
+  return [{kind:'waste',title:'รถขยะเข้าเทขยะที่จุดรับขยะ',component:landfill},{kind:'component',title:'หลุมฝังกลบและบ่อรวบรวมก๊าซ',component:landfill},...components.filter(c=>c.id!=='landfill').map(c=>({kind:'component',title:c.title,component:c}))];
 }
+function getTourPose(step,zoom=1){
+  let target,radius;
+  if(step.kind==='waste'){target=v(-39,1.1,17.2);radius=8.5;}
+  else{step.component.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(step.component.group),sphere=bounds.getBoundingSphere(new THREE.Sphere());target=sphere.center;radius=Math.max(2,sphere.radius);}
+  const direction=new THREE.Vector3(1,.64,1.24).normalize(),base=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5)),distance=Math.max(6.8,base*.78*zoom);
+  return {position:target.clone().addScaledVector(direction,distance),target:target.clone()};
+}
+function setTourButton(){const b=$('processTourButton');if(!b)return;b.textContent=!processTour?'▶ เริ่มกระบวนการ':processTour.paused?'▶ ทำงานต่อ':'Ⅱ หยุดนำชม';b.classList.toggle('active',!!processTour&&!processTour.paused);b.setAttribute('aria-pressed',String(!!processTour&&!processTour.paused));}
+function beginTourStep(index){
+  if(!processTour)return;const steps=processTour.steps;
+  if(index>=steps.length){processTour.phase='return';processTour.elapsed=0;processTour.duration=1.8;processTour.fromPosition=camera.position.clone();processTour.fromTarget=controls.target.clone();processTour.toPosition=processTour.initialPosition.clone();processTour.toTarget=processTour.initialTarget.clone();$('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการครบทุกขั้นตอน · กลับสู่ภาพรวม';return;}
+  const step=steps[index];processTour.index=index;processTour.step=step;processTour.wide=getTourPose(step,1.42);processTour.close=getTourPose(step,.76);
+  processTour.phase='approach';processTour.elapsed=0;processTour.duration=1.35;processTour.fromPosition=camera.position.clone();processTour.fromTarget=controls.target.clone();processTour.toPosition=processTour.wide.position.clone();processTour.toTarget=processTour.wide.target.clone();
+  selected=step.component;updateComponentPanel(step.component);setTab('components');$('timelineProgress').style.width=(index/steps.length*100)+'%';$('processLabel').textContent='ขั้น '+(index+1)+'/'+steps.length+' · '+step.title;$('sceneStatus').textContent='PROCESS TOUR · STEP '+(index+1)+' OF '+steps.length;
+}
+function startProcessTour(){
+  if(walkMode)exitWalkMode();if(exploded)exitExploded(true);playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
+  processTour={steps:getTourSteps(),index:0,phase:'approach',elapsed:0,duration:1.35,paused:false,initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),initialDamping:controls.enableDamping,initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance};
+  controls.enabled=true;controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=160;$('sceneStatus').textContent='PROCESS TOUR STARTED';beginTourStep(0);setTourButton();
+}
+function stopProcessTour(restoreCamera=false){if(!processTour)return;const s=processTour;processTour=null;controls.enableDamping=s.initialDamping;controls.enabled=true;controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}setTourButton();}
+function toggleProcessTour(){if(!processTour){startProcessTour();return;}processTour.paused=!processTour.paused;setTourButton();$('sceneStatus').textContent=processTour.paused?'PROCESS TOUR PAUSED':'PROCESS TOUR RUNNING';}
+function updateProcessTour(dt){
+  const s=processTour;if(!s||s.paused)return;s.elapsed+=dt;const raw=Math.min(1,s.elapsed/s.duration),e=raw*raw*(3-2*raw);camera.position.lerpVectors(s.fromPosition,s.toPosition,e);controls.target.lerpVectors(s.fromTarget,s.toTarget,e);controls.update();if(raw<1)return;
+  if(s.phase==='approach'){s.phase='zoom';s.elapsed=0;s.duration=.95;s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();}
+  else if(s.phase==='zoom'){s.phase='hold';s.elapsed=0;s.duration=2.35;$('processLabel').textContent='กำลังทำงาน · '+s.step.title;}
+  else if(s.phase==='hold'){s.phase='zoom-out';s.elapsed=0;s.duration=.78;s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();}
+  else if(s.phase==='zoom-out')beginTourStep(s.index+1);
+  else if(s.phase==='return'){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.enableDamping=s.initialDamping;controls.enabled=true;controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;processTour=null;setTourButton();$('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';$('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();}
+}
+
 function rotateSelectedPart(axis){
   if(!selectedPart)return;
   if(axis==='reset'){selectedPart.group.rotation.copy(selectedPart.originalRotation);selectedPart.group.userData.targetQuaternion=selectedPart.group.quaternion.clone();return;}
@@ -1541,8 +1638,8 @@ document.addEventListener('click',(e)=>{
   if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
   if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
   if(action==='labels')setLabels(!labelsOn);
-  if(action==='tour')nextTour();
-  if(action==='reset'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='tour')toggleProcessTour();
+  if(action==='reset'){stopProcessTour(false);if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
   if(action==='top'||action==='side')setView(action);
   if(action==='focus'){if(exploded&&selectedPart)focusPart(selectedPart);else focusComponent(selected);}
   if(action==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED';}
@@ -1606,7 +1703,9 @@ function animate(){
   }
   if(walkMode&&!walkTransition)moveWalkPlayer(dt,t);
   npcActors.forEach(actor=>animateHumanoid(actor,t));
+  updateProcessTour(dt);
   if(playing){
+    updateLandfillDumpTruck(t);
     particles.forEach(p=>{const speed=p.speed||.04;p.mesh.position.copy(p.curve.getPointAt((t*speed+p.offset)%1));});
     const flare=components.find(c=>c.id==='flare');
     if(flare?.flame){flare.flame.scale.y=.92+Math.sin(t*8)*.12;flare.flameInner.scale.y=.9+Math.sin(t*10+1)*.1;}
