@@ -848,7 +848,7 @@ function getWalkCameraPose(){
   const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
   const looker=new THREE.Object3D();
   if(walkView==='first'){
-    const position=root.clone().add(v(0,2.06,0));
+    const position=root.clone().add(v(0,1.72,0));
     const direction=new THREE.Vector3(
       Math.sin(walkYaw)*Math.cos(walkPitch),
       Math.sin(walkPitch),
@@ -858,8 +858,8 @@ function getWalkCameraPose(){
     looker.lookAt(position.clone().add(direction));
     return {position,quaternion:looker.quaternion.clone()};
   }
-  const target=root.clone().add(v(0,1.28,0)).add(v(0,walkPitch*2.0,0));
-  const position=root.clone().addScaledVector(forward,-6.3).addScaledVector(right,.48).add(v(0,2.75,0));
+  const target=root.clone().add(v(0,1.18,0)).add(v(0,walkPitch*2.0,0));
+  const position=root.clone().addScaledVector(forward,-4.6).addScaledVector(right,.35).add(v(0,2.35,0));
   looker.position.copy(position);
   looker.lookAt(target);
   return {position,quaternion:looker.quaternion.clone()};
@@ -898,14 +898,14 @@ function enterWalkMode(){
   if(walkMode)return;
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
-  walkYaw=Math.PI;walkPitch=.08;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
+  walkYaw=0;walkPitch=.02;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
   walkView='third';
-  playerAvatar.root.position.set(0,walkFloorHeight(0,-1),-1);
+  playerAvatar.root.position.set(0,walkFloorHeight(0,6.5),6.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
   camera.fov=55;camera.updateProjectionMatrix();
   updateWalkViewButtons();
-  setWalkHint('คลิกในฉากเพื่อเริ่มควบคุม · เลือกมุมมองบุคคลที่ 1 หรือ 3 ได้จากมุมซ้ายบน');
+  setWalkHint('เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · เลือกมุมมองได้จากปุ่มมุมซ้ายบน');
   const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone();
   updateWalkCamera(0,true);
   const toPosition=camera.position.clone(),toQuaternion=camera.quaternion.clone();
@@ -968,7 +968,7 @@ function moveWalkPlayer(dt,time){
 }
 function inspectInFront(){
   if(!walkMode)return;
-  const origin=playerAvatar.root.position.clone().add(v(0,1.85,0));
+  const origin=playerAvatar.root.position.clone().add(v(0,1.62,0));
   const direction=new THREE.Vector3(
     Math.sin(walkYaw)*Math.cos(walkPitch),
     Math.sin(walkPitch),
@@ -1007,7 +1007,7 @@ document.addEventListener('pointerlockchange',()=>{
 document.addEventListener('mousemove',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
   walkYaw+=e.movementX*.0025;
-  walkPitch=Math.max(-.45,Math.min(.62,walkPitch-e.movementY*.0018));
+  walkPitch=Math.max(-.55,Math.min(.72,walkPitch-e.movementY*.0018));
   playerAvatar.root.rotation.y=walkYaw;
 });
 document.addEventListener('pointerdown',e=>{
