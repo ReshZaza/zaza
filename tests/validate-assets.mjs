@@ -23,11 +23,12 @@ console.log('Dual-view controls and connected process routes check passed.');
 if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)")) throw new Error('Explorer spawn must be inside the front hall aisle.');
 if (!app.includes("walkYaw=0;walkPitch=.02")) throw new Error('Explorer must face the front entrance on spawn.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-07") || !html.includes("style.css?v=20261214-07")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-08") || !html.includes("style.css?v=20261214-08")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(38, 1")) throw new Error('Closer default camera framing is missing.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
-if (!app.includes("addGround();addPlantFoundation();")) throw new Error('Clean plant-only scene initialization is missing.');
-if (!app.includes("setLabels(false);")) throw new Error('Labels should be hidden in the clean default view.');
+if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
+if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
+if (!app.includes("addFacilityHall();addWorkerNPCs();loadWorldAssets();")) throw new Error('Decorative GLB environment models must load.');
 console.log('Explorer spawn, character articulation and cache-busting checks passed.');
 
 const assetFiles = [
