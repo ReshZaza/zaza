@@ -29,6 +29,10 @@ if (!app.includes("new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion)")
 if (!app.includes("ArrowUp") || !app.includes("ArrowDown")) throw new Error('Arrow-key movement alternatives are missing.');
 if (!app.includes("function captureExplodedScene()") || !app.includes("function updateSceneFade(dt)")) throw new Error('Dissolving scene isolation animation is missing.');
 if (!app.includes("function navigateExplodedComponent(direction)")) throw new Error('Previous/next machine navigation is missing.');
+if (!app.includes("function createLandfillDumpTruck()") || !app.includes("function updateLandfillDumpTruck(time)")) throw new Error('Animated landfill tipping truck is missing.');
+if (!app.includes("npcActors.forEach(actor=>trackFadeRoot(actor.root))")) throw new Error('NPCs must fade with the background during exploded view.');
+if (!app.includes("function startProcessTour()") || !app.includes("function updateProcessTour(dt)")) throw new Error('Sequential process walkthrough is missing.');
+if (!html.includes('id="processTourButton"') || !html.includes('data-action="tour"')) throw new Error('Process tour start button is missing.');
 if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-nav="next"')) throw new Error('Horizontal machine navigation controls are missing.');
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
