@@ -37,11 +37,17 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-14") || !html.includes("style.css?v=20261214-14")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-15") || !html.includes("style.css?v=20261214-15")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=walkView==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
 if (!app.includes("const looker=new THREE.PerspectiveCamera()")) throw new Error('Walk camera must use camera-forward orientation, not Object3D-forward orientation.');
+if (!app.includes("return walkForward.set(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();") || !app.includes("return walkRight.set(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();")) throw new Error('Third-person walk camera must not feed its smoothed quaternion back into movement heading.');
+if (!app.includes("function setExplodedPartTargets(c,spread=1)") || !app.includes("function setTourPartHighlight(p)") || !app.includes("function updateTourHighlights(time)")) throw new Error('Scale-aware exploded-part animation and visual focus are missing.');
+for (const required of ['process-tour-card','tourPhaseLabel','tourStepCount','tourTitle','tourDescription','tourPartLabel','tourPartTitle','tourPartDescription']) if (!html.includes('id="'+required+'"')) throw new Error('Missing process-tour explanation element: '+required);
+if (!app.includes("setExplodedPartTargets(s.step.component,1.08)") || !app.includes("กำลังอธิบายชิ้นส่วน")) throw new Error('Process walkthrough must separate and explain machine parts in sequence.');
+if (!app.includes("const coupling=part(c,'coupling'") || !app.includes("const casing=part(c,'casing'")) throw new Error('Drive coupling and aligned blower casing corrections are missing.');
+
 if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
 if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
