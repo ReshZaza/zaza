@@ -552,7 +552,7 @@ function createHumanoid(options={}){
     box(root,[0,2.31,.22],[.62,.055,.22],helmetMat,false);
     box(root,[0,2.42,-.12],[.16,.13,.18],M.dark,false);
   }
-  const rig={torso,leftArm:null,rightArm:null,leftElbow:null,rightElbow:null,leftLeg:null,rightLeg:null,leftKnee:null,rightKnee:null,head:root.children[4]};
+  const rig={torso,leftArm:null,rightArm:null,leftElbow:null,rightElbow:null,leftLeg:null,rightLeg:null,leftKnee:null,rightKnee:null,head:root.children[3]};
   function makeArm(side){
     const pivot=new THREE.Group();pivot.position.set(side*.39,1.56,0);root.add(pivot);
     mesh(pivot,new THREE.CapsuleGeometry(.12,.23,4,9),bodyMat,[0,-.22,0]);
@@ -563,6 +563,8 @@ function createHumanoid(options={}){
     return {pivot,elbow};
   }
   const leftArm=makeArm(-1),rightArm=makeArm(1);
+  rig.leftArm=leftArm;rig.rightArm=rightArm;
+  rig.leftElbow=leftArm.elbow;rig.rightElbow=rightArm.elbow;
   function makeLeg(side){
     const pivot=new THREE.Group();pivot.position.set(side*.17,.92,0);root.add(pivot);
     mesh(pivot,new THREE.CapsuleGeometry(.145,.26,4,9),bodyMat,[0,-.26,0]);
@@ -573,6 +575,8 @@ function createHumanoid(options={}){
     return {pivot,knee};
   }
   const leftLeg=makeLeg(-1),rightLeg=makeLeg(1);
+  rig.leftLeg=leftLeg;rig.rightLeg=rightLeg;
+  rig.leftKnee=leftLeg.knee;rig.rightKnee=rightLeg.knee;
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return {root,rig,player:isPlayer,action:options.action||'idle',phase:options.phase||0,moveAmount:0,airborne:false};
 }
