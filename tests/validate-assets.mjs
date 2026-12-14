@@ -25,7 +25,7 @@ if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)"
 if (!app.includes("walkYaw=Math.PI;walkPitch=.02")) throw new Error('Explorer must face into the process hall on spawn.');
 if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the camera-aligned right axis.');
 if (!app.includes("return walkForward.set(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();")) throw new Error('Forward movement must use the stable yaw heading rather than the smoothed camera quaternion.');
-if (!app.includes("new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion)")) throw new Error('Side movement must follow the actual camera-right direction.');
+if (!app.includes("return walkRight.set(Math.cos(walkYaw),0,-Math.sin(walkYaw)).normalize();")) throw new Error('Side movement must follow the stable yaw-based screen-right direction.');
 if (!app.includes("ArrowUp") || !app.includes("ArrowDown")) throw new Error('Arrow-key movement alternatives are missing.');
 if (!app.includes("function captureExplodedScene()") || !app.includes("function updateSceneFade(dt)")) throw new Error('Dissolving scene isolation animation is missing.');
 if (!app.includes("function navigateExplodedComponent(direction)")) throw new Error('Previous/next machine navigation is missing.');
