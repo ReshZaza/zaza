@@ -53,5 +53,13 @@ python -m http.server 8000
 
 การออกแบบจริงต้องใช้ข้อมูลสำรวจหน้างาน องค์ประกอบก๊าซ ความชื้น/สิ่งปนเปื้อน load profile, datasheet เครื่องจักร การคำนวณด้านกระบวนการ เครื่องกล ไฟฟ้า โครงสร้าง และการตรวจสอบโดยวิศวกรผู้มีคุณสมบัติเหมาะสม
 
+## External 3D assets
+The site bundles selected environment models from **Low Poly City Kit** by Kayque Rotondo and Cláudia Dias Roxinol:
+- Sanitary landfill, factory, gas station, electrical substation
+- Passenger car, garbage truck
+- Forest tile and linear park
+
+The kit is released under **CC0 1.0**. Asset inventory and source links are in [ASSET_CREDITS.md](ASSET_CREDITS.md). These GLBs enrich the surroundings and site context; they do not represent detailed vendor-specific gas engines, blowers or process vessels.
+
 ## Technology
-HTML · CSS · JavaScript ES modules · Three.js · OrbitControls · CSS2DRenderer
+HTML · CSS · JavaScript ES modules · Three.js · OrbitControls · GLTFLoader · CSS2DRenderer
