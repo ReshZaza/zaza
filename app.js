@@ -511,7 +511,7 @@ function updateLandfillDumpTruck(time){
   const phase=time%truck.cycle,cycleNumber=Math.floor(time/truck.cycle);
   const approach=smooth01(phase/6),retreat=smooth01((phase-14.2)/5.6);
   const z=phase<6?THREE.MathUtils.lerp(34,15,approach):phase<14.2?15:phase<19.8?THREE.MathUtils.lerp(15,34,retreat):34;
-  truck.root.position.set(-39,-.59,z);truck.root.rotation.y=Math.PI;
+  truck.root.position.set(-39,-.49,z);truck.root.rotation.y=Math.PI;
   const tipping=smooth01((phase-7)/2.7),lowering=1-smooth01((phase-11.3)/2);
   truck.binPivot.rotation.x=phase>=11.3?Math.max(0,.58*lowering):.58*tipping;
   truck.tailgate.rotation.x=phase>=7&&phase<13.6?.92*tipping:0;
