@@ -494,7 +494,7 @@ function addFactoryFallback(parent,x,z,scale=1){
   return g;
 }
 function createLandfillDumpTruck(){
-  const root=new THREE.Group();env.add(root);
+  const root=new THREE.Group();root.scale.set(1.20,1.15,1.35);env.add(root);
   const tireMat=mat('#171d20',.02,.93),rimMat=mat('#9ba7a7',.7,.28),cabMat=mat('#d96e3d',.22,.5),binMat=mat('#d6dfdf',.28,.4);
   box(root,[0,.62,-.05],[2.08,.36,5.2],M.steelDark);
   const wheels=[];
@@ -550,26 +550,26 @@ function updateLandfillDumpTruck(time){
   truck.drops.forEach(drop=>{const p=dumping?smooth01((phase-7.15-drop.delay)/1.6):0;drop.group.visible=dumping&&phase>=7.15+drop.delay;if(drop.group.visible){const start=truck.binPivot.localToWorld(drop.startLocal.clone());drop.group.position.lerpVectors(start,drop.target,p);drop.group.position.y+=Math.sin(p*Math.PI)*.9;drop.group.rotation.set(p*1.2,p*(drop.delay%2?1:-1),p*.7);}});
 }
 function addLandfillYard(){
-  box(env,[-39,-.35,0],[18,.7,16],M.concrete,false);
-  box(env,[-39,.015,0],[17.4,.08,15.4],M.grass2,false);
-  box(env,[-39,.10,8.15],[18,.18,.28],M.curb,false);
-  box(env,[-39,.10,-8.15],[18,.18,.28],M.curb,false);
-  for(let x=-47.5;x<=-30.5;x+=3.4){
-    for(const z of [-8,8]){
+  box(env,[-39,-.35,0],[28,.7,23],M.concrete,false);
+  box(env,[-39,.015,0],[27.4,.08,22.4],M.grass2,false);
+  box(env,[-39,.10,11.65],[28,.18,.28],M.curb,false);
+  box(env,[-39,.10,-11.65],[28,.18,.28],M.curb,false);
+  for(let x=-52;x<=-26;x+=3.25){
+    for(const z of [-11.5,11.5]){
       cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
-      if(x<-30.5)pipe(env,[x,.35,z],[Math.min(-30.5,x+3.4),.35,z],.025,M.steel);
+      if(x<-26)pipe(env,[x,.35,z],[Math.min(-26,x+3.25),.35,z],.025,M.steel);
     }
   }
-  for(let z=-8;z<=8;z+=3.2)for(const x of [-47.5,-30.5])cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
-  box(env,[-43,-.56,10.8],[14,.12,3.2],M.road,false);
-  for(let x=-49;x<=-38;x+=3.5)box(env,[x,-.485,10.8],[1.8,.025,.09],M.line,false);
-  box(env,[-39,-.35,14.3],[18,.7,12.0],M.concrete,false);
-  box(env,[-39,-.56,26.0],[4.8,.12,14.0],M.road,false);
-  for(let z=20.5;z<33;z+=3.2)box(env,[-39,-.485,z],[.10,.025,1.45],M.line,false);
-  box(env,[-48.2,-.48,14.3],[.3,.25,12],M.curb,false);box(env,[-29.8,-.48,14.3],[.3,.25,12],M.curb,false);
-  box(env,[-39,.18,-7.95],[3.6,.20,.25],M.yellow,false);
+  for(let z=-11.5;z<=11.5;z+=3.25)for(const x of [-52,-26])cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
+  box(env,[-43,-.56,14.2],[14,.12,3.6],M.road,false);
+  for(let x=-49;x<=-38;x+=3.5)box(env,[x,-.485,14.2],[1.8,.025,.09],M.line,false);
+  box(env,[-39,-.35,19.0],[28,.7,14.0],M.concrete,false);
+  box(env,[-39,-.56,31.0],[6.5,.12,12.0],M.road,false);
+  for(let z=25;z<37;z+=3.2)box(env,[-39,-.485,z],[.10,.025,1.45],M.line,false);
+  box(env,[-53.2,-.48,19.0],[.3,.25,14],M.curb,false);box(env,[-24.8,-.48,19.0],[.3,.25,14],M.curb,false);
+  box(env,[-39,.18,-11.45],[3.6,.20,.25],M.yellow,false);
   createLandfillDumpTruck();
-  label(env,'LANDFILL · GAS WELL FIELD',[-39,5.8,0]);label(env,'WASTE RECEIVING / TIP BAY',[-39,3.2,14.3]);
+  label(env,'LANDFILL · GAS WELL FIELD',[-39,8.2,0]);label(env,'WASTE RECEIVING / TIP BAY',[-39,4.0,19.0]);
 }
 function addIndustrialYard(){
   box(env,[33,-.35,1],[23,.7,22],M.concrete,false);
@@ -721,9 +721,9 @@ function buildLandfill(){
     'บ่อก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาเพื่อดูดรวบรวมก๊าซเข้าสู่ท่อ Header โดยมีชั้นคลุมหลุมและระบบควบคุมการรั่วซึม',
     {a:'250',b:'52'},[-39,0,0]);
   const cap=part(c,'cover','ชั้นคลุมหลุมและมวลขยะ','ชั้นคลุมดิน/วัสดุคลุมและมวลขยะภายในหลุม เป็นบริเวณที่เกิดการย่อยสลายแบบไม่ใช้ออกซิเจน',[-.8,.25,0]);
-  const mound=mesh(cap.group,new THREE.SphereGeometry(1,48,28,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(5.7,2.45,4.7);
+  const mound=mesh(cap.group,new THREE.SphereGeometry(1,48,28,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(10.2,3.2,8.0);
   // Keep a smaller patch of cover soil/grass on the crown so most of the slope reads as exposed waste.
-  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.62,0]);grassCap.scale.set(3.35,1.82,2.72);
+  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.62,0]);grassCap.scale.set(5.55,2.25,4.35);
   for(let i=0;i<3;i++){
     box(cap.group,[-.5,.58+i*.34,4.18],[6.8,.22,.22],i===0?M.soil:(i===1?M.dark:M.grass2));
   }
@@ -733,18 +733,19 @@ function buildLandfill(){
   const cardboardMat=mat('#9a7550',0,.96),paperMat=mat('#c2b69b',0,.98);
   const plasticMat=mat('#4e8691',.05,.48),scrapMat=mat('#717b7a',.58,.72);
   const bagPositions=[];
-  for(let i=0;i<26;i++){
+  for(let i=0;i<64;i++){
     const angle=(i*2.3999632297)+.22;
     const radius=.68+(i%5)*.052;
     const nx=Math.cos(angle)*radius,nz=Math.sin(angle)*radius;
-    const x=-.5+nx*5.7,z=nz*4.7;
-    const surfaceY=1.4+2.45*Math.sqrt(Math.max(.025,1-radius*radius));
+    const x=-.5+nx*10.2,z=nz*8.0;
+    const surfaceY=1.4+3.2*Math.sqrt(Math.max(.025,1-radius*radius));
     bagPositions.push({x,y:surfaceY,z,angle,index:i});
   }
   bagPositions.forEach(({x,y,z,angle,index:i})=>{
     const item=new THREE.Group();
     item.position.set(x,y+.015,z);
     item.rotation.y=angle*.72+(i%3)*.42;
+    item.scale.setScalar(.72+(i%5)*.12);
     const kind=i%6;
     if(kind===0||kind===3){
       const color=wasteBagMats[i%wasteBagMats.length];
@@ -772,8 +773,8 @@ function buildLandfill(){
     cap.group.add(item);
   });
   // A loose windrow of bags, broken packaging and paper at the toe of the slope.
-  for(let i=0;i<13;i++){
-    const x=-3.0+(i%7)*.86,z=4.25+Math.floor(i/7)*.52;
+  for(let i=0;i<26;i++){
+    const x=-4.2+(i%9)*1.02,z=4.35+Math.floor(i/9)*.58;
     const item=new THREE.Group();item.position.set(x,.06+(i%3)*.025,z);item.rotation.y=i*.81;
     if(i%3===0){
       const color=wasteBagMats[i%wasteBagMats.length];
@@ -791,17 +792,17 @@ function buildLandfill(){
 
   const wells=part(c,'wells','บ่อรวบรวมก๊าซแนวดิ่ง','ท่อบ่อก๊าซเจาะลงในมวลขยะ มีช่องรับก๊าซและท่อแนวดิ่งต่อขึ้นสู่ Header',[-.2,0,0]);
   for(let i=0;i<7;i++){
-    const x=-4.2+(i%4)*2.45,z=-2.4+Math.floor(i/4)*2.6;
-    pipe(wells.group,[x,.3,z],[x,3.4-(i%3)*.25,z],.09,M.gas);
-    cyl(wells.group,[x,3.45-(i%3)*.25,z],.15,.15,.18,M.yellow,16);
-    pipe(wells.group,[x,1.4,z],[x+.42,1.55,z],.055,M.gas);
-    cyl(wells.group,[x,.35,z],.16,.16,.12,M.steel);
+    const x=-7.2+(i%4)*4.35,z=-3.6+Math.floor(i/4)*4.5;
+    pipe(wells.group,[x,.3,z],[x,4.1-(i%3)*.3,z],.105,M.gas);
+    cyl(wells.group,[x,4.15-(i%3)*.3,z],.18,.18,.22,M.yellow,16);
+    pipe(wells.group,[x,1.7,z],[x+.55,1.9,z],.065,M.gas);
+    cyl(wells.group,[x,.35,z],.19,.19,.14,M.steel);
   }
   const hdr=part(c,'header','ท่อ Header รวบรวมก๊าซ','ท่อ Header เชื่อมบ่อรวบรวมหลายจุดเข้าด้วยกัน ก่อนส่งก๊าซเข้าสู่ระบบดูดและปรับสภาพ',[-.3,0,0]);
-  pipe(hdr.group,[-5,3.25,-2.4],[5,3.25,-2.4],.11,M.gas);
-  pipe(hdr.group,[-5,3.25,.2],[5,3.25,.2],.11,M.gas);
-  for(let x=-4.2;x<=4.5;x+=2.4){pipe(hdr.group,[x,2.4,-2.4],[x,3.25,-2.4],.055,M.gas);}
-  finishComponent(c,'01  LANDFILL GAS',[0,5.4,0]);return c;
+  pipe(hdr.group,[-8.5,3.8,-3.6],[8.5,3.8,-3.6],.14,M.gas);
+  pipe(hdr.group,[-8.5,3.8,.9],[8.5,3.8,.9],.14,M.gas);
+  for(let x=-7.2;x<=6.0;x+=4.35){pipe(hdr.group,[x,2.7,-3.6],[x,3.8,-3.6],.07,M.gas);pipe(hdr.group,[x,2.7,.9],[x,3.8,.9],.07,M.gas);}
+  finishComponent(c,'01  LANDFILL GAS',[0,7.4,0]);return c;
 }
 function buildPipeNetwork(){
   const c=makeComponent('pipe','ระบบท่อรวบรวมและควบคุมก๊าซ','GAS HEADER',
@@ -1303,7 +1304,8 @@ addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
 buildLandfill();addLandfillYard();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
 addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();
 // Make the seven process units more legible without changing their floor positions.
-components.forEach(component=>component.group.scale.setScalar(1.12));
+const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.28,engine:1.20,transformer:1.02};
+components.forEach(component=>component.group.scale.setScalar(equipmentScale[component.id]??1.0));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
 playerAvatar.root.position.set(5,.1,12.5);playerAvatar.root.rotation.y=Math.PI;playerAvatar.root.visible=false;
 // Coarse equipment footprints keep the avatar from walking through the machinery meshes.
