@@ -5,293 +5,750 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 const $ = (id) => document.getElementById(id);
 const host = $('scene');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#081722');
-scene.fog = new THREE.Fog('#081722', 27, 70);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
-camera.position.set(17, 13, 20);
+scene.background = new THREE.Color('#b7d0da');
+scene.fog = new THREE.Fog('#b7d0da', 68, 145);
 
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 240);
+camera.position.set(42, 35, 43);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
+
 const labelRenderer = new CSS2DRenderer();
-labelRenderer.domElement.style.position = 'absolute';
-labelRenderer.domElement.style.inset = '0';
-labelRenderer.domElement.style.pointerEvents = 'none';
-labelRenderer.domElement.style.zIndex = '2';
+labelRenderer.domElement.style.position='absolute';
+labelRenderer.domElement.style.inset='0';
+labelRenderer.domElement.style.pointerEvents='none';
+labelRenderer.domElement.style.zIndex='2';
 host.appendChild(labelRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = .06;
-controls.target.set(0, 1.1, 0);
-controls.minDistance = 9;
-controls.maxDistance = 38;
-controls.maxPolarAngle = Math.PI * .48;
+controls.enableDamping=true;
+controls.dampingFactor=.055;
+controls.target.set(0,0.6,0);
+controls.minDistance=12;
+controls.maxDistance=100;
+controls.maxPolarAngle=Math.PI*.47;
 
-scene.add(new THREE.HemisphereLight('#c9e9ff','#263a35',2.0));
-const keyLight = new THREE.DirectionalLight('#f5fbff',3.1);
-keyLight.position.set(8,16,10); keyLight.castShadow=true; keyLight.shadow.mapSize.set(2048,2048); scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight('#4f9fba',1.5); fillLight.position.set(-12,7,-8); scene.add(fillLight);
-const rimLight = new THREE.PointLight('#56dcb4',65,35); rimLight.position.set(0,6,4); scene.add(rimLight);
+scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
+const sun=new THREE.DirectionalLight('#fff4df',3.0);
+sun.position.set(-28,48,22);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;
+scene.add(sun);
+const fill=new THREE.DirectionalLight('#b7e0ee',1.15);fill.position.set(36,18,-28);scene.add(fill);
+const ambient=new THREE.AmbientLight('#d2e2e6',.55);scene.add(ambient);
 
-const mat = (color, metalness=.25, roughness=.5, emissive=null) => new THREE.MeshStandardMaterial({color,metalness,roughness, ...(emissive?{emissive:new THREE.Color(emissive),emissiveIntensity:.35}:{})});
-const M = {
-  ground:mat('#1c3034',.15,.92), concrete:mat('#697c80',.25,.76), soil:mat('#514b3c',0,.98),
-  grass:mat('#56745b',0,.95), dark:mat('#172932',.45,.55), steel:mat('#80949b',.75,.3),
-  tank:mat('#b2c3c5',.55,.32), pipe:mat('#d8ad56',.55,.32), gas:mat('#e5bf69',.4,.28,'#a36d17'),
-  blue:mat('#4d98c5',.4,.3), green:mat('#399d7c',.35,.38), red:mat('#cf7051',.35,.4),
-  white:mat('#e3e9e7',.25,.32), black:mat('#101a20',.2,.6), glass: new THREE.MeshStandardMaterial({color:'#4a9aab',metalness:.35,roughness:.2,transparent:true,opacity:.48}),
-  yellow:mat('#e8b84f',.3,.38), power:mat('#66b6f0',.35,.26,'#1c70b2')
+const mat=(color,metalness=.15,roughness=.7,emissive=null)=>new THREE.MeshStandardMaterial({
+  color,metalness,roughness,
+  ...(emissive?{emissive:new THREE.Color(emissive),emissiveIntensity:.25}:{})
+});
+const M={
+  grass:mat('#789d61',0,.98),grass2:mat('#638851',0,.98),soil:mat('#76563d',0,.95),
+  concrete:mat('#969fa0',.15,.82),road:mat('#303b42',.05,.94),line:mat('#e9dfbc',0,.8),
+  curb:mat('#c0c5be',.05,.8),steel:mat('#879ba1',.68,.32),steelDark:mat('#3f525b',.62,.38),
+  white:mat('#d7e0dc',.25,.4),tank:mat('#c1ccca',.45,.3),pipe:mat('#d1a34d',.45,.35),
+  gas:mat('#f0c46a',.25,.3,'#9a6616'),blue:mat('#518eae',.35,.38),green:mat('#438a68',.2,.48),
+  red:mat('#c96d50',.3,.4),yellow:mat('#e7b84d',.2,.38),dark:mat('#202d34',.3,.58),
+  power:mat('#68b9ee',.2,.3,'#1b6ca3'),glass:new THREE.MeshStandardMaterial({color:'#8fc4d2',metalness:.35,roughness:.18,transparent:true,opacity:.62}),
+  window:new THREE.MeshStandardMaterial({color:'#f4d99b',emissive:'#8d6e32',emissiveIntensity:.22,roughness:.35}),
+  bark:mat('#6a4a34',0,.95),foliage:mat('#527f4a',0,.95),foliage2:mat('#719956',0,.95),
+  water:new THREE.MeshStandardMaterial({color:'#6ea8b5',metalness:.15,roughness:.26,transparent:true,opacity:.85}),
+  orange:mat('#e58a45',.18,.42),black:mat('#12191d',.1,.65)
 };
-const root = new THREE.Group(); scene.add(root);
-const components = [];
-const clickable = [];
-const particles = [];
-const paths = [];
-const labelObjects = [];
-let selected = null, exploded = false, labelsOn = true, playing = true, tourIndex = 0;
-const v = (x,y,z)=>new THREE.Vector3(x,y,z);
 
-function mesh(geometry, material, parent, pos=[0,0,0], name=''){
-  const o=new THREE.Mesh(geometry,material); o.position.set(...pos); o.castShadow=true; o.receiveShadow=true; if(name)o.name=name; parent.add(o); return o;
+const world=new THREE.Group();scene.add(world);
+const env=new THREE.Group();world.add(env);
+const plant=new THREE.Group();world.add(plant);
+const flowGroup=new THREE.Group();world.add(flowGroup);
+const components=[];
+const particles=[];
+const pathCurves=[];
+const carActors=[];
+const labelObjects=[];
+let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
+let boxHelper=null;
+const v=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
+  const o=new THREE.Mesh(geometry,material);o.position.set(...pos);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;
 }
-function box(parent,pos,size,material,name=''){return mesh(new THREE.BoxGeometry(...size),material,parent,pos,name)}
-function cyl(parent,pos,r1,r2,h,material,segments=24){return mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material,parent,pos)}
-function pipeBetween(parent,a,b,r,material= M.pipe){
+function box(parent,pos,size,material,cast=true){return mesh(parent,new THREE.BoxGeometry(...size),material,pos,cast);}
+function cyl(parent,pos,rTop,rBottom,height,material,segments=28){return mesh(parent,new THREE.CylinderGeometry(rTop,rBottom,height,segments),material,pos);}
+function sphere(parent,pos,scale,material,segments=24){const o=mesh(parent,new THREE.SphereGeometry(1,segments,Math.max(12,Math.floor(segments*.6))),material,pos);o.scale.set(...scale);return o;}
+function pipe(parent,a,b,r,material=M.pipe){
   const A=v(...a),B=v(...b),d=new THREE.Vector3().subVectors(B,A);
-  const o=cyl(parent,[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2],r,r,d.length(),material,12);
-  o.quaternion.setFromUnitVectors(v(0,1,0),d.normalize()); return o;
+  const o=cyl(parent,[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2],r,r,d.length(),material,16);
+  o.quaternion.setFromUnitVectors(v(0,1,0),d.normalize());return o;
 }
-function line(points,material,r=.035){
+function tube(parent,points,r,material){
   const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)));
-  const tube=mesh(new THREE.TubeGeometry(curve,90,r,8,false),material,root);
-  paths.push({curve,material}); return curve;
+  const obj=mesh(parent,new THREE.TubeGeometry(curve,110,r,9,false),material);
+  pathCurves.push(curve);return curve;
 }
-function addLabel(group,text,offset=[0,1.4,0]){
-  const el=document.createElement('div'); el.className='model-label'; el.textContent=text;
-  const obj=new CSS2DObject(el); obj.position.set(...offset); group.add(obj); labelObjects.push(obj); return obj;
+function label(parent,text,position){
+  const el=document.createElement('div');el.className='model-label';el.textContent=text;
+  const obj=new CSS2DObject(el);obj.position.set(...position);parent.add(obj);labelObjects.push(obj);return obj;
 }
-function register(id,title,tag,summary,fn,equipment,metrics,group){
-  group.userData.componentId=id; group.userData.title=title; group.userData.tag=tag; components.push({id,title,tag,summary,fn,equipment,metrics,group});
-  group.traverse(o=>{if(o.isMesh){o.userData.componentId=id;clickable.push(o)}});
-  return group;
+function makeComponent(id,title,tag,summary,fn,metrics,position){
+  const group=new THREE.Group();group.position.set(...position);plant.add(group);
+  const c={id,title,tag,summary,fn,metrics,group,parts:[],originalPosition:group.position.clone()};
+  components.push(c);return c;
 }
-function platform(){
-  box(root,[0,-.25,0],[22,.5,15],M.ground);
-  const grid=new THREE.GridHelper(22,22,'#42616a','#29434d'); grid.position.y=.015; grid.material.transparent=true;grid.material.opacity=.34;root.add(grid);
-  box(root,[0,.02,0],[21.5,.08,14.5],M.dark);
-  // concrete equipment plinths
-  [[-2.4,.12,2.3,6.4,3.2],[4.8,.12,2.0,5.1,3.8],[7.3,.12,-3.4,3.2,2.4],[-6.6,.12,-2.4,4.2,3.2]].forEach(([x,y,z,sx,sz])=>box(root,[x,y,z],[sx,.2,sz],M.concrete));
+function part(c,id,title,description,position){
+  const g=new THREE.Group();g.position.set(...position);g.userData.partRef=null;c.group.add(g);
+  const p={id,title,description,group:g,component:c,originalPosition:g.position.clone(),originalRotation:g.rotation.clone()};
+  g.userData.partRef=p;c.parts.push(p);return p;
 }
-platform();
-
-function landfill(){
-  const g=new THREE.Group();root.add(g);
-  const geo=new THREE.SphereGeometry(1,36,20,0,Math.PI*2,0,Math.PI*.49);
-  const mound=mesh(geo,M.soil,g,[-7,0,1]);mound.scale.set(4.7,2.6,3.6);
-  const cap=mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.48),M.grass,g,[-7,.23,1]);cap.scale.set(4.35,2.35,3.3);
-  // landfill cut-face layers
-  for(let i=0;i<5;i++){const layer=mesh(new THREE.TorusGeometry(3.3-i*.42,.055,6,48,Math.PI),mat(i%2?'#725c43':'#8b6949'),g,[-7,.42+i*.24,1]);layer.rotation.x=Math.PI/2;layer.scale.set(1,.7,1)}
-  // gas wells
-  for(let i=0;i<5;i++){
-    const x=-9.8+(i%3)*2.2,z=-.3+Math.floor(i/3)*2.1;
-    pipeBetween(g,[x,1.2,z],[x,3.8-(i%2)*.4,z],.075,M.gas);
-    cyl(g,[x,3.85-(i%2)*.4,z],.12,.12,.12,M.yellow);
-    pipeBetween(g,[x,2.0,z],[x+.45,2.15,z],.055,M.gas);
+function partBox(p,pos,size,material){const o=box(p.group,pos,size,material);o.userData.partRef=p;return o;}
+function partCyl(p,pos,rt,rb,h,material,segments=28){const o=cyl(p.group,pos,rt,rb,h,material,segments);o.userData.partRef=p;return o;}
+function partSphere(p,pos,scale,material){const o=sphere(p.group,pos,scale,material);o.userData.partRef=p;return o;}
+function partPipe(p,a,b,r,material=M.pipe){const o=pipe(p.group,a,b,r,material);o.userData.partRef=p;return o;}
+function finishComponent(c,labelText,labelPos){
+  c.group.traverse(o=>{if(o.isMesh)o.userData.componentRef=c;});
+  label(c.group,labelText,labelPos);
+}
+function addGround(){
+  const ground=mesh(env,new THREE.PlaneGeometry(180,180),M.grass,[0,-.72,0],false);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+  // gentle terrain mounds around the outer city edge
+  for(let i=0;i<16;i++){
+    const x=Math.sin(i*9.13)*63,z=Math.cos(i*5.71)*61;
+    const h=3.5+(i%5)*.9;
+    sphere(env,[x,-.5+h*.18,z],[8+(i%4)*2,h,7+(i%3)*2],i%2?M.grass2:M.foliage,20);
   }
-  // well header
-  pipeBetween(g,[-10.2,3.2,-.5],[-3.2,3.2,-.5],.09,M.gas);
-  pipeBetween(g,[-10.2,3.2,1.6],[-3.2,3.2,1.6],.09,M.gas);
-  pipeBetween(g,[-3.2,3.2,-.5],[-2.3,3.5,0],.1,M.gas);
-  addLabel(g,'01  LANDFILL GAS',[-7,4.25,0]);
-  register('landfill','หลุมฝังกลบและบ่อรวบรวมก๊าซ','GAS COLLECTION','ขยะอินทรีย์ภายในหลุมฝังกลบย่อยสลายภายใต้สภาวะไร้ออกซิเจน เกิดก๊าซชีวภาพที่มีมีเทนและคาร์บอนไดออกไซด์เป็นองค์ประกอบหลัก', 'บ่อรวบรวมก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาและท่อเมน เพื่อนำก๊าซเข้าสู่ระบบดูดและปรับสภาพ','บ่อดักก๊าซ · ท่อแนวดิ่ง · ท่อ Header · ชั้นคลุมหลุม',['680','—'],g);
+  // low rolling hills at the horizon
+  for(let i=0;i<9;i++){
+    const x=-64+i*16;const h=5+(i%3)*3;
+    sphere(env,[x,-1,-67],[12,h,14],i%2?M.grass2:M.foliage,20);
+  }
 }
-function pipeNetwork(){
-  const g=new THREE.Group();root.add(g);
-  line([[-3,3.35,.2],[-1.8,3.35,.2],[-1.8,1.1,.2],[1.5,1.1,.2],[2.8,1.1,.2]],M.pipe,.095);
-  line([[-1.8,1.1,.2],[.1,1.1,2.0],[2.2,1.1,2.0]],M.pipe,.065);
-  // supports
-  [[-1.7,.6,.2],[.1,.6,2],[2.3,.6,2]].forEach(([x,y,z])=>{box(g,[x,y,z],[.12,.8,.12],M.steel);box(g,[x,y-.35,z],[.42,.08,.35],M.dark)});
-  // flanges and valve wheel
-  cyl(g,[-.35,1.1,.2],.19,.19,.12,M.steel).rotation.z=Math.PI/2;
-  const wheel=new THREE.Group();wheel.position.set(-.35,1.45,.2);g.add(wheel);
-  const tor=mesh(new THREE.TorusGeometry(.22,.035,8,24),M.red,wheel);tor.rotation.x=Math.PI/2;
-  pipeBetween(wheel,[0,-.25,0],[0,.1,0],.045,M.steel);
-  addLabel(g,'02  GAS HEADER',[-.8,2.1,1]);
-  register('pipe','ระบบท่อรวบรวมก๊าซ','GAS HEADER','เครือข่ายท่อรวบรวมก๊าซจากบ่อแนวดิ่งเข้าสู่ท่อเมน ควรมีความลาดเอียงและจุดระบายคอนเดนเสทตามการออกแบบจริง','ท่อสาขาเชื่อมต่อเข้าท่อเมน มีวาล์วแยกส่วนและจุดตรวจวัด เพื่อควบคุมการไหลและบำรุงรักษา','ท่อ HDPE/เหล็ก · วาล์ว · จุดเก็บตัวอย่าง · จุดระบายคอนเดนเสท',['680','3.2'],g);
+function addTree(parent,x,z,s=1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);parent.add(g);
+  cyl(g,[0,.9,0],.18,.24,1.8,M.bark,10);
+  sphere(g,[0,2.05,0],[1.15,1.45,1.05],M.foliage,18);
+  sphere(g,[-.48,2.35,.1],[.72,.92,.7],M.foliage2,16);
+  sphere(g,[.48,2.42,-.08],[.76,.94,.72],M.foliage,16);
+  return g;
 }
-function blower(){
-  const g=new THREE.Group();root.add(g);
-  box(g,[0,.85,0],[2.1,1.2,1.5],M.blue);
-  box(g,[0,1.48,0],[1.8,.12,1.25],M.steel);
-  // blower housing
-  cyl(g,[-.2,1.65,0],.62,.62,.62,M.steel,32).rotation.z=Math.PI/2;
-  cyl(g,[-.2,1.65,.34],.37,.37,.08,M.dark,32).rotation.x=Math.PI/2;
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;box(g,[-.2+Math.cos(a)*.22,1.65+Math.sin(a)*.22,.39],[.3,.045,.035],M.gas).rotation.z=a}
-  cyl(g,[.78,1.4,0],.25,.25,.55,M.dark).rotation.z=Math.PI/2;
-  box(g,[0,.2,0],[2.5,.18,1.8],M.concrete);
-  addLabel(g,'03  BLOWER / BOOSTER',[0,2.5,0]);
-  register('blower','เครื่องเป่าก๊าซ / Gas Booster','GAS BOOSTER','สร้างความดันต่างเพื่อดูดก๊าซจากหลุมฝังกลบและส่งผ่านชุดปรับปรุงคุณภาพก๊าซ โดยต้องควบคุมการรั่วและสภาวะการทำงาน','ชุดใบพัดหรือ Roots blower ขับด้วยมอเตอร์ พร้อมวาล์วกันกลับและเครื่องมือวัดความดัน','Blower · มอเตอร์ · Check valve · Pressure gauge',['680','4.8'],g);
+function addBush(parent,x,z,s=1){
+  sphere(parent,[x,.48*s,z],[.72*s,.52*s,.62*s],M.foliage2,14);
+  sphere(parent,[x+.32*s,.52*s,z-.2*s],[.5*s,.43*s,.5*s],M.foliage,14);
 }
-function treatment(){
-  const g=new THREE.Group();root.add(g);
-  // knockout vessel
-  const v1=new THREE.Group();g.add(v1);v1.position.set(-1.0,0,0);
-  cyl(v1,[0,1.25,0],.58,.58,1.8,M.tank,32);
-  mesh(new THREE.SphereGeometry(.58,32,16,0,Math.PI*2,0,Math.PI/2),M.tank,v1,[0,2.15,0]);
-  mesh(new THREE.SphereGeometry(.58,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),M.tank,v1,[0,.35,0]);
-  cyl(v1,[0,2.42,0],.12,.12,.22,M.dark);
-  // filter vessel
-  const v2=new THREE.Group();g.add(v2);v2.position.set(1.05,0,0);
-  cyl(v2,[0,1.1,0],.48,.48,1.55,M.white,32);
-  cyl(v2,[0,1.95,0],.5,.5,.18,M.steel);
-  cyl(v2,[0,.3,0],.5,.5,.18,M.steel);
-  for(let i=0;i<3;i++)box(v2,[0,.75+i*.32,.49],[.42,.08,.04],M.blue);
-  // cooler coil / fan
-  box(g,[2.1,.78,0],[.65,1.45,1.0],M.green);
-  for(let i=0;i<4;i++)box(g,[2.1,.28+i*.3,.53],[.43,.07,.05],M.steel);
-  // manifolds
-  pipeBetween(g,[-1,2.25,0],[1.05,2.1,0],.065,M.pipe);
-  pipeBetween(g,[1.05,1.9,0],[2.1,1.9,0],.065,M.pipe);
-  box(g,[.4,.2,0],[4.2,.16,1.9],M.concrete);
-  addLabel(g,'04  GAS TREATMENT',[.4,2.8,0]);
-  register('treatment','ชุดปรับปรุงคุณภาพก๊าซ','GAS CONDITIONING','ลดความชื้นและสิ่งปนเปื้อนที่อาจส่งผลต่อเครื่องยนต์ เช่น หยดน้ำ ฝุ่น และสารประกอบบางชนิด ตามข้อกำหนดของผู้ผลิตเครื่องยนต์','ตัวอย่างแนวคิดประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น โดยระบบจริงต้องออกแบบตามองค์ประกอบก๊าซ','Knockout drum · Filter vessel · Gas cooler · Drain pot',['650','-10'],g);
+function addBuilding(x,z,w,d,h,seed){
+  const g=new THREE.Group();g.position.set(x,0,z);env.add(g);
+  const colors=['#aeb9b7','#d1c7ae','#aab9c0','#b7b4a7','#839ba3','#d9d5c7'];
+  const wall=mat(colors[seed%colors.length],.08,.83);
+  box(g,[0,h/2,0],[w,h,d],wall);
+  box(g,[0,h+.14,0],[w+.28,.28,d+.28],M.steelDark);
+  const floors=Math.max(2,Math.floor(h/2.1));
+  const cols=Math.max(2,Math.floor(w/1.05));
+  const winW=Math.min(.48,w/(cols+1)*.48);
+  for(let f=0;f<floors;f++){
+    const yy=.95+f*(h-.9)/floors;
+    for(let c=0;c<cols;c++){
+      const xx=-w/2+(c+1)*w/(cols+1);
+      box(g,[xx,yy,d/2+.012],[winW,.72,.035],M.glass,false);
+      box(g,[xx,yy,-d/2-.012],[winW,.72,.035],M.glass,false);
+    }
+  }
+  // Ground-floor shop fronts and a small entrance canopy
+  box(g,[0,.48,d/2+.16],[w*.65,.75,.12],M.dark,false);
+  box(g,[0,1.05,d/2+.28],[w*.78,.08,.65],M.curb,false);
+  return g;
 }
-function flare(){
-  const g=new THREE.Group();root.add(g);
-  const base=cyl(g,[0,.32,0],.75,.75,.45,M.concrete);
-  cyl(g,[0,2.15,0],.19,.28,3.3,M.steel,20);
-  // guy wires
-  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;pipeBetween(g,[0,2.6,0],[Math.cos(a)*1.15,.25,Math.sin(a)*1.15],.018,M.white)}
-  cyl(g,[0,3.95,0],.27,.2,.22,M.dark);
-  const flame=new THREE.Group();g.add(flame);flame.position.y=4.55;
-  const f1=mesh(new THREE.ConeGeometry(.24,1.05,16),mat('#ff8f4c',.1,.3,'#ff4c16'),flame,[0,0,0]);f1.scale.set(1,1.2,1);
-  const f2=mesh(new THREE.ConeGeometry(.11,.63,16),mat('#ffcf69',.1,.25,'#ffc14f'),flame,[0,-.1,0]);f2.scale.set(1,1.1,1);
-  g.userData.flame=flame;
-  addLabel(g,'05  GAS FLARE',[0,5.5,0]);
-  register('flare','ระบบเผาก๊าซส่วนเกิน (Flare)','SAFETY FLARE','เผาทำลายก๊าซส่วนเกินหรือก๊าซที่ไม่สามารถส่งเข้าเครื่องยนต์ได้ในช่วงที่ระบบไม่พร้อมใช้งาน เพื่อลดการปล่อยมีเทนโดยตรง','ประกอบด้วยท่อส่งก๊าซ หัวเผา ระบบจุดติดไฟ และอุปกรณ์ตรวจจับเปลวไฟ/ระบบนิรภัยตามข้อกำหนด','Flare stack · Burner tip · Ignition · Flame detector',['30','900'],g);
+function addStreetLamp(parent,x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+  cyl(g,[0,2.1,0],.055,.075,4.2,M.steelDark,10);
+  pipe(g,[0,4,0],[.65,4.35,0],.045,M.steelDark);
+  sphere(g,[.68,4.29,0],[.22,.09,.18],M.window,12);
 }
-function engine(){
-  const g=new THREE.Group();root.add(g);
-  box(g,[0,.85,0],[3.0,1.3,1.9],M.dark);
-  // engine block banks
-  for(let i=0;i<4;i++){box(g,[-.9+i*.6,1.72,-.38],[.42,.75,.88],M.red);cyl(g,[-.9+i*.6,2.13,-.38],.18,.18,.08,M.steel)}
-  // alternator
-  cyl(g,[1.95,1.1,0],.68,.68,1.3,M.blue,32).rotation.z=Math.PI/2;
-  cyl(g,[2.64,1.1,0],.5,.5,.12,M.steel,32).rotation.z=Math.PI/2;
-  // exhaust pipe and radiator
-  pipeBetween(g,[-1.2,2.05,.3],[-1.2,2.9,.3],.12,M.steel);
-  pipeBetween(g,[-1.2,2.9,.3],[-.4,2.9,.3],.12,M.steel);
-  box(g,[-1.2,1.0,1.1],[.8,1.4,.35],M.green);
-  for(let i=0;i<5;i++)box(g,[-1.5+i*.15,1,1.3],[.025,1.05,.05],M.steel);
-  box(g,[.4,.2,0],[4.5,.18,2.8],M.concrete);
-  addLabel(g,'06  GAS ENGINE + GENERATOR',[.2,3.35,0]);
-  register('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION','เผาไหม้ก๊าซชีวภาพในเครื่องยนต์เพื่อเปลี่ยนพลังงานเคมีเป็นพลังงานกล จากนั้นเพลาขับหมุนเครื่องกำเนิดไฟฟ้าเพื่อผลิตพลังงานไฟฟ้า','ชุดเครื่องยนต์แบบใช้ก๊าซ พร้อมระบบจ่ายเชื้อเพลิง ระบบระบายความร้อน ระบบไอเสีย และ Alternator','Gas engine · Alternator · Radiator · Exhaust · Control panel',['500','38'],g);
+function addRoadsAndCity(){
+  // Rectangular road loop around the industrial campus
+  const roadY=-.56;
+  box(env,[0,roadY,-20],[58, .12,4.4],M.road,false);
+  box(env,[0,roadY,20],[58, .12,4.4],M.road,false);
+  box(env,[-29,roadY,0],[4.4,.12,36],M.road,false);
+  box(env,[29,roadY,0],[4.4,.12,36],M.road,false);
+  // sidewalks and curbs
+  box(env,[0,-.49,-22.45],[59,.18,.7],M.curb,false);
+  box(env,[0,-.49,22.45],[59,.18,.7],M.curb,false);
+  box(env,[-31.45,-.49,0],[.7,.18,40],M.curb,false);
+  box(env,[31.45,-.49,0],[.7,.18,40],M.curb,false);
+  // dashed road markings
+  for(let x=-26;x<=26;x+=5){
+    box(env,[x,-.485,-20],[2.2,.025,.09],M.line,false);
+    box(env,[x,-.485,20],[2.2,.025,.09],M.line,false);
+  }
+  for(let z=-15;z<=15;z+=5){
+    box(env,[-29,-.485,z],[.09,.025,2.2],M.line,false);
+    box(env,[29,-.485,z],[.09,.025,2.2],M.line,false);
+  }
+  // Street lamps and landscaped avenues
+  for(let x=-24;x<=24;x+=12){addStreetLamp(env,x,-23);addStreetLamp(env,x,23);}
+  for(let z=-12;z<=12;z+=12){addStreetLamp(env,-32,z);addStreetLamp(env,32,z);}
+  // Buildings and homes on the outside of the ring road
+  const blocks=[
+    [-39,-28,7,6,13],[-29,-34,5,5,8],[-18,-34,6,5,10],[-5,-35,8,6,15],[10,-35,6,5,9],[23,-34,7,6,12],[38,-28,8,6,16],
+    [-40,29,7,6,11],[-28,35,6,5,8],[-16,34,8,6,13],[-2,36,6,5,10],[12,34,7,6,15],[27,34,6,5,9],[40,28,7,6,13]
+  ];
+  blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
+  // Green belts, parks, roadside trees
+  for(let x=-39;x<=39;x+=5){addTree(env,x,-25,.85+(Math.abs(x)%3)*.06);addTree(env,x,25,.9);}
+  for(let z=-20;z<=20;z+=5){addTree(env,-34,z,.9);addTree(env,34,z,.88);}
+  // park pond at far corner
+  const pond=mesh(env,new THREE.CircleGeometry(7,48),M.water,[-43,-.59,2],false);pond.rotation.x=-Math.PI/2;
+  for(let i=0;i<12;i++){const a=i*Math.PI*2/12;addTree(env,-43+Math.cos(a)*9,2+Math.sin(a)*9,.65);}
+  for(let i=0;i<20;i++){const x=-24+(i%10)*5.3;const z=(i<10?-17:17);addBush(env,x,z,.8);}
 }
-function transformer(){
-  const g=new THREE.Group();root.add(g);
-  box(g,[0,.75,0],[1.8,1.25,1.45],M.yellow);
-  for(let i=0;i<3;i++){cyl(g,[-.5+i*.5,1.55,0],.18,.18,.45,M.steel);cyl(g,[-.5+i*.5,1.85,0],.1,.1,.16,M.dark)}
-  for(let i=0;i<5;i++)box(g,[.95,.75,-.55+i*.27],[.16,.9,.12],M.steel);
-  box(g,[0,.12,0],[2.3,.18,1.9],M.concrete);
-  // power cable toward edge
-  pipeBetween(g,[-.9,1.7,0],[-2,2.4,0],.055,M.power);
-  pipeBetween(g,[-2,2.4,0],[-2.6,2.4,0],.055,M.power);
-  addLabel(g,'07  TRANSFORMER',[0,2.45,0]);
-  register('transformer','หม้อแปลงและระบบส่งกำลังไฟฟ้า','POWER DISTRIBUTION','ปรับระดับแรงดันไฟฟ้าจากเครื่องกำเนิดให้เหมาะสมกับระบบจำหน่ายหรือโหลดปลายทาง พร้อมอุปกรณ์ป้องกันและตัดแยกวงจร','รับพลังงานจากเครื่องกำเนิดไฟฟ้าผ่านตู้สวิตช์เกียร์ ก่อนส่งเข้า Transformer และระบบจำหน่าย','Switchgear · Transformer · Protection relay · Metering',['0.4','500'],g);
+function addCar(color,offset,speed){
+  const g=new THREE.Group();
+  const bodyMat=mat(color,.3,.34),tire=mat('#171c1f',.05,.9),rim=mat('#9ca8a8',.65,.3);
+  box(g,[0,.53,0],[1.75,.62,3.35],bodyMat);
+  box(g,[0,1.02,-.25],[1.42,.65,1.72],M.glass);
+  box(g,[0,.88,1.12],[1.48,.22,.74],bodyMat);
+  box(g,[-.67,.73,1.69],[.22,.15,.07],M.window,false);
+  box(g,[.67,.73,1.69],[.22,.15,.07],M.window,false);
+  box(g,[-.69,.7,-1.69],[.2,.14,.07],M.red,false);
+  box(g,[.69,.7,-1.69],[.2,.14,.07],M.red,false);
+  for(const x of [-.91,.91])for(const z of [-1.05,1.05]){
+    const w=cyl(g,[x,.37,z],.38,.38,.18,tire,16);w.rotation.z=Math.PI/2;
+    const hub=cyl(g,[x*1.01,.37,z],.18,.18,.19,rim,16);hub.rotation.z=Math.PI/2;
+  }
+  env.add(g);
+  carActors.push({group:g,offset,speed});
 }
-landfill();pipeNetwork();blower();treatment();flare();engine();transformer();
+function createTraffic(){
+  const points=[[-27,.0,-20],[0,.0,-20],[27,.0,-20],[30,.0,-8],[30,.0,8],[27,.0,20],[0,.0,20],[-27,.0,20],[-30,.0,8],[-30,.0,-8]];
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),true,'catmullrom',.18);
+  addCar('#e5e7df',.02,.018);addCar('#d65e43',.25,.014);addCar('#357f9b',.51,.012);addCar('#d9b14d',.76,.016);
+  carActors.forEach(a=>a.curve=curve);
+}
 
-// route lines for schematic flow: collection -> booster -> treatment -> engine -> transformer
-const gasCurve=line([[-3.2,1.35,.2],[-1.6,1.1,.2],[0,1.1,.1],[1.8,1.3,.1],[3.2,1.2,0],[4.1,1.15,-1.1]],M.gas,.045);
-const flareCurve=line([[1.5,1.1,.2],[3.3,1.1,.2],[5.9,1.0,-3.2]],M.red,.035);
-const powerCurve=line([[5.0,1.5,1.6],[6.5,1.9,1.2],[7.7,1.8,-.4]],M.power,.04);
-function makeParticle(curve,color,speed,offset){const p=mesh(new THREE.SphereGeometry(.09,12,12),mat(color,.2,.2,color),root);particles.push({mesh:p,curve,speed,offset});}
-for(let i=0;i<16;i++)makeParticle(gasCurve,'#f4c76c',.055,i/16);
-for(let i=0;i<8;i++)makeParticle(powerCurve,'#72c4ff',.07,i/8);
-for(let i=0;i<6;i++)makeParticle(flareCurve,'#ff8a59',.045,i/6);
+function addPlantFoundation(){
+  box(plant,[0,-.35,0],[43,.7,32],M.concrete);
+  box(plant,[0,.015,0],[42.4,.08,31.4],M.grass2,false);
+  // internal concrete service roads
+  box(plant,[0,.075,-12.7],[40,.09,2.0],M.road,false);
+  box(plant,[-20,.075,0],[2, .09,26],M.road,false);
+  box(plant,[20,.075,0],[2,.09,26],M.road,false);
+  // Equipment pads
+  for(const a of [[-12,-4,10,8],[ -4,3,7,7],[5,3,11,8],[12,4,5,6],[11,-7,5,5]]){
+    box(plant,[a[0],.11,a[1]],[a[2],.18,a[3]],M.curb,false);
+  }
+  // Fence line with metal posts
+  for(let x=-20;x<=20;x+=2.5){
+    for(const z of [-14.7,14.7]){
+      cyl(plant,[x,.85,z],.055,.055,1.6,M.steelDark,8);
+      if(x<20)pipe(plant,[x,.55,z],[Math.min(20,x+2.5),.55,z],.025,M.steel);
+    }
+  }
+  for(let z=-14.7;z<=14.7;z+=2.5){
+    for(const x of [-20,20]){
+      cyl(plant,[x,.85,z],.055,.055,1.6,M.steelDark,8);
+      if(z<14.7)pipe(plant,[x,.55,z],[x, .55,Math.min(14.7,z+2.5)],.025,M.steel);
+    }
+  }
+  // Security gate
+  box(plant,[0,.1,-14.7],[5,.2,.4],M.dark);
+  // Office and utility building
+  const office=new THREE.Group();office.position.set(14,0,-10);plant.add(office);
+  box(office,[0,1.2,0],[6,2.4,3.5],M.white);
+  box(office,[0,2.45,0],[6.2,.18,3.7],M.steelDark);
+  for(let i=0;i<3;i++)box(office,[-1.8+i*1.8,1.3,1.78],[1.1,1.1,.05],M.glass,false);
+  box(office,[0,.35,1.9],[1.2,.7,.18],M.dark);
+  label(office,'CONTROL / OFFICE',[0,3.1,0]);
+}
 
-// Place major groups across plant footprint
-const layout={landfill:[0,0,0],pipe:[0,0,0],blower:[-.2,0,-.6],treatment:[2.2,0,2.1],flare:[6.7,0,-3.6],engine:[5.3,0,2.1],transformer:[8.2,0,-.3]};
-for(const c of components){c.group.position.add(v(...layout[c.id]));c.original=c.group.position.clone();c.group.traverse(o=>{if(o.isMesh&&o.material?.emissiveIntensity!==undefined)o.material=o.material.clone()})}
+function buildLandfill(){
+  const c=makeComponent('landfill','พื้นที่ฝังกลบและบ่อรวบรวมก๊าซ','GAS COLLECTION',
+    'ขยะอินทรีย์ภายในหลุมฝังกลบย่อยสลายภายใต้สภาวะไร้ออกซิเจน เกิดก๊าซชีวภาพซึ่งมีมีเทนและคาร์บอนไดออกไซด์เป็นองค์ประกอบหลัก',
+    'บ่อก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาเพื่อดูดรวบรวมก๊าซเข้าสู่ท่อ Header โดยมีชั้นคลุมหลุมและระบบควบคุมการรั่วซึม',
+    {a:'250',b:'52'},[-13,0,-3]);
+  const cap=part(c,'cover','ชั้นคลุมหลุมและมวลขยะ','ชั้นคลุมดิน/วัสดุคลุมและมวลขยะภายในหลุม เป็นบริเวณที่เกิดการย่อยสลายแบบไม่ใช้ออกซิเจน',[-.8,.25,0]);
+  const mound=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(5.7,2.45,4.7);
+  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.58,0]);grassCap.scale.set(5.5,2.35,4.5);
+  // visible cutaway layers at front edge
+  for(let i=0;i<4;i++){
+    const layer=mesh(cap.group,new THREE.TorusGeometry(3.6-i*.45,.075,8,48,Math.PI),i%2?M.soil:M.grass,[-.5,.85+i*.25,4.0]);
+    layer.rotation.x=Math.PI/2;layer.scale.set(1.35,.65,1);
+  }
+  const wells=part(c,'wells','บ่อรวบรวมก๊าซแนวดิ่ง','ท่อบ่อก๊าซเจาะลงในมวลขยะ มีช่องรับก๊าซและท่อแนวดิ่งต่อขึ้นสู่ Header',[-.2,0,0]);
+  for(let i=0;i<7;i++){
+    const x=-4.2+(i%4)*2.45,z=-2.4+Math.floor(i/4)*2.6;
+    pipe(wells.group,[x,.3,z],[x,3.4-(i%3)*.25,z],.09,M.gas);
+    cyl(wells.group,[x,3.45-(i%3)*.25,z],.15,.15,.18,M.yellow,16);
+    pipe(wells.group,[x,1.4,z],[x+.42,1.55,z],.055,M.gas);
+    cyl(wells.group,[x,.35,z],.16,.16,.12,M.steel);
+  }
+  const hdr=part(c,'header','ท่อ Header รวบรวมก๊าซ','ท่อ Header เชื่อมบ่อรวบรวมหลายจุดเข้าด้วยกัน ก่อนส่งก๊าซเข้าสู่ระบบดูดและปรับสภาพ',[-.3,0,0]);
+  pipe(hdr.group,[-5,3.25,-2.4],[5,3.25,-2.4],.11,M.gas);
+  pipe(hdr.group,[-5,3.25,.2],[5,3.25,.2],.11,M.gas);
+  for(let x=-4.2;x<=4.5;x+=2.4){pipe(hdr.group,[x,2.4,-2.4],[x,3.25,-2.4],.055,M.gas);}
+  finishComponent(c,'01  LANDFILL GAS',[0,5.4,0]);return c;
+}
+function buildPipeNetwork(){
+  const c=makeComponent('pipe','ระบบท่อรวบรวมและควบคุมก๊าซ','GAS HEADER',
+    'เครือข่ายท่อรวบรวมก๊าซจากบ่อแนวดิ่งเข้าสู่ท่อเมน ต้องจัดความลาดเอียงและจุดระบายคอนเดนเสทให้เหมาะสม',
+    'ท่อสาขาเชื่อมต่อเข้าท่อเมน มีวาล์วแยกส่วน จุดวัดความดัน และจุดระบายของเหลว เพื่อการควบคุมและบำรุงรักษา',
+    {a:'250',b:'4.5'},[-6.2,0,3.4]);
+  const main=part(c,'main','ท่อเมนก๊าซ','ท่อเมนรับก๊าซจาก Header แล้วส่งต่อไปยัง Blower และชุดปรับปรุงคุณภาพ',[-.2,.8,0]);
+  pipe(main.group,[-2,.9,0],[2.1,.9,0],.14,M.pipe);
+  for(const x of [-1.5,-.3,1.0])cyl(main.group,[x,.9,0],.2,.2,.12,M.steel).rotation.z=Math.PI/2;
+  const valve=part(c,'valve','วาล์วควบคุมและหน้าแปลน','วาล์วใช้แยกส่วนหรือปรับการไหล ข้อต่อหน้าแปลนช่วยให้ถอดอุปกรณ์เพื่อซ่อมบำรุงได้',[-.1,0,0]);
+  cyl(valve.group,[0,.9,0],.28,.28,.42,M.red,20).rotation.z=Math.PI/2;
+  pipe(valve.group,[0,1.1,0],[0,1.75,0],.07,M.steel);
+  const wheel=mesh(valve.group,new THREE.TorusGeometry(.28,.045,8,24),M.yellow,[0,1.88,0]);wheel.rotation.x=Math.PI/2;
+  for(const x of [-.32,.32])cyl(valve.group,[x,.9,0],.23,.23,.1,M.steel,20).rotation.z=Math.PI/2;
+  const drain=part(c,'drain','ชุดดักและระบายคอนเดนเสท','จุดรวบรวมของเหลวที่ควบแน่นในท่อ ต้องระบายอย่างควบคุมและจัดการน้ำเสียอย่างเหมาะสม',[1.45,0,.85]);
+  cyl(drain.group,[0,.55,0],.36,.36,.9,M.tank,22);
+  cyl(drain.group,[0,1.04,0],.18,.18,.12,M.steel);
+  pipe(drain.group,[0,.1,0],[0,-.25,0],.055,M.blue);
+  const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,-.8]);
+  for(const x of [-1.2,0,1.2]){box(support.group,[x,.34,0],[.16,.68,.16],M.steel);box(support.group,[x,.7,0],[.54,.12,.46],M.steel);}
+  finishComponent(c,'02  GAS PIPEWORK',[0,2.6,0]);return c;
+}
+function buildBlower(){
+  const c=makeComponent('blower','เครื่องเป่าก๊าซ / Gas Booster','GAS BOOSTER',
+    'สร้างความดันต่างเพื่อดูดก๊าซจากหลุมฝังกลบและส่งผ่านชุดปรับปรุงคุณภาพก๊าซ โดยต้องควบคุมการรั่วและสภาวะการทำงาน',
+    'มอเตอร์ขับ Blower หรือ Roots blower ทำหน้าที่เพิ่มความดัน/สร้างแรงดูด มีวาล์วกันกลับและเครื่องมือวัดความดัน',
+    {a:'250',b:'4.5'},[-1.5,0,3.0]);
+  const skid=part(c,'skid','ฐานเครื่องและ Skid','ฐานเหล็กใช้ยึดเครื่องจักร ลดการสั่นสะเทือนและช่วยจัดแนวเพลา', [0,.12,0]);
+  box(skid.group,[0,.18,0],[4.2,.26,2.8],M.steelDark);
+  for(const x of [-1.7,1.7])for(const z of [-1,1])box(skid.group,[x,.42,z],[.2,.38,.2],M.steel);
+  const motor=part(c,'motor','มอเตอร์ขับ','มอเตอร์ไฟฟ้าส่งกำลังผ่านเพลาไปยังชุด Blower มีฝาครอบระบายอากาศและฐานยึด',[-1.1,.95,0]);
+  cyl(motor.group,[0,.45,0],.58,.58,1.65,M.blue,32).rotation.z=Math.PI/2;
+  for(let i=0;i<8;i++){const x=-.72+i*.2;box(motor.group,[x,.46,0],[.06,.7,1.0],M.steel);}
+  cyl(motor.group,[.95,.45,0],.15,.15,.35,M.steel).rotation.z=Math.PI/2;
+  const casing=part(c,'casing','ตัวเรือน Blower','ตัวเรือนปิดชุดใบพัด/โรเตอร์ ช่วยนำก๊าซผ่านช่องดูดและช่องจ่าย', [.8,.95,0]);
+  cyl(casing.group,[0,.55,0],.82,.82,1.05,M.tank,40).rotation.z=Math.PI/2;
+  const face=cyl(casing.group,[0,.55,.56],.61,.61,.1,M.steelDark,36);face.rotation.x=Math.PI/2;
+  const impeller=part(c,'impeller','โรเตอร์และใบพัด','ชิ้นส่วนหมุนสร้างการเคลื่อนที่ของก๊าซภายในตัวเรือน ในแบบจริงต้องเลือกตามชนิด Blower และ curve ผู้ผลิต',[.8,.95,.1]);
+  const rotor=cyl(impeller.group,[0,.55,.64],.34,.34,.2,M.yellow,28);rotor.rotation.x=Math.PI/2;
+  const fanHub=cyl(impeller.group,[0,.55,.78],.13,.13,.12,M.steelDark,24);fanHub.rotation.x=Math.PI/2;
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const b=box(impeller.group,[Math.cos(a)*.22,.55+Math.sin(a)*.22,.82],[.3,.06,.05],M.yellow);b.rotation.z=a;}
+  const instrument=part(c,'instrument','เกจและวาล์วกันกลับ','Pressure gauge และ Check valve ใช้ตรวจสอบสภาพการเดินระบบและป้องกันการไหลย้อนกลับ',[0,1.95,.95]);
+  cyl(instrument.group,[0,.2,0],.22,.22,.13,M.steel,20).rotation.x=Math.PI/2;
+  cyl(instrument.group,[0,.47,0],.17,.17,.08,M.white,20).rotation.x=Math.PI/2;
+  pipe(instrument.group,[.5,0,0],[.5,.55,0],.07,M.pipe);
+  finishComponent(c,'03  BLOWER / BOOSTER',[0,3.3,0]);c.spinPart=impeller;return c;
+}
+function buildTreatment(){
+  const c=makeComponent('treatment','ชุดปรับปรุงคุณภาพก๊าซ','GAS CONDITIONING',
+    'ลดความชื้นและสิ่งปนเปื้อนที่อาจส่งผลต่อเครื่องยนต์ เช่น หยดน้ำ ฝุ่น และสารประกอบบางชนิด ตามข้อกำหนดของผู้ผลิตเครื่องยนต์',
+    'ตัวอย่างประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น ก่อนส่งก๊าซที่ผ่านการปรับสภาพไปยังเครื่องยนต์',
+    {a:'238',b:'−10'},[5,0,3.2]);
+  const knockout=part(c,'knockout','ถัง Knockout Drum','ถังแยกของเหลวจากก๊าซด้วยการเปลี่ยนทิศทางและลดความเร็วของก๊าซ มีจุดระบายของเหลวด้านล่าง',[-2,1.05,0]);
+  cyl(knockout.group,[0,.85,0],.58,.58,1.55,M.tank,36);
+  sphere(knockout.group,[0,1.62,0],[.58,.35,.58],M.tank);
+  sphere(knockout.group,[0,.08,0],[.58,.3,.58],M.tank);
+  cyl(knockout.group,[0,2.0,0],.12,.12,.28,M.steel);
+  pipe(knockout.group,[0,0,0],[0,-.45,0],.07,M.blue);
+  const filter=part(c,'filter','ถังกรองก๊าซ','ไส้กรองและชั้นกรองช่วยลดฝุ่นหรือสารปนเปื้อนตามข้อกำหนดของเครื่องยนต์',[0,1.0,0]);
+  cyl(filter.group,[0,.9,0],.51,.51,1.7,M.white,36);
+  cyl(filter.group,[0,1.82,0],.58,.58,.16,M.steel);
+  cyl(filter.group,[0,.04,0],.58,.58,.16,M.steel);
+  for(let i=0;i<4;i++)box(filter.group,[0,.38+i*.31,.49],[.36,.08,.04],M.blue);
+  const cooler=part(c,'cooler','ชุดทำความเย็นก๊าซ','ลดอุณหภูมิก๊าซเพื่อช่วยควบแน่นความชื้น มีคอยล์หรืออุปกรณ์แลกเปลี่ยนความร้อน',[2.0,.85,0]);
+  box(cooler.group,[0,.65,0],[1.05,1.35,1.1],M.green);
+  for(let i=0;i<6;i++)box(cooler.group,[-.42+i*.17,.65,.58],[.055,1.05,.05],M.steel);
+  cyl(cooler.group,[0,1.45,-.2],.32,.32,.16,M.steel,24);
+  const drain=part(c,'drain','ชุดระบายคอนเดนเสท','รวบรวมและระบายของเหลวจากถัง Knockout และชุดทำความเย็นอย่างปลอดภัย',[.1,.1,1.25]);
+  cyl(drain.group,[0,.4,0],.28,.28,.72,M.blue,24);
+  cyl(drain.group,[0,.8,0],.19,.19,.12,M.steel);
+  pipe(drain.group,[0,.1,0],[0,-.2,0],.045,M.pipe);
+  const manifold=part(c,'manifold','ท่อ Manifold และวาล์ว','ท่อเชื่อมอุปกรณ์แต่ละขั้น พร้อมวาล์วแยกส่วนและจุดเก็บตัวอย่างก๊าซ',[.1,1.7,-.8]);
+  pipe(manifold.group,[-2,0,0],[2,0,0],.07,M.pipe);
+  pipe(manifold.group,[-2,0,0],[-2,-.65,0],.07,M.pipe);
+  pipe(manifold.group,[0,0,0],[0,-.45,0],.07,M.pipe);
+  pipe(manifold.group,[2,0,0],[2,-.65,0],.07,M.pipe);
+  finishComponent(c,'04  GAS TREATMENT',[0,3.0,0]);return c;
+}
+function buildFlare(){
+  const c=makeComponent('flare','ระบบเผาก๊าซส่วนเกิน (Flare)','SAFETY FLARE',
+    'เผาทำลายก๊าซส่วนเกินหรือก๊าซที่ไม่สามารถส่งเข้าเครื่องยนต์ได้ในช่วงที่ระบบไม่พร้อมใช้งาน เพื่อช่วยลดการปล่อยมีเทนโดยตรง',
+    'ท่อส่งก๊าซเข้าสู่หัวเผา มีระบบจุดติดไฟและอุปกรณ์ตรวจจับเปลวไฟ ระบบจริงต้องออกแบบตามมาตรฐานความปลอดภัยและข้อกำหนดสิ่งแวดล้อม',
+    {a:'13',b:'900'},[12,0,-8]);
+  const foundation=part(c,'foundation','ฐานคอนกรีตและสมอยึด','ฐานรับแรงจากปล่องและลวดสลิงยึดโยง ป้องกันการโคลงจากลม',[0,.2,0]);
+  cyl(foundation.group,[0,.27,0],.95,.95,.48,M.concrete,32);
+  const stack=part(c,'stack','ปล่อง Flare','ปล่องยกหัวเผาสูงจากพื้นเพื่อให้เกิดการเผาไหม้อย่างเหมาะสม', [0,2.5,0]);
+  cyl(stack.group,[0,0,0],.24,.29,4.7,M.steel,24);
+  cyl(stack.group,[0,2.35,0],.32,.26,.3,M.steelDark,24);
+  const burner=part(c,'burner','หัวเผาและ Pilot Burner','หัวจ่ายก๊าซและชุด Pilot ใช้จุดติดไฟและรักษาเปลวไฟตามการควบคุมระบบ',[0,5.0,0]);
+  cyl(burner.group,[0,0,0],.34,.25,.35,M.steelDark,24);
+  const flame=sphere(burner.group,[0,.8,0],[.25,.75,.25],mat('#ff8e3b',.05,.28,'#ff5a18'),20);
+  const flame2=sphere(burner.group,[0,.65,.02],[.12,.48,.12],mat('#ffdc7a',0,.2,'#ffb52c'),18);
+  c.flame=flame;c.flameInner=flame2;
+  const guys=part(c,'guys','ลวดสลิงยึดโยง','ลวดสลิงกระจายแรงและยึดปล่องกับสมอรอบฐาน',[0,2.2,0]);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;pipe(guys.group,[0,1.6,0],[Math.cos(a)*1.45,-1.5,Math.sin(a)*1.45],.025,M.white);}
+  const gasline=part(c,'gasline','ท่อป้อนก๊าซและวาล์วนิรภัย','ท่อป้อนก๊าซมีวาล์วตัดฉุกเฉินและอุปกรณ์ตรวจวัดตามการออกแบบจริง',[0,.8,1]);
+  pipe(gasline.group,[-2,0,0],[-.2,0,0],.09,M.pipe);
+  cyl(gasline.group,[-1.1,.14,0],.22,.22,.3,M.red,20);
+  finishComponent(c,'05  GAS FLARE',[0,6.3,0]);return c;
+}
+function buildEngine(){
+  const c=makeComponent('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION',
+    'เครื่องยนต์เผาไหม้ก๊าซชีวภาพเพื่อเปลี่ยนพลังงานเคมีเป็นพลังงานกล จากนั้นเพลาขับหมุนเครื่องกำเนิดไฟฟ้าเพื่อผลิตกระแสไฟฟ้า',
+    'ชุดเครื่องยนต์ประกอบด้วยระบบจ่ายก๊าซ ระบบจุดระเบิด ระบบหล่อเย็น ไอเสีย และ Alternator ต่อเข้าตู้ควบคุมไฟฟ้า',
+    {a:'464',b:'38'},[10,0,4]);
+  const base=part(c,'base','ฐาน Skid และแท่นรอง','แท่นฐานยึดชุดเครื่องยนต์และ Generator ให้ได้แนวและลดการสั่นสะเทือน',[0,.1,0]);
+  box(base.group,[0,.17,0],[7,.32,3.6],M.steelDark);
+  for(const x of [-2.8,2.8])for(const z of [-1.25,1.25])box(base.group,[x,.42,z],[.38,.4,.38],M.steel);
+  const block=part(c,'block','เสื้อสูบและชุดเครื่องยนต์','ส่วนเครื่องยนต์หลัก ประกอบด้วยเสื้อสูบ ฝาสูบ และระบบวาล์ว รับพลังงานจากการเผาไหม้ของก๊าซ',[ -1.0,1.0,0]);
+  box(block.group,[0,.5,0],[3.0,1.2,2.05],M.red);
+  for(let i=0;i<6;i++){box(block.group,[-1.15+i*.46,1.22,-.25],[.35,.72,1.1],M.steelDark);cyl(block.group,[-1.15+i*.46,1.61,-.25],.15,.15,.09,M.steel,18);}
+  const alternator=part(c,'alternator','เครื่องกำเนิดไฟฟ้า Alternator','แปลงพลังงานกลจากเพลาเครื่องยนต์เป็นพลังงานไฟฟ้ากระแสสลับ',[2.05,1.05,0]);
+  cyl(alternator.group,[0,.55,0],.78,.78,1.65,M.blue,36).rotation.z=Math.PI/2;
+  cyl(alternator.group,[0,.55,.86],.52,.52,.12,M.steel,30);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;box(alternator.group,[Math.cos(a)*.65,.55+Math.sin(a)*.65,0],[.08,.13,1.2],M.steelDark).rotation.z=a;}
+  const radiator=part(c,'radiator','หม้อน้ำและระบบหล่อเย็น','ระบายความร้อนจากเครื่องยนต์และรักษาอุณหภูมิให้อยู่ในช่วงการทำงานที่กำหนด',[-2.3,1.0,1.65]);
+  box(radiator.group,[0,.65,0],[1.2,1.45,.52],M.green);
+  for(let i=0;i<7;i++)box(radiator.group,[-.48+i*.16,.65,.29],[.04,1.1,.04],M.steel);
+  cyl(radiator.group,[0,1.45,-.1],.34,.34,.18,M.steel,22);
+  const exhaust=part(c,'exhaust','ท่อไอเสียและหม้อพัก','ระบายไอเสียหลังการเผาไหม้และลดเสียงรบกวนก่อนปล่อยออกสู่บรรยากาศ',[-1.55,2.25,-.8]);
+  pipe(exhaust.group,[0,0,0],[0,1.5,0],.14,M.steel);
+  pipe(exhaust.group,[0,1.5,0],[1.1,1.5,0],.14,M.steel);
+  cyl(exhaust.group,[1.35,1.5,0],.22,.22,.8,M.steelDark,22).rotation.z=Math.PI/2;
+  const panel=part(c,'control','ตู้ควบคุมและป้องกัน','ตรวจสอบสถานะเครื่องยนต์ ควบคุมการเดินเครื่อง และป้องกันความผิดปกติทางไฟฟ้า/เครื่องกล',[2.9,.85,1.35]);
+  box(panel.group,[0,.65,0],[.7,1.25,.35],M.white);
+  box(panel.group,[0,.9,.19],[.48,.42,.035],M.glass,false);
+  for(let i=0;i<3;i++)sphere(panel.group,[-.16+i*.16,.45,.22],[.045,.045,.045],i===0?M.green:M.red,10);
+  finishComponent(c,'06  GAS ENGINE + GENSET',[0,3.0,0]);c.spinPart=alternator;return c;
+}
+function buildTransformer(){
+  const c=makeComponent('transformer','หม้อแปลงและระบบส่งกำลังไฟฟ้า','POWER DISTRIBUTION',
+    'ปรับระดับแรงดันไฟฟ้าจากเครื่องกำเนิดให้เหมาะสมกับระบบจำหน่ายหรือโหลดปลายทาง พร้อมอุปกรณ์ป้องกันและตัดแยกวงจร',
+    'รับไฟจาก Generator ผ่านตู้สวิตช์เกียร์ ส่งเข้าหม้อแปลงและระบบจำหน่าย โดยมีรีเลย์ป้องกันและเครื่องมือวัด',
+    {a:'0.4',b:'464'},[18,0,4]);
+  const base=part(c,'base','ฐานรองรับหม้อแปลง','ฐานคอนกรีตและโครงรองรับน้ำหนักหม้อแปลง',[0,.12,0]);
+  box(base.group,[0,.15,0],[3.8,.3,3.1],M.concrete);
+  const tank=part(c,'tank','ถังหม้อแปลง','ถังบรรจุแกนเหล็กและขดลวด เป็นส่วนหลักสำหรับเปลี่ยนระดับแรงดันไฟฟ้า',[0,1.15,0]);
+  box(tank.group,[0,.7,0],[2.5,1.4,2.0],M.yellow);
+  box(tank.group,[0,1.45,0],[2.62,.16,2.1],M.steelDark);
+  const bushings=part(c,'bushings','ลูกถ้วยและขั้วต่อแรงสูง','ฉนวนรองรับขั้วต่อไฟฟ้าและป้องกันการลัดวงจรระหว่างตัวนำกับตัวถัง',[0,2.2,0]);
+  for(let i=0;i<3;i++){
+    cyl(bushings.group,[-.65+i*.65,.25,0],.18,.13,.5,M.white,22);
+    cyl(bushings.group,[-.65+i*.65,.55,0],.105,.105,.08,M.steel,18);
+  }
+  const radiators=part(c,'radiators','ครีบระบายความร้อน','แผงครีบเพิ่มพื้นที่ถ่ายเทความร้อนจากน้ำมันหม้อแปลงสู่อากาศ',[1.42,1.1,0]);
+  for(let i=0;i<8;i++)box(radiators.group,[0,.5,-.8+i*.22],[.25,1.1,.12],M.steel);
+  const cabinet=part(c,'cabinet','ตู้ควบคุมและอุปกรณ์ป้องกัน','รวมอุปกรณ์ตรวจวัด ป้องกัน และตัดแยกวงจรไฟฟ้าตามระบบที่เชื่อมต่อ',[-1.75,.8,1]);
+  box(cabinet.group,[0,.7,0],[.6,1.35,.45],M.steelDark);
+  box(cabinet.group,[0,.95,.24],[.38,.3,.025],M.glass,false);
+  finishComponent(c,'07  TRANSFORMER',[0,3.1,0]);return c;
+}
 
-function updatePanel(c){
-  selected=c;
-  components.forEach(item=>item.group.traverse(o=>{if(o.isMesh&&o.material?.emissive){o.material.emissive.set('#000000');o.material.emissiveIntensity=.12;}}));
-  if(c)c.group.traverse(o=>{if(o.isMesh&&o.material?.emissive){o.material.emissive.set('#257d68');o.material.emissiveIntensity=.65;}});
-  if(!c){$('detailTag').textContent='SYSTEM OVERVIEW';$('detailTitle').textContent='ภาพรวมระบบ';$('detailSummary').textContent='เลือกอุปกรณ์บนโมเดลเพื่อเรียนรู้หน้าที่และลำดับการทำงานของระบบ';$('detailFunction').textContent='รวบรวมก๊าซจากหลุมฝังกลบ ปรับปรุงคุณภาพก๊าซ และเปลี่ยนพลังงานในก๊าซเป็นพลังงานไฟฟ้า';$('detailEquipment').innerHTML='<li>ระบบรวบรวมก๊าซ</li><li>ระบบปรับปรุงคุณภาพก๊าซ</li><li>ระบบผลิตและส่งจ่ายไฟฟ้า</li>';$('panelIndex').textContent='00 / 07';$('metricOne').textContent='680';$('metricTwo').textContent='4.8';$('metricOneLabel').textContent='อัตราการไหล';$('metricOneUnit').textContent='Nm³/h';$('metricTwoLabel').textContent='ความดัน';$('metricTwoUnit').textContent='kPa';return;}
-  $('detailTag').textContent=c.tag;$('detailTitle').textContent=c.title;$('detailSummary').textContent=c.summary;$('detailFunction').textContent=c.fn;
-  $('detailEquipment').innerHTML=c.equipment.split(' · ').map(x=>'<li>'+x+'</li>').join('');
-  $('panelIndex').textContent=String(components.indexOf(c)+1).padStart(2,'0')+' / 07';
-  $('metricOne').textContent=c.metrics[0];$('metricTwo').textContent=c.metrics[1];
-  const meta={
-    landfill:[['อัตราการไหลก๊าซ','มีเทน'],['Nm³/h','%']],
-    pipe:[['อัตราการไหล','ความดัน'],['Nm³/h','kPa']],
-    blower:[['อัตราการไหล','แรงดันส่ง'],['Nm³/h','kPa']],
-    treatment:[['ก๊าซหลังบำบัด','จุดน้ำค้าง'],['Nm³/h','°C']],
-    flare:[['ก๊าซส่วนเกิน','อุณหภูมิเปลวไฟ'],['Nm³/h','°C']],
-    engine:[['กำลังไฟฟ้า','ประสิทธิภาพ'],['kW','%']],
-    transformer:[['แรงดันด้านออก','กำลังปรากฏ'],['kV','kVA']]
+// Build the site and all functional equipment
+addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
+buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
+
+// Service gantries, lights and small safety signs add scale to the plant scene
+for(const x of [-17,-10,-3,4,11,18]){
+  const lamp=new THREE.Group();lamp.position.set(x,0,11.5);plant.add(lamp);
+  cyl(lamp,[0,2,0],.055,.07,4,M.steelDark,10);pipe(lamp,[0,3.9,0],[.55,4.1,0],.04,M.steelDark);
+  sphere(lamp,[.55,4.07,0],[.19,.09,.16],M.window,12);
+}
+for(let i=0;i<14;i++)addTree(env,-22+(i%7)*7, i<7?-28:28, .75+(i%3)*.08);
+
+// Process flow pipes and particle streams
+const gasRoute=tube(flowGroup,[[-8,3.2,-3],[-7,2.4,-1],[-6,1.3,2],[-3,1.15,3],[-1,1.3,3],[2,1.35,3],[4.5,1.5,3],[7,1.25,4]],.085,M.gas);
+const flareRoute=tube(flowGroup,[[6,1.6,2.5],[8.5,1.8,-1],[11,1.5,-5],[12,1.0,-8]],.06,M.red);
+const powerRoute=tube(flowGroup,[[12,2.2,4],[14,2.7,4],[16,2.4,4],[18,2.0,4]],.06,M.power);
+function particle(curve,color,speed,offset,r=.085){
+  const p=sphere(flowGroup,[0,0,0],[r,r,r],mat(color,.15,.25,color),12);
+  particles.push({mesh:p,curve,speed,offset});
+}
+for(let i=0;i<24;i++)particle(gasRoute,'#f6ca76',.045,i/24,.095);
+for(let i=0;i<10;i++)particle(flareRoute,'#ff9864',.035,i/10,.085);
+for(let i=0;i<12;i++)particle(powerRoute,'#78c8ff',.055,i/12,.075);
+
+// Attach metadata and initial transforms to all selectable equipment parts
+for(const c of components){
+  c.group.traverse(o=>{if(o.isMesh){o.userData.componentRef=c;if(!o.userData.partRef)o.userData.partRef=c.parts.find(p=>p.group===o.parent)||null;}});
+  for(let i=0;i<c.parts.length;i++)c.parts[i].originalPosition=c.parts[i].group.position.clone();
+}
+
+// Inspector and navigation
+function setTab(name){
+  document.querySelectorAll('.panel-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.panel-page').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+
+function renderComponentList(){
+  $('componentList').innerHTML=components.map((c,i)=>
+    '<button class="component-item" data-component="'+c.id+'"><span class="component-number">'+String(i+1).padStart(2,'0')+'</span><span>'+c.title+'</span><i>↗</i></button>'
+  ).join('');
+  $('guideList').innerHTML=components.map((c,i)=>
+    '<button class="guide-item" data-guide="'+c.id+'"><span>'+String(i+1).padStart(2,'0')+'</span><div><b>'+c.title+'</b><small>'+c.tag+'</small></div><i>→</i></button>'
+  ).join('');
+}
+renderComponentList();
+
+function updateMetrics(){
+  const flow=Number($('flowInput').value);
+  const methane=Number($('methaneInput').value);
+  const pressure=Number($('pressureInput').value);
+  const efficiency=Number($('efficiencyInput').value);
+  const flareShare=Number($('flareInput').value);
+  const engineGas=flow*(1-flareShare/100);
+  const flareGas=flow*flareShare/100;
+  const power=engineGas*(methane/100)*9.94*(efficiency/100);
+  $('flowValue').textContent=flow.toLocaleString('en-US');
+  $('methaneValue').textContent=methane;
+  $('pressureValue').textContent=pressure.toFixed(1);
+  $('efficiencyValue').textContent=efficiency;
+  $('flareValue').textContent=flareShare;
+  $('flowNumber').value=flow;$('methaneNumber').value=methane;$('pressureNumber').value=pressure.toFixed(1);
+  $('efficiencyNumber').value=efficiency;$('flareNumber').value=flareShare;
+  $('powerOutput').textContent=Math.round(power).toLocaleString('en-US');
+  $('engineGasOutput').textContent=Math.round(engineGas).toLocaleString('en-US');
+  $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
+  particles.forEach((p,i)=>{
+    p.speed=(i<24?.045:i<34?.035:.055)*Math.max(.45,flow/250);
+  });
+  if(selected)updateComponentPanel(selected);
+  $('processLabel').textContent='จำลอง: '+Math.round(power).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
+}
+function bindInput(id,min,max,step){
+  const slider=$(id+'Input'),number=$(id+'Number');
+  const apply=(value)=>{
+    const n=Math.min(max,Math.max(min,Number(value)));
+    const scaled=step<1?Number(n.toFixed(1)):Math.round(n/step)*step;
+    slider.value=scaled;number.value=scaled;updateMetrics();
   };
-  const m=meta[c.id]||[['ค่าจำลอง','ค่าจำลอง'],['—','—']];
-  $('metricOneLabel').textContent=m[0][0];$('metricTwoLabel').textContent=m[0][1];
-  $('metricOneUnit').textContent=m[1][0];$('metricTwoUnit').textContent=m[1][1];
+  slider.addEventListener('input',()=>apply(slider.value));
+  number.addEventListener('change',()=>apply(number.value));
 }
-updatePanel(null);
+bindInput('flow',50,1200,10);
+bindInput('methane',30,70,1);
+bindInput('pressure',1,15,.1);
+bindInput('efficiency',25,45,1);
+bindInput('flare',0,50,1);
+function resetSimulation(){
+  $('flowInput').value=250;$('methaneInput').value=52;$('pressureInput').value=4.5;$('efficiencyInput').value=38;$('flareInput').value=5;
+  updateMetrics();
+}
+$('reset-sim')?.addEventListener('click',resetSimulation);
 
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown',(e)=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickable,false);if(hits.length){const id=hits[0].object.userData.componentId;const c=components.find(x=>x.id===id);if(c){updatePanel(c);$('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();}}});
-
-function setExploded(on){
-  exploded=on;
-  const offsets={landfill:[-1,1.0,0],pipe:[-1.2,.55,0],blower:[0,.9,-.7],treatment:[1,1.0,.5],flare:[1.0,1.3,-.5],engine:[0,.9,1.0],transformer:[1.4,1.0,0]};
-  components.forEach(c=>{const target=on?c.original.clone().add(v(...offsets[c.id])):c.original.clone();c.group.userData.target=target;});
-  document.querySelectorAll('[data-action="explode"]').forEach(b=>b.classList.toggle('active',on));
-  $('sceneStatus').textContent=on?'EXPLODED VIEW':'ASSEMBLED VIEW';
+function updateComponentPanel(c){
+  selected=c;
+  $('detailTag').textContent=c?c.tag:'SYSTEM OVERVIEW';
+  $('detailTitle').textContent=c?c.title:'ภาพรวมระบบ';
+  $('detailSummary').textContent=c?c.summary:'เลือกเครื่องจักรจากรายการ หรือคลิกอุปกรณ์ในโมเดลเพื่ออ่านคำอธิบาย';
+  $('detailFunction').textContent=c?c.fn:'ก๊าซจากหลุมฝังกลบจะถูกรวบรวม ปรับปรุงคุณภาพ และนำไปใช้กับเครื่องยนต์ก๊าซเพื่อผลิตกระแสไฟฟ้า';
+  $('detailEquipment').innerHTML=c?c.parts.map(p=>'<li>'+p.title+'</li>').join(''):'<li>ระบบรวบรวมก๊าซ</li><li>ระบบปรับปรุงคุณภาพก๊าซ</li><li>ระบบผลิตและส่งจ่ายไฟฟ้า</li>';
+  $('panelIndex').textContent=c?String(components.indexOf(c)+1).padStart(2,'0')+' / 07':'00 / 07';
+  document.querySelectorAll('.component-item').forEach(b=>b.classList.toggle('active',!!c&&b.dataset.component===c.id));
+  const flow=Number($('flowInput').value),methane=Number($('methaneInput').value),pressure=Number($('pressureInput').value),eff=Number($('efficiencyInput').value),flare=Number($('flareInput').value);
+  const engineGas=flow*(1-flare/100),flareGas=flow*flare/100,power=engineGas*methane/100*9.94*eff/100;
+  let a='—',b='—',la='ค่าจำลอง',lb='ค่าจำลอง',ua='—',ub='—';
+  if(c){
+    if(c.id==='landfill'){a=flow.toFixed(0);b=methane.toFixed(0);la='อัตราการไหล';lb='มีเทน';ua='Nm³/h';ub='%';}
+    if(c.id==='pipe'||c.id==='blower'){a=flow.toFixed(0);b=pressure.toFixed(1);la='อัตราการไหล';lb='ความดัน';ua='Nm³/h';ub='kPa';}
+    if(c.id==='treatment'){a=engineGas.toFixed(0);b='−10';la='ก๊าซหลังแยก';lb='จุดน้ำค้างตัวอย่าง';ua='Nm³/h';ub='°C';}
+    if(c.id==='flare'){a=flareGas.toFixed(0);b='900';la='ก๊าซเข้า Flare';lb='อุณหภูมิเปลวไฟ';ua='Nm³/h';ub='°C';}
+    if(c.id==='engine'){a=Math.round(power).toLocaleString('en-US');b=eff.toFixed(0);la='กำลังไฟฟ้า';lb='ประสิทธิภาพ';ua='kW';ub='%';}
+    if(c.id==='transformer'){a='0.4';b=Math.round(power).toLocaleString('en-US');la='แรงดันด้านออก';lb='กำลังไฟฟ้าคำนวณ';ua='kV*';ub='kW';}
+  }
+  $('detailMetric1').textContent=a;$('detailMetric2').textContent=b;
+  $('detailMetric1Label').textContent=la;$('detailMetric2Label').textContent=lb;
+  $('detailMetric1Unit').textContent=ua;$('detailMetric2Unit').textContent=ub;
+}
+function updatePartPanel(p){
+  selectedPart=p;
+  if(!p){$('partType').textContent='PART DETAIL';$('partTitle').textContent='เลือกชิ้นส่วน';$('partDescription').textContent='รายละเอียดชิ้นส่วนที่เลือกจะแสดงที่นี่';}
+  else{$('partType').textContent=p.component.tag;$('partTitle').textContent=p.title;$('partDescription').textContent=p.description;}
+  document.querySelectorAll('.part-item').forEach(b=>b.classList.toggle('active',!!p&&b.dataset.part===p.id));
+}
+function renderParts(c){
+  $('partList').innerHTML=c.parts.map((p,i)=>
+    '<button class="part-item" data-part="'+p.id+'"><span>'+String(i+1).padStart(2,'0')+'</span><b>'+p.title+'</b><i>↗</i></button>'
+  ).join('');
+  $('partCount').textContent=c.parts.length+' PARTS';
+  $('part-explorer').classList.remove('hidden');
+  updatePartPanel(c.parts[0]||null);
+}
+function focusComponent(c){
+  if(!c)return;
+  const target=c.group.getWorldPosition(new THREE.Vector3()).add(v(0,1,0));
+  controls.target.copy(target);
+  camera.position.copy(target.clone().add(v(8,6,10)));
+  controls.update();
+}
+function focusPart(p){
+  if(!p)return;
+  const target=p.group.getWorldPosition(new THREE.Vector3());
+  controls.target.copy(target);
+  camera.position.copy(target.clone().add(v(5,3.5,6)));
+  controls.update();
+}
+function selectComponent(c){
+  if(exploded)exitExploded();
+  updateComponentPanel(c);focusComponent(c);
+  $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
+  setTab('components');
+}
+function enterExploded(c){
+  c=c||selected||components[0];
+  if(!c)return;
+  if(exploded)exitExploded();
+  selected=c;exploded=true;
+  components.forEach(item=>{item.group.visible=item===c;});
+  flowGroup.visible=false;
+  $('exploded-hint').classList.remove('hidden');
+  $('explodeButton').textContent='กลับสู่ภาพรวมอุปกรณ์';
+  $('exploded-hint').querySelector('b').textContent='EXPLODED VIEW · '+c.title;
+  renderParts(c);
+  c.parts.forEach((p,i)=>{
+    const d=p.originalPosition.clone();const dir=new THREE.Vector3(d.x,d.y-.65,d.z);
+    if(dir.length()<.25){dir.set(Math.cos(i*2.4),.4,Math.sin(i*2.4));}
+    dir.normalize();
+    const offset=dir.multiplyScalar(1.25+(i%3)*.42);
+    offset.y+=.35+(i%2)*.2;
+    p.targetPosition=p.originalPosition.clone().add(offset);
+    p.group.position.copy(p.originalPosition);
+    p.group.userData.targetRotation=p.originalRotation.clone();
+  });
+  focusComponent(c);updateComponentPanel(c);
+  $('sceneStatus').textContent='EXPLODED: '+c.id.toUpperCase();
+  setTab('components');
+}
+function exitExploded(){
+  exploded=false;selectedPart=null;
+  components.forEach(c=>{
+    c.group.visible=true;
+    c.parts.forEach(p=>{
+      p.targetPosition=p.originalPosition.clone();
+      p.group.userData.targetRotation=p.originalRotation.clone();
+    });
+  });
+  flowGroup.visible=true;
+  $('exploded-hint').classList.add('hidden');
+  $('part-explorer').classList.add('hidden');
+  $('explodeButton').textContent='แยกชิ้นส่วนเพื่อสำรวจ';
+  updatePartPanel(null);
+  if(boxHelper){scene.remove(boxHelper);boxHelper=null;}
+  $('sceneStatus').textContent='ASSEMBLED VIEW';
 }
 function setLabels(on){labelsOn=on;labelObjects.forEach(o=>o.element.style.display=on?'block':'none');document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));}
-function setView(mode){
-  if(mode==='top'){camera.position.set(0,26,.1);controls.target.set(0,0,0)}
-  else if(mode==='side'){camera.position.set(0,8,26);controls.target.set(0,1,0)}
-  else {camera.position.set(17,13,20);controls.target.set(0,1,0)}
+function setView(which){
+  if(which==='top'){camera.position.set(0,65,.1);controls.target.set(0,0,0);}
+  else if(which==='side'){camera.position.set(0,16,68);controls.target.set(0,1,0);}
+  else{camera.position.set(42,35,43);controls.target.set(0,.6,0);}
   controls.update();
 }
 function nextTour(){
-  const c=components[tourIndex%components.length];updatePanel(c);
-  const offset=new THREE.Vector3(6,4,7);camera.position.copy(c.group.position.clone().add(offset));controls.target.copy(c.group.position.clone().add(v(0,1,0)));controls.update();
-  tourIndex++;$('processLabel').textContent='นำชม: '+c.title;$('timelineProgress').style.width=(tourIndex/components.length*100)+'%';
+  const c=components[tourIndex%components.length];selectComponent(c);tourIndex++;
+  $('timelineProgress').style.width=(tourIndex/components.length*100)+'%';
+  $('processLabel').textContent='นำชม: '+c.title;
 }
-function action(a){
-  if(a==='explode')setExploded(!exploded);
-  if(a==='overview'){updatePanel(null);setExploded(false);setView('fit')}
-  if(a==='labels')setLabels(!labelsOn);
-  if(a==='tour')nextTour();
-  if(a==='reset'){setExploded(false);setView('fit');updatePanel(null)}
-  if(a==='top'||a==='side')setView(a);
-  if(a==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED'}
+function rotateSelectedPart(axis){
+  if(!selectedPart)return;
+  if(axis==='reset'){selectedPart.group.rotation.copy(selectedPart.originalRotation);return;}
+  const amount=axis[0]==='+'?Math.PI/12:-Math.PI/12;
+  selectedPart.group.rotation[axis[1]]+=amount;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)action(b.dataset.action)});
+document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotateSelectedPart(b.dataset.rotate)));
 
+document.addEventListener('click',(e)=>{
+  const componentBtn=e.target.closest('[data-component]');
+  if(componentBtn){const c=components.find(x=>x.id===componentBtn.dataset.component);if(c)selectComponent(c);return;}
+  const guideBtn=e.target.closest('[data-guide]');
+  if(guideBtn){const c=components.find(x=>x.id===guideBtn.dataset.guide);if(c)selectComponent(c);return;}
+  const partBtn=e.target.closest('[data-part]');
+  if(partBtn&&exploded){const c=components.find(x=>x===selected);const p=c?.parts.find(x=>x.id===partBtn.dataset.part);if(p){updatePartPanel(p);focusPart(p);}return;}
+  const button=e.target.closest('[data-action]');
+  if(!button)return;
+  const action=button.dataset.action;
+  if(action==='overview'){exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
+  if(action==='labels')setLabels(!labelsOn);
+  if(action==='tour')nextTour();
+  if(action==='reset'){exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='top'||action==='side')setView(action);
+  if(action==='focus'){if(exploded&&selectedPart)focusPart(selectedPart);else focusComponent(selected);}
+  if(action==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED';}
+  if(action==='reset-sim')resetSimulation();
+});
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let pointerDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>5){pointerDown=null;return;}
+  pointerDown=null;
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  if(exploded&&selected){
+    const hits=raycaster.intersectObject(selected.group,true);
+    if(hits.length){
+      let obj=hits[0].object,p=obj.userData.partRef;
+      while(!p&&obj.parent){obj=obj.parent;p=obj.userData.partRef;}
+      if(p){updatePartPanel(p);focusPart(p);}
+    }
+  }else{
+    const hits=raycaster.intersectObjects(components.map(c=>c.group),true);
+    if(hits.length){const c=hits[0].object.userData.componentRef;if(c)selectComponent(c);}
+  }
+});
+
+function addSelectionHelper(){
+  if(boxHelper){scene.remove(boxHelper);boxHelper=null;}
+  if(selectedPart&&exploded){
+    boxHelper=new THREE.BoxHelper(selectedPart.group,new THREE.Color('#5de0b4'));
+    boxHelper.material.depthTest=false;boxHelper.material.transparent=true;boxHelper.material.opacity=.85;
+    scene.add(boxHelper);
+  }
+}
+const originalUpdatePartPanel=updatePartPanel;
+function updatePartPanelWithHelper(p){originalUpdatePartPanel(p);addSelectionHelper();}
+const oldRenderParts=renderParts;
+window.__unusedPartsReference=oldRenderParts;
+// update the initial inspector and simulation
+updateMetrics();updateComponentPanel(null);
+
+// Viewport sizing and animation
 const clock=new THREE.Clock();
-function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);labelRenderer.setSize(w,h)}
+function resize(){
+  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);labelRenderer.setSize(w,h);
+}
 window.addEventListener('resize',resize);resize();
 let frames=0,lastFps=performance.now();
 function animate(){
-  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);controls.update();
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  controls.update();
   if(playing){
-    const t=clock.elapsedTime;
-    particles.forEach(p=>{const u=(t*p.speed+p.offset)%1;p.mesh.position.copy(p.curve.getPointAt(u));});
-    const flame=components.find(c=>c.id==='flare')?.group.userData.flame;if(flame){flame.scale.y=.92+Math.sin(t*8)*.12;flame.scale.x=.92+Math.sin(t*11)*.09}
-    $('timelineProgress').style.width=(Math.abs(Math.sin(t*.18))*100)+'%';
+    particles.forEach(p=>{const speed=p.speed||.04;p.mesh.position.copy(p.curve.getPointAt((t*speed+p.offset)%1));});
+    const flare=components.find(c=>c.id==='flare');
+    if(flare?.flame){flare.flame.scale.y=.92+Math.sin(t*8)*.12;flare.flameInner.scale.y=.9+Math.sin(t*10+1)*.1;}
+    carActors.forEach(a=>{
+      const u=(t*a.speed+a.offset)%1;
+      const point=a.curve.getPointAt(u),tangent=a.curve.getTangentAt(u);
+      a.group.position.set(point.x,.08,point.z);
+      a.group.rotation.y=Math.atan2(tangent.x,tangent.z);
+    });
+    components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
+    components.find(c=>c.id==='engine')?.spinPart?.group.rotateZ(dt*1.2);
   }
-  components.forEach(c=>{if(c.group.userData.target)c.group.position.lerp(c.group.userData.target,1-Math.pow(.002,dt));});
+  components.forEach(c=>c.parts.forEach(p=>{
+    if(p.targetPosition)p.group.position.lerp(p.targetPosition,1-Math.pow(.002,dt));
+    if(p.group.userData.targetRotation)p.group.rotation.slerp(p.group.userData.targetRotation,1-Math.pow(.002,dt));
+  }));
+  if(boxHelper&&selectedPart)boxHelper.update();
   renderer.render(scene,camera);labelRenderer.render(scene,camera);
-  frames++;const now=performance.now();if(now-lastFps>1000){$('fps').textContent=String(Math.min(60,Math.round(frames*1000/(now-lastFps))));frames=0;lastFps=now;}
+  frames++;const now=performance.now();
+  if(now-lastFps>1000){$('fps').textContent=String(Math.min(60,Math.round(frames*1000/(now-lastFps))));frames=0;lastFps=now;}
 }
-animate();
 $('loading').classList.add('hidden');
+animate();
+
