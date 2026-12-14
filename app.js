@@ -1739,10 +1739,16 @@ function toggleProcessTour(){
 function updateProcessTour(dt){
   const s=processTour;if(!s||s.paused)return;
   s.elapsed+=dt;
-  const raw=Math.min(1,s.elapsed/s.duration),e=raw*raw*(3-2*raw);
-  camera.position.lerpVectors(s.fromPosition,s.toPosition,e);
-  controls.target.lerpVectors(s.fromTarget,s.toTarget,e);
-  camera.lookAt(controls.target);
+  const raw=Math.min(1,s.elapsed/s.duration);
+  // Move the camera only when entering a machine or returning to the overview.
+  // Explode, inspect, hold, and collapse are explanation phases: keep the inspection
+  // framing completely still while the highlighted part and text change.
+  if(s.phase==='move'||s.phase==='return'){
+    const e=raw*raw*(3-2*raw);
+    camera.position.lerpVectors(s.fromPosition,s.toPosition,e);
+    controls.target.lerpVectors(s.fromTarget,s.toTarget,e);
+    camera.lookAt(controls.target);
+  }
   // OrbitControls is intentionally not updated during the tour: it must not move the camera
   // while an equipment assembly is being explained.
   if(raw<1)return;
