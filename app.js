@@ -899,7 +899,7 @@ function enterWalkMode(){
   walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
   walkYaw=Math.PI;walkPitch=.08;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
   walkView='third';
-  playerAvatar.root.position.set(5,walkFloorHeight(5,12.5),12.5);
+  playerAvatar.root.position.set(0,walkFloorHeight(0,-1),-1);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
   camera.fov=55;camera.updateProjectionMatrix();
