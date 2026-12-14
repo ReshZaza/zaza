@@ -15,7 +15,7 @@ scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
 camera.position.set(76, 70, 82);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -410,6 +410,18 @@ function addStorageTank(parent,x,z,radius,height,variant=0){
   cyl(g,[0,height*.48,0],radius,radius,height*.78,shell,32);
   sphere(g,[0,height*.87,0],[radius,height*.16,radius],shell,24);
   const baseRing=mesh(g,new THREE.TorusGeometry(radius*1.03,.065,8,36),M.steel,[0,.24,0]);baseRing.rotation.x=Math.PI/2;
+  for(const seamY of [height*.28,height*.56]){
+    const seam=mesh(g,new THREE.TorusGeometry(radius*1.002,.018,6,40),M.steelDark,[0,seamY,0]);seam.rotation.x=Math.PI/2;
+  }
+  const manway=cyl(g,[0,height*.43,radius+.025],.30,.30,.075,M.steelDark,24);manway.rotation.x=Math.PI/2;
+  const hatch=cyl(g,[0,height*.43,radius+.072],.245,.245,.025,M.white,24);hatch.rotation.x=Math.PI/2;
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const bolt=cyl(g,[Math.cos(a)*.265,height*.43+Math.sin(a)*.265,radius+.092],.025,.025,.025,M.yellow,8);bolt.rotation.x=Math.PI/2;
+  }
+  box(g,[0,height*.63,radius+.035],[.72,.34,.06],M.steelDark);
+  box(g,[0,height*.63,radius+.071],[.62,.25,.018],M.yellow,false);
+  sphere(g,[radius*.72,height*.72,radius*.76],[.09,.09,.09],M.window,12);
   const catwalk=mesh(g,new THREE.TorusGeometry(radius*1.04,.055,8,36),M.yellow,[0,height*.70,0]);catwalk.rotation.x=Math.PI/2;
   cyl(g,[0,height*1.02,0],.18,.18,.42,M.steelDark,16);
   pipe(g,[0,height*.98,0],[0,height*1.25,0],.075,M.pipe);
@@ -428,7 +440,22 @@ function addPipeRack(parent,x1,x2,z,y=3.6){
     box(g,[x,y-.10,z],[.55,.16,2.0],M.steel);
     box(g,[x,y-.22,z],[1.25,.10,2.25],M.steelDark);
   }
-  for(const zz of [-.72,0,.72])pipe(g,[x1,y+.14,z+zz],[x2,y+.14,z+zz],zz===0?.09:.065,zz===0?M.gas:M.pipe);
+  for(const zz of [-.72,0,.72]){
+    pipe(g,[x1,y+.14,z+zz],[x2,y+.14,z+zz],zz===0?.09:.065,zz===0?M.gas:M.pipe);
+    for(let x=x1+2.5;x<x2;x+=5){
+      const clamp=mesh(g,new THREE.TorusGeometry(zz===0?.12:.095,.025,6,18),M.steelDark,[x,y+.14,z+zz]);
+      clamp.rotation.x=Math.PI/2;
+      box(g,[x,y+.14,z+zz],[.18,.18,.18],M.steelDark);
+    }
+  }
+  for(let x=x1+2.5;x<x2;x+=5){
+    pipe(g,[x-.7,.18,z-.82],[x+.7,y-.12,z+.82],.035,M.steel);
+    pipe(g,[x-.7,.18,z+.82],[x+.7,y-.12,z-.82],.035,M.steel);
+  }
+  for(const x of [x1+2,x2-2]){
+    const wheel=mesh(g,new THREE.TorusGeometry(.22,.035,7,20),M.yellow,[x,y+.2,z]);wheel.rotation.x=Math.PI/2;
+    pipe(g,[x,y-.25,z],[x,y+.2,z],.045,M.steelDark);
+  }
   return g;
 }
 function addCoolingTowerFallback(parent,x,z,scale=1){
@@ -561,6 +588,131 @@ function addIndustrialYard(){
   for(let i=0;i<6;i++)box(utility,[-1.8+i*.72,1.12,2.02],[.35,1.45,.08],M.glass,false);
   for(let i=0;i<4;i++)pipe(utility,[-2.1+i*1.4,2.6,-1.2],[-2.1+i*1.4,3.4,-1.2],.055,M.power);
   label(utility,'UTILITIES / SWITCHGEAR',[0,3.0,0]);
+}
+
+
+function addDialGauge(parent,position,radius=.20,needleAngle=-.55){
+  const g=new THREE.Group();g.position.set(...position);parent.add(g);
+  const rim=cyl(g,[0,0,0],radius,radius,radius*.30,M.steelDark,24);rim.rotation.x=Math.PI/2;
+  const face=cyl(g,[0,0,radius*.19],radius*.82,radius*.82,radius*.045,M.white,24);face.rotation.x=Math.PI/2;
+  for(let i=0;i<=8;i++){
+    const a=-Math.PI*.78+i*(Math.PI*1.56/8),x=Math.sin(a)*radius*.64,y=Math.cos(a)*radius*.64;
+    const tick=box(g,[x,y,radius*.23],[radius*.055,radius*.16,radius*.018],M.dark,false);tick.rotation.z=-a;
+  }
+  const needle=box(g,[0,radius*.12,radius*.25],[radius*.045,radius*.63,radius*.025],M.red,false);
+  needle.rotation.z=needleAngle;sphere(g,[0,0,radius*.28],[radius*.09,radius*.09,radius*.055],M.steelDark,10);
+  return g;
+}
+function addFloorGrate(parent,x,z,size=1){
+  box(parent,[x,.07,z],[size,.10,size*.72],M.steelDark,false);
+  box(parent,[x,.127,z],[size*.88,.018,size*.58],M.dark,false);
+  for(let i=-4;i<=4;i++)box(parent,[x+i*size*.095,.14,z],[.025,.018,size*.52],M.steel,false);
+}
+function addWarningPlate(parent,position,width=.72,height=.42){
+  const [x,y,z]=position;
+  box(parent,[x,y,z],[width,height,.055],M.steelDark,false);
+  box(parent,[x,y,z+.035],[width*.88,height*.78,.025],M.yellow,false);
+  for(let i=-2;i<=2;i++){
+    const stripe=box(parent,[x+i*width*.16,y,z+.052],[width*.065,height*.74,.012],M.dark,false);stripe.rotation.z=.55;
+  }
+}
+function addSafetyBarrier(parent,x,y,z,length=4){
+  for(const sx of [-length/2,length/2]){
+    box(parent,[x+sx,y+.55,z],[.12,1.1,.12],M.yellow);
+    box(parent,[x+sx,y+.88,z],[.16,.12,.16],M.dark);
+  }
+  box(parent,[x,y+.52,z],[length,.12,.11],M.yellow);
+  for(let k=-length/2+.35;k<length/2;k+=.7){
+    const stripe=box(parent,[x+k,y+.52,z+.065],[.18,.13,.015],M.dark,false);stripe.rotation.z=.55;
+  }
+}
+function addEquipmentMicroDetails(){
+  const blower=components.find(c=>c.id==='blower'),blowerInstrument=blower?.parts.find(p=>p.id==='instrument');
+  if(blowerInstrument){
+    addDialGauge(blowerInstrument.group,[.36,.72,.10],.22,-.72);
+    const handwheel=mesh(blowerInstrument.group,new THREE.TorusGeometry(.22,.035,8,24),M.yellow,[.55,.04,.12]);handwheel.rotation.x=Math.PI/2;
+    pipe(blowerInstrument.group,[.55,.04,.12],[.55,.38,.12],.045,M.steelDark);
+    for(const x of [-.14,.14])for(const z of [-.12,.12])cyl(blowerInstrument.group,[x,.04,z],.035,.035,.06,M.yellow,8);
+  }
+  const motor=blower?.parts.find(p=>p.id==='motor');
+  if(motor){
+    for(let i=0;i<10;i++)box(motor.group,[-.86+i*.19,.48,.52],[.055,.56,.025],M.steelDark,false);
+    cyl(motor.group,[-.78,.45,.02],.24,.24,.10,M.steelDark,20).rotation.x=Math.PI/2;
+    cyl(motor.group,[-.78,.45,.085],.17,.17,.025,M.steel,20).rotation.x=Math.PI/2;
+  }
+  const treatment=components.find(c=>c.id==='treatment'),vessel=treatment?.parts.find(p=>p.id==='knockout');
+  if(vessel){
+    for(const y of [.34,1.18]){const seam=mesh(vessel.group,new THREE.TorusGeometry(.59,.022,6,28),M.steelDark,[0,y,0]);seam.rotation.x=Math.PI/2;}
+    addDialGauge(vessel.group,[.47,1.35,.36],.17,-.35);addWarningPlate(vessel.group,[0,.88,.59],.56,.30);
+    for(const x of [-.32,.32])cyl(vessel.group,[x,.14,.48],.035,.035,.09,M.yellow,8).rotation.x=Math.PI/2;
+  }
+  const filter=treatment?.parts.find(p=>p.id==='filter');
+  if(filter){
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;cyl(filter.group,[Math.cos(a)*.53,1.87,Math.sin(a)*.53],.035,.035,.065,M.yellow,8);}
+    addDialGauge(filter.group,[.43,1.38,.30],.15,-.95);
+  }
+  const cooler=treatment?.parts.find(p=>p.id==='cooler');
+  if(cooler){
+    for(let i=0;i<12;i++)box(cooler.group,[-.47+i*.085,.65,.61],[.018,1.1,.025],M.steelDark,false);
+    for(const x of [-.38,.38])pipe(cooler.group,[x,.10,-.28],[x,1.15,-.28],.035,M.gas);
+    addDialGauge(cooler.group,[.50,1.0,.60],.13,-.4);
+  }
+  const engine=components.find(c=>c.id==='engine'),block=engine?.parts.find(p=>p.id==='block');
+  if(block){
+    for(let i=0;i<6;i++){const x=-1.15+i*.46;for(const z of [-.85,.35])cyl(block.group,[x,1.18,z],.055,.055,.045,M.yellow,8);}
+    for(const x of [-1.0,1.0])pipe(block.group,[x,.05,1.02],[x,.48,1.02],.065,M.blue);
+  }
+  const radiator=engine?.parts.find(p=>p.id==='radiator');
+  if(radiator){
+    for(let i=0;i<12;i++)box(radiator.group,[-.51+i*.092,.65,.31],[.018,1.12,.018],M.steelDark,false);
+    addDialGauge(radiator.group,[.48,1.12,.32],.13,-.5);
+  }
+  const exhaust=engine?.parts.find(p=>p.id==='exhaust');
+  if(exhaust){for(const y of [.35,1.12]){const clamp=mesh(exhaust.group,new THREE.TorusGeometry(.17,.035,6,20),M.yellow,[0,y,0]);clamp.rotation.x=Math.PI/2;}}
+  const transformer=components.find(c=>c.id==='transformer'),tank=transformer?.parts.find(p=>p.id==='tank');
+  if(tank){
+    addWarningPlate(tank.group,[0,.72,1.04],.85,.40);addDialGauge(tank.group,[.86,.88,1.03],.16,-.75);
+    for(let i=0;i<8;i++){const x=-1.05+(i%4)*.70,z=i<4?-.82:.82;cyl(tank.group,[x,1.43,z],.035,.035,.045,M.yellow,8);}
+  }
+  const cabinet=transformer?.parts.find(p=>p.id==='cabinet');
+  if(cabinet){
+    for(let i=0;i<4;i++)sphere(cabinet.group,[-.18+i*.12,1.10,.23],[.035,.035,.035],i===0?M.green:(i===1?M.yellow:M.red),10);
+    addWarningPlate(cabinet.group,[0,.30,.24],.48,.22);
+  }
+  for(const [x,z] of [[-14,-5],[-7,8],[2,-7],[9,8],[16,-5]])addFloorGrate(plant,x,z,.68);
+  for(const [x,z] of [[-18,-9],[-12,-9],[-2,-9],[6,-9],[15,-9],[19,8]])addWarningPlate(plant,[x,.22,z],.75,.38);
+  for(const x of [-17,-8,1,10,18]){
+    box(plant,[x,.23,-11.45],[1.3,.36,.10],M.steelDark);
+    box(plant,[x,.45,-11.45],[.92,.08,.08],M.yellow,false);
+  }
+  for(const x of [24,30,36,42]){
+    box(env,[x,.24,13.0],[1.15,.46,.10],M.steelDark);box(env,[x,.49,13.0],[.82,.08,.08],M.yellow,false);
+    const post=new THREE.Group();post.position.set(x,-.65,12.6);env.add(post);
+    cyl(post,[0,.65,0],.045,.045,1.3,M.steelDark,10);sphere(post,[0,1.35,0],[.13,.13,.13],M.window,12);
+  }
+  addSafetyBarrier(env,44,-.65,1,5.5);
+}
+function addRoamingPeople(){
+  const walkers=[
+    {name:'Field Engineer',y:-.65,speed:.88,phase:.2,skin:'#b9795b',shirt:'#28475b',pants:'#29343b',hair:'#30231f',vest:true,hardHat:true,points:[[-24,18],[-23,25],[-10,27],[8,27],[23,25],[25,16],[24,-14],[8,-18],[-14,-18]]},
+    {name:'Maintenance Worker',y:.055,speed:.72,phase:1.8,skin:'#d09a78',shirt:'#344d59',pants:'#27323a',hair:'#38271e',vest:true,hardHat:true,points:[[22.4,-9],[43,-9],[44,11],[38,12],[23,11]]},
+    {name:'Park Visitor',y:-.65,speed:.58,phase:3.4,skin:'#d49b7e',shirt:'#e0b15f',pants:'#34465a',hair:'#49302a',backpack:true,longHair:true,points:[[-78,-8],[-58,-8],[-57,9],[-77,10]]},
+    {name:'Site Inspector',y:.055,speed:.66,phase:4.6,skin:'#9f654c',shirt:'#e7e4d9',pants:'#3b4850',hair:'#282321',vest:true,hardHat:true,points:[[-47.2,9.2],[-30.8,9.2],[-30.8,19.2],[-47.2,19.2]]},
+    {name:'Casual Visitor',y:-.65,speed:.76,phase:2.5,skin:'#c78b6b',shirt:'#628c72',pants:'#4a4e64',hair:'#3e2b26',backpack:true,points:[[-44,-27],[0,-27],[44,-27],[44,27],[0,27],[-44,27]]},
+    {name:'Operations Staff',y:-.65,speed:.82,phase:5.2,skin:'#e0ac8c',shirt:'#335b72',pants:'#303b42',hair:'#382c27',vest:true,hardHat:true,points:[[24,18],[18,23],[-5,23],[-22,20],[-23,15],[-12,17],[12,17]]}
+  ];
+  walkers.forEach((spec,index)=>{
+    const actor=createHumanoid({
+      human:true,bodyMat:mat(spec.shirt,.03,.78),pantsMat:mat(spec.pants,.02,.88),
+      vestMat:spec.vest?mat(index%2?'#e3a343':'#e36c37',.05,.72):M.orange,
+      skinColor:spec.skin,hairMat:mat(spec.hair,0,.94),hardHat:!!spec.hardHat,
+      vest:!!spec.vest,backpack:!!spec.backpack,longHair:!!spec.longHair,phase:spec.phase
+    });
+    actor.name=spec.name;actor.groundY=spec.y;
+    actor.walkCurve=new THREE.CatmullRomCurve3(spec.points.map(([x,z])=>v(x,0,z)),true,'catmullrom',.16);
+    actor.walkCurveLength=actor.walkCurve.getLength();actor.walkProgress=(index*.173)%1;actor.walkSpeed=spec.speed;
+    actor.root.visible=true;npcActors.push(actor);
+  });
 }
 
 function buildLandfill(){
@@ -746,8 +898,13 @@ function buildTransformer(){
 
 function createHumanoid(options={}){
   const isPlayer=!!options.player;
+  const isHuman=!!options.human;
   const root=new THREE.Group();
   const bodyMat=options.bodyMat||M.white;
+  const skinMat=options.skinMat||mat(options.skinColor||'#c88e70',0,.92);
+  const headMat=isHuman?skinMat:bodyMat;
+  const pantsMat=options.pantsMat||bodyMat;
+  const hairMat=options.hairMat||mat('#382b25',0,.95);
   const vestMat=options.vestMat||M.orange;
   const helmetMat=options.helmetMat||M.yellow;
   const accentMat=options.accentMat||M.power;
@@ -757,12 +914,24 @@ function createHumanoid(options={}){
   const torso=mesh(root,new THREE.CapsuleGeometry(.29,.48,5,12),bodyMat,[0,1.34,0]);
   torso.scale.set(1.05,1,.82);
   sphere(root,[0,.91,0],[.29,.23,.24],bodyMat,18);
-  cyl(root,[0,1.78,0],.105,.12,.2,bodyMat,16);
-  sphere(root,[0,2.08,0],[.34,.38,.31],bodyMat,24);
-  // Minimal face panel and two bright eye lenses face toward local +Z.
-  box(root,[0,2.06,.286],[.35,.135,.045],mat('#273943',.25,.28),false);
-  sphere(root,[-.095,2.065,.32],[.035,.035,.018],M.power,12);
-  sphere(root,[.095,2.065,.32],[.035,.035,.018],M.power,12);
+  cyl(root,[0,1.78,0],.105,.12,.2,headMat,16);
+  sphere(root,[0,2.08,0],[.34,.38,.31],headMat,24);
+  if(isHuman){
+    const eyeWhite=mat('#f4eee4',0,.45),eyeDark=mat('#34251f',.05,.38),browMat=mat('#40312b',0,.92);
+    for(const side of [-1,1]){
+      sphere(root,[side*.112,2.135,.286],[.057,.047,.026],eyeWhite,14);
+      sphere(root,[side*.112,2.132,.309],[.025,.031,.014],eyeDark,12);
+      sphere(root,[side*.12,2.145,.321],[.009,.010,.006],M.white,8);
+      box(root,[side*.112,2.207,.286],[.105,.022,.025],browMat,false);
+      sphere(root,[side*.335,2.065,0],[.055,.085,.065],skinMat,12);
+    }
+    sphere(root,[0,2.035,.318],[.052,.075,.055],skinMat,12);
+    box(root,[0,1.947,.302],[.105,.018,.018],mat('#74443d',0,.78),false);
+  }else{
+    box(root,[0,2.06,.286],[.35,.135,.045],mat('#273943',.25,.28),false);
+    sphere(root,[-.095,2.065,.32],[.035,.035,.018],M.power,12);
+    sphere(root,[.095,2.065,.32],[.035,.035,.018],M.power,12);
+  }
   if(isPlayer){
     box(root,[0,1.38,-.285],[.43,.48,.19],M.steelDark);
     box(root,[0,1.42,-.395],[.29,.28,.045],accentMat,false);
@@ -797,8 +966,31 @@ function createHumanoid(options={}){
     }
     sphere(tailParent,[0,0,-.36],[.12,.12,.17],M.power,14);
     options._tailSegments=tailSegments;
+  }else if(isHuman){
+    if(options.vest){
+      box(root,[0,1.37,.245],[.56,.55,.09],vestMat,false);
+      box(root,[-.17,1.37,.296],[.045,.48,.018],M.yellow,false);
+      box(root,[.17,1.37,.296],[.045,.48,.018],M.yellow,false);
+      box(root,[0,1.15,.298],[.50,.055,.018],M.yellow,false);
+      box(root,[0,1.62,.294],[.12,.08,.018],M.dark,false);
+      box(root,[0,1.57,.309],[.07,.10,.012],M.white,false);
+    }else{
+      box(root,[0,1.66,.22],[.22,.12,.10],skinMat,false);
+      if(options.backpack){
+        box(root,[0,1.42,-.30],[.42,.52,.18],options.backpackMat||M.dark);
+        box(root,[0,1.18,-.32],[.34,.12,.18],M.steelDark);
+      }
+    }
+    if(options.hardHat){
+      sphere(root,[0,2.39,0],[.38,.16,.35],helmetMat,20);
+      box(root,[0,2.32,.22],[.66,.055,.24],helmetMat,false);
+      box(root,[0,2.46,-.12],[.13,.08,.10],M.white,false);
+    }else{
+      sphere(root,[0,2.34,-.045],[.355,.19,.325],hairMat,18);
+      box(root,[0,2.29,.245],[.40,.11,.12],hairMat,false);
+      if(options.longHair)sphere(root,[0,2.02,-.20],[.33,.39,.16],hairMat,16);
+    }
   }else{
-    // High-visibility vest with reflective bands and hard hat for plant staff.
     box(root,[0,1.37,.245],[.53,.52,.075],vestMat,false);
     box(root,[-.13,1.37,.289],[.045,.46,.018],M.yellow,false);
     box(root,[.13,1.37,.289],[.045,.46,.018],M.yellow,false);
@@ -813,7 +1005,7 @@ function createHumanoid(options={}){
     mesh(pivot,new THREE.CapsuleGeometry(.12,.23,4,9),bodyMat,[0,-.22,0]);
     const elbow=new THREE.Group();elbow.position.set(0,-.43,0);pivot.add(elbow);
     mesh(elbow,new THREE.CapsuleGeometry(.105,.22,4,9),bodyMat,[0,-.2,0]);
-    sphere(elbow,[0,-.4,.025],[.13,.13,.13],bodyMat,14);
+    sphere(elbow,[0,-.4,.025],[.13,.13,.13],isHuman?skinMat:bodyMat,14);
     if(isPlayer)box(elbow,[0,-.4,.13],[.17,.12,.12],accentMat,false);
     return {pivot,elbow};
   }
@@ -822,7 +1014,7 @@ function createHumanoid(options={}){
   rig.leftElbow=leftArm.elbow;rig.rightElbow=rightArm.elbow;
   function makeLeg(side){
     const pivot=new THREE.Group();pivot.position.set(side*.17,.92,0);root.add(pivot);
-    mesh(pivot,new THREE.CapsuleGeometry(.145,.26,4,9),bodyMat,[0,-.26,0]);
+    mesh(pivot,new THREE.CapsuleGeometry(.145,.26,4,9),pantsMat,[0,-.26,0]);
     const knee=new THREE.Group();knee.position.set(0,-.51,0);pivot.add(knee);
     mesh(knee,new THREE.CapsuleGeometry(.115,.2,4,9),bodyMat,[0,-.19,0]);
     box(knee,[0,-.39,.105],[.25,.13,.42],isPlayer?M.steelDark:M.dark);
@@ -836,7 +1028,7 @@ function createHumanoid(options={}){
   return {root,rig,tailSegments:options._tailSegments||[],player:isPlayer,action:options.action||'idle',phase:options.phase||0,moveAmount:0,airborne:false};
 }
 
-function animateHumanoid(actor,time){
+function animateHumanoid(actor,time,dt=0){
   const r=actor.rig;
   if(actor.player){
     const gait=time*(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight')?12:8.5);
@@ -857,6 +1049,20 @@ function animateHumanoid(actor,time){
       joint.rotation.x=-.08+Math.sin(time*1.7-i*.45)*.055;
     });
     actor.root.position.y=walkFloorHeight(actor.root.position.x,actor.root.position.z)+jumpOffset;
+  }else if(actor.walkCurve){
+    actor.walkProgress=(actor.walkProgress+dt*actor.walkSpeed/actor.walkCurveLength)%1;
+    const point=actor.walkCurve.getPointAt(actor.walkProgress);
+    const tangent=actor.walkCurve.getTangentAt(actor.walkProgress);
+    actor.root.position.set(point.x,actor.groundY,point.z);
+    actor.root.rotation.y=Math.atan2(tangent.x,tangent.z);
+    const gait=time*7.6+actor.phase,swing=Math.sin(gait)*.46;
+    r.leftLeg.pivot.rotation.x=swing;r.rightLeg.pivot.rotation.x=-swing;
+    r.leftKnee.rotation.x=Math.max(0,-swing)*.62;r.rightKnee.rotation.x=Math.max(0,swing)*.62;
+    r.leftArm.pivot.rotation.x=-swing*.72-.08;r.rightArm.pivot.rotation.x=swing*.72-.08;
+    r.leftArm.pivot.rotation.z=.035*Math.sin(gait);r.rightArm.pivot.rotation.z=-.035*Math.sin(gait);
+    r.leftElbow.rotation.x=-.12;r.rightElbow.rotation.x=-.12;
+    r.torso.rotation.x=.018*Math.sin(gait*2);r.torso.scale.y=1+.012*Math.sin(gait*2);
+    r.head.rotation.y=.06*Math.sin(time*.7+actor.phase);
   }else{
     const wave=Math.sin(time*2.1+actor.phase);
     r.leftLeg.pivot.rotation.x=.025*wave;
@@ -1015,7 +1221,7 @@ function addWorkerNPCs(){
     {name:'Park Worker',position:[-39,-.65,8],yaw:Math.PI/3,action:'maintenance',phase:5.1}
   ];
   for(const spec of staff){
-    const actor=createHumanoid({bodyMat:M.white,vestMat:M.orange,helmetMat:M.yellow,action:spec.action,phase:spec.phase});
+    const actor=createHumanoid({human:true,vest:true,hardHat:true,bodyMat:mat('#d8e1de',0,.8),vestMat:M.orange,helmetMat:M.yellow,skinColor:'#c88e70',hairMat:mat('#342923',0,.95),action:spec.action,phase:spec.phase});
     actor.root.position.set(...spec.position);actor.root.rotation.y=spec.yaw;
     actor.name=spec.name;
     // Small handheld clipboard/tool makes the worker's task readable at a glance.
@@ -1033,7 +1239,7 @@ function addWorkerNPCs(){
 // Build the site and all functional equipment
 addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
 buildLandfill();addLandfillYard();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
-addFacilityHall();addIndustrialYard();addWorkerNPCs();loadWorldAssets();
+addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();
 // Make the seven process units more legible without changing their floor positions.
 components.forEach(component=>component.group.scale.setScalar(1.12));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
@@ -1895,7 +2101,7 @@ function animate(){
     if(raw>=1)walkTransition=null;
   }
   if(walkMode&&!walkTransition)moveWalkPlayer(dt,t);
-  npcActors.forEach(actor=>animateHumanoid(actor,t));
+  npcActors.forEach(actor=>animateHumanoid(actor,t,dt));
   updateProcessTour(dt);
   if(playing){
     updateLandfillDumpTruck(t);
