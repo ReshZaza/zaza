@@ -1690,10 +1690,12 @@ function beginTourStep(index){
     return;
   }
   const step=s.steps[index];s.index=index;s.step=step;s.partIndex=0;
-  s.wide=getTourPose(step,1.28);s.close=getTourPose(step,.78);
-  s.phase='approach';s.elapsed=0;s.duration=1.5;
+  // One continuous camera move straight to the inspection framing. Hold this exact view
+  // through the complete exploded explanation; never make a second push-pull zoom.
+  s.close=getTourPose(step,.82);
+  s.phase='move';s.elapsed=0;s.duration=1.9;
   s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
-  s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
+  s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();
   selected=step.component;updateComponentPanel(step.component);setTab('components');
   $('timelineProgress').style.width=(index/s.steps.length*100)+'%';
   $('processLabel').textContent='ขั้น '+(index+1)+'/'+s.steps.length+' · '+step.title;
@@ -1744,12 +1746,7 @@ function updateProcessTour(dt){
   // OrbitControls is intentionally not updated during the tour: it must not move the camera
   // while an equipment assembly is being explained.
   if(raw<1)return;
-  if(s.phase==='approach'){
-    s.phase='zoom';s.elapsed=0;s.duration=1.05;
-    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
-    s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();
-    showTourCard(s.step,'กำลังซูมเข้าอุปกรณ์',null);
-  }else if(s.phase==='zoom'){
+  if(s.phase==='move'){
     if(s.step.kind==='waste'){
       s.phase='hold';s.elapsed=0;s.duration=3.1;
       showTourCard(s.step,'สาธิตการรับและเทขยะ',null);
@@ -1776,16 +1773,10 @@ function updateProcessTour(dt){
       showTourCard(s.step,'อธิบายครบแล้ว · ประกอบชิ้นส่วนกลับ',null);
     }
   }else if(s.phase==='hold'){
-    s.phase='zoom-out';s.elapsed=0;s.duration=1.25;
-    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
-    s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
-    showTourCard(s.step,'ถอยกล้องไปขั้นตอนถัดไป',null);
+    // Keep the camera at this equipment's inspection distance, then glide directly
+    // to the next equipment. No separate zoom-out/zoom-in pair between steps.
+    beginTourStep(s.index+1);
   }else if(s.phase==='collapse'){
-    s.phase='zoom-out';s.elapsed=0;s.duration=1.25;
-    s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
-    s.toPosition=s.wide.position.clone();s.toTarget=s.wide.target.clone();
-    showTourCard(s.step,'ถอยกล้องไปขั้นตอนถัดไป',null);
-  }else if(s.phase==='zoom-out'){
     beginTourStep(s.index+1);
   }else if(s.phase==='return'){
     camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);
@@ -1890,7 +1881,7 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   updateSceneFade(dt);
-  if(!walkMode)controls.update();
+  if(!walkMode&&!processTour)controls.update();
   if(walkTransition){
     walkTransition.elapsed+=dt;const raw=Math.min(1,walkTransition.elapsed/walkTransition.duration),eased=raw*raw*(3-2*raw);
     camera.position.lerpVectors(walkTransition.fromPosition,walkTransition.toPosition,eased);
