@@ -328,13 +328,13 @@ function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFa
   });
 }
 function loadWorldAssets(){
-  loadWorldModel('estacao_gas',[45,-.65,23],9.0,0);
-  loadWorldModel('subestacao',[25,-.65,24],8.5,Math.PI/2);
+  loadWorldModel('estacao_gas',[-27,-.65,18],9.0,0);
+  loadWorldModel('subestacao',[-27,-.65,-18],8.5,Math.PI/2);
   loadWorldModel('parque_linear',[0,-.65,47],16.0,Math.PI/2);
   loadWorldModel('arvores_mata',[-60,-.65,0],13.0,0);
   loadWorldModel('arvores_mata',[60,-.65,0],13.0,Math.PI);
   loadWorldModel('arvores_mata',[0,-.65,-52],13.0,Math.PI/2);
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[42,-.65,-12],16,0,()=>addFactoryFallback(env,42,-12,.98));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[39,-.65,-12],14,0,()=>addFactoryFallback(env,39,-12,.98));
   loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[42,-.65,20],15,0,()=>addFactoryFallback(env,42,20,.72));
   for(const [x,z] of [[28,-24],[38,-24]]){
     loadRemoteWorldModel('https://mint.gg/examples/library-imports/cooling-tower.glb','cooling-tower',[x,-.65,z],6,0,()=>addCoolingTowerFallback(env,x,z,1));
@@ -981,7 +981,7 @@ for(const x of [-17,-10,-3,4,11,18]){
 
 // Process flow pipes and particle streams
 // Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
-const gasRoute=tube(flowGroup,[[-34,3.25,1.2],[-30,3.25,1.2],[-26,3.0,1.2],[-22,2.35,1.2],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
+const gasRoute=tube(flowGroup,[[-34,3.25,.2],[-30,3.25,.2],[-26,3.0,.5],[-22,2.35,.9],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
 // A branch from the gas header feeds the safety flare when gas cannot be used by the genset.
 const flareRoute=tube(flowGroup,[[.15,1.7,3.1],[.75,2.5,1.7],[2.5,2.8,-1.4],[5.0,2.8,-4.0],[8.1,1.9,-6.4],[10.0,.8,-7.0]],.075,M.red);
 // Generator output cable tray connects physically to the transformer bay.
