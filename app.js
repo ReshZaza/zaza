@@ -259,7 +259,6 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
       }
     }
     loadedWorldAssetCount++;
-    if(typeof onLoaded==='function')onLoaded(model);
     $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
   },undefined,error=>{
     console.warn('GLB asset could not be loaded:',assetName,error);
