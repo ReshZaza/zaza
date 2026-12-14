@@ -662,8 +662,12 @@ function addFacilityHall(){
   // Rear opening connects the process hall to the outdoor flare pad.
   addWalkWall(-5.5,-4,28,.42);
   addWalkWall(18.5,-4,6,.42);
-  addWalkWall(-8.5,10,11,.42);
-  addWalkWall(14.5,10,14,.42);
+  addWalkWall(-8.725,10,21.55,.42);
+  addWalkWall(14.725,10,13.55,.42);
+  // Rear service doorway leads directly to the outdoor flare pad.
+  box(plant,[8.5,2.55,-4],[.22,5.1,.55],M.white);
+  box(plant,[15.5,2.55,-4],[.22,5.1,.55],M.white);
+  box(plant,[12,5.15,-4],[7.2,.25,.55],M.steelDark);
   // Entrance frame and open double-door threshold.
   box(plant,[2.05,2.55,10],[.22,5.1,.55],M.white);
   box(plant,[7.95,2.55,10],[.22,5.1,.55],M.white);
@@ -844,7 +848,7 @@ function getWalkCameraPose(){
   const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
   const looker=new THREE.Object3D();
   if(walkView==='first'){
-    const position=root.clone().add(v(0,2.06+jumpOffset,0));
+    const position=root.clone().add(v(0,2.06,0));
     const direction=new THREE.Vector3(
       Math.sin(walkYaw)*Math.cos(walkPitch),
       Math.sin(walkPitch),
@@ -854,8 +858,8 @@ function getWalkCameraPose(){
     looker.lookAt(position.clone().add(direction));
     return {position,quaternion:looker.quaternion.clone()};
   }
-  const target=root.clone().add(v(0,1.28+jumpOffset,0)).add(v(0,walkPitch*2.0,0));
-  const position=root.clone().addScaledVector(forward,-6.3).addScaledVector(right,.48).add(v(0,2.75+jumpOffset*.35,0));
+  const target=root.clone().add(v(0,1.28,0)).add(v(0,walkPitch*2.0,0));
+  const position=root.clone().addScaledVector(forward,-6.3).addScaledVector(right,.48).add(v(0,2.75,0));
   looker.position.copy(position);
   looker.lookAt(target);
   return {position,quaternion:looker.quaternion.clone()};
@@ -963,7 +967,7 @@ function moveWalkPlayer(dt,time){
 }
 function inspectInFront(){
   if(!walkMode)return;
-  const origin=playerAvatar.root.position.clone().add(v(0,1.85+jumpOffset,0));
+  const origin=playerAvatar.root.position.clone().add(v(0,1.85,0));
   const direction=new THREE.Vector3(
     Math.sin(walkYaw)*Math.cos(walkPitch),
     Math.sin(walkPitch),
@@ -1010,6 +1014,9 @@ document.addEventListener('pointerdown',e=>{
 });
 window.addEventListener('keydown',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
+  if(e.code==='Digit1'){e.preventDefault();setWalkView('first');return;}
+  if(e.code==='Digit3'){e.preventDefault();setWalkView('third');return;}
+  if(e.code==='KeyV'){e.preventDefault();setWalkView(walkView==='first'?'third':'first');return;}
   if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(e.code)){
     e.preventDefault();walkKeys.add(e.code);
   }
