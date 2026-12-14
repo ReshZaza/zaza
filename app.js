@@ -10,7 +10,7 @@ scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
-camera.position.set(70, 58, 72);
+camera.position.set(76, 70, 82);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
 renderer.shadowMap.enabled = true;
@@ -127,19 +127,21 @@ function finishComponent(c,labelText,labelPos){
   label(c.group,labelText,labelPos);
 }
 function addGround(){
+  // Wide campus lawn with only low distant mounds, leaving sightlines to the plant.
   const ground=mesh(env,new THREE.PlaneGeometry(190,170),M.grass,[0,-.72,0],false);
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
   const apron=mesh(env,new THREE.PlaneGeometry(112,82),M.concrete,[0,-.665,0],false);
   apron.rotation.x=-Math.PI/2;apron.receiveShadow=true;
-  for(let i=0;i<20;i++){
-    const x=Math.sin(i*9.13)*72,z=Math.cos(i*5.71)*66;
-    const h=3.5+(i%5)*1.25;
-    sphere(env,[x,-.62+h*.18,z],[10+(i%4)*2,h,9+(i%3)*2],i%2?M.grass2:M.foliage,18);
-  }
-  for(let i=0;i<10;i++){
-    const x=-78+i*17.3,h=6+(i%3)*2.2;
-    sphere(env,[x,-.8,-79],[15,h,17],i%2?M.grass2:M.foliage,18);
-  }
+  const distantHills=[
+    [-82,-.45,-69,14,3.2,12],[-54,-.48,-76,16,3.8,12],
+    [-12,-.50,-78,18,4.0,13],[32,-.46,-78,17,3.6,13],
+    [72,-.48,-69,17,3.2,12],[-82,-.48,64,16,3.2,12],
+    [-38,-.5,76,18,3.5,12],[8,-.48,78,20,3.8,13],
+    [52,-.48,74,17,3.2,12],[84,-.48,42,13,3.0,12]
+  ];
+  distantHills.forEach(([x,y,z,sx,sy,sz],i)=>{
+    sphere(env,[x,y,z],[sx,sy,sz],i%2?M.grass2:M.foliage,20);
+  });
 }
 
 function addTree(parent,x,z,s=1){
@@ -230,30 +232,32 @@ function addRoadsAndCity(){
   }
   for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-38);addStreetLamp(env,x,38);}
   for(let z=-28;z<=28;z+=14){addStreetLamp(env,-54,z);addStreetLamp(env,54,z);}
+  // Low-rise support buildings stay behind the road loop, not above the process hall.
   const blocks=[
-    [-63,-47,8,7,10],[-46,-48,10,7,13],[-25,-48,8,7,11],[0,-49,11,8,16],
-    [25,-48,8,7,12],[47,-47,10,7,14],[64,-45,8,7,10],
-    [-63,47,9,7,12],[-44,49,8,7,10],[-22,49,10,8,14],
-    [22,49,8,7,11],[45,48,10,8,15],[64,46,8,7,10]
+    [-76,-49,13,9,6],[-57,-50,12,9,7],[-31,-52,14,10,6.5],
+    [0,-53,14,10,7.5],[31,-52,14,10,6.5],[57,-50,12,9,7],
+    [76,-49,13,9,6],[-76,49,13,9,6],[-53,51,12,9,7],
+    [-25,53,14,10,6.5],[25,53,14,10,6.5],[53,51,12,9,7],[76,49,13,9,6]
   ];
   blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
-  for(let x=-47;x<=47;x+=5.5){
-    addTree(env,x,-39,.78+(Math.abs(x)%3)*.05);
-    addTree(env,x,39,.82);
+  // Small trees form a perimeter avenue; no large foliage masses cross the camera foreground.
+  for(let x=-47;x<=47;x+=6.5){
+    addTree(env,x,-39,.62+(Math.abs(x)%3)*.035);
+    addTree(env,x,39,.65);
   }
-  for(let z=-30;z<=30;z+=5.5){
-    addTree(env,-56,z,.88);
-    addTree(env,56,z,.86);
+  for(let z=-28;z<=28;z+=6.5){
+    addTree(env,-56,z,.66);
+    addTree(env,56,z,.64);
   }
-  for(let i=0;i<24;i++){
-    const x=-45+(i%12)*8.1,z=i<12?-29:29;
-    addBush(env,x,z,.72);
+  for(let i=0;i<18;i++){
+    const x=-43+(i%9)*10.5,z=i<9?-29:29;
+    addBush(env,x,z,.58);
   }
   const pond=mesh(env,new THREE.CircleGeometry(7.5,48),M.water,[-68,-.59,0],false);
   pond.rotation.x=-Math.PI/2;
   for(let i=0;i<14;i++){
     const a=i*Math.PI*2/14;
-    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.65);
+    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.56);
   }
   addParkBench(env,-67,-11,.3);addParkBench(env,-60,12,Math.PI/2);
   addParkBench(env,-4,43,Math.PI);addParkBench(env,3,43,Math.PI);
@@ -334,12 +338,12 @@ function loadWorldAssets(){
   loadWorldModel('arvores_mata',[-60,-.65,0],13.0,0);
   loadWorldModel('arvores_mata',[60,-.65,0],13.0,Math.PI);
   loadWorldModel('arvores_mata',[0,-.65,-52],13.0,Math.PI/2);
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[39,-.65,-12],14,0,()=>addFactoryFallback(env,39,-12,.98));
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[42,-.65,20],15,0,()=>addFactoryFallback(env,42,20,.72));
-  for(const [x,z] of [[28,-24],[38,-24]]){
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[62,-.65,-17],14,0,()=>addFactoryFallback(env,62,-17,.90));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[62,-.65,17],13,0,()=>addFactoryFallback(env,62,17,.78));
+  for(const [x,z] of [[23,-24],[34,-24]]){
     loadRemoteWorldModel('https://mint.gg/examples/library-imports/cooling-tower.glb','cooling-tower',[x,-.65,z],6,0,()=>addCoolingTowerFallback(env,x,z,1));
   }
-  for(const [x,z] of [[25,18],[31,18]]){
+  for(const [x,z] of [[24,18],[30,18]]){
     loadRemoteWorldModel('https://mint.gg/examples/library-imports/low-poly-farm-silo.glb','grain-silo',[x,-.65,z],4.5,0,()=>addSiloFallback(env,x,z,.85));
   }
   carActors.forEach(actor=>{
@@ -872,8 +876,8 @@ function addFacilityHall(){
   for(const z of [-3.6,-.5,2.6,5.7,9.5]){
     box(plant,[1,5.95,z],[40.8,.16,.18],M.steelDark);
   }
-  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.dark);
-  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.dark);
+  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.steelDark);
+  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.steelDark);
   // Keep the open roof and machine bays visually clean; detailed cable trays and benches are omitted.
   // Cutaway internals exposed through translucent shells in the gas conditioning area.
   const treatment=components.find(c=>c.id==='treatment');
@@ -1357,11 +1361,18 @@ function exitExploded(){
   if(boxHelper){scene.remove(boxHelper);boxHelper=null;}
   $('sceneStatus').textContent='ASSEMBLED VIEW';
 }
-function setLabels(on){labelsOn=on;labelObjects.forEach(o=>o.element.style.display=on?'block':'none');document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));}
+function setLabels(on){
+  labelsOn=on;
+  labelObjects.forEach(o=>{
+    o.visible=on;
+    o.element.style.display=on?'':'none';
+  });
+  document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));
+}
 function setView(which){
   if(which==='top'){camera.position.set(0,105,.1);controls.target.set(0,0,0);}
   else if(which==='side'){camera.position.set(0,32,105);controls.target.set(0,1,0);}
-  else{camera.position.set(70,58,72);controls.target.set(0,.5,0);}
+  else{camera.position.set(76,70,82);controls.target.set(0,.35,0);}
   controls.update();
 }
 function nextTour(){
