@@ -820,8 +820,8 @@ for(const c of components){
 // Third-person character exploration with articulated movement and jump.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function getThirdPersonPose(){
-  const target=playerAvatar.root.position.clone().add(v(0,1.42,0));
-  const distance=5.15,vertical=2.45+Math.sin(walkPitch)*2.4;
+  const target=playerAvatar.root.position.clone().add(v(0,1.35,0));
+  const distance=6.25,vertical=2.85+Math.sin(walkPitch)*2.15;
   const horizontal=distance*Math.cos(walkPitch);
   const position=playerAvatar.root.position.clone().add(v(-Math.sin(walkYaw)*horizontal,vertical,-Math.cos(walkYaw)*horizontal));
   const look=new THREE.Object3D();look.position.copy(position);look.lookAt(target);
@@ -838,6 +838,7 @@ function enterWalkMode(){
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),target:controls.target.clone()};
   walkYaw=Math.PI;walkPitch=.12;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
+  camera.fov=50;camera.updateProjectionMatrix();
   playerAvatar.root.position.set(5,walkFloorHeight(5,12.5),12.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');
@@ -854,6 +855,7 @@ function exitWalkMode(){
   if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
   walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;$('walk-hud').classList.add('hidden');controls.enabled=true;
   if(walkReturn){camera.position.copy(walkReturn.position);controls.target.copy(walkReturn.target);camera.lookAt(controls.target);walkReturn=null;}
+  camera.fov=42;camera.updateProjectionMatrix();
   controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
 }
 function walkFloorHeight(x,z){
@@ -874,9 +876,12 @@ function moveWalkPlayer(dt,time){
   const length=Math.hypot(forward,side)||1;
   const speed=(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight'))?7.2:4.25;
   if(moving){
-    const fX=Math.sin(walkYaw),fZ=Math.cos(walkYaw),rX=Math.cos(walkYaw),rZ=-Math.sin(walkYaw);
-    const dx=(fX*forward+rX*side)/length*speed*dt;
-    const dz=(fZ*forward+rZ*side)/length*speed*dt;
+    // Derive movement from the camera's actual horizontal view direction.
+    // W follows the view, S retreats, A/D strafe relative to the view.
+    const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();
+    const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),f).normalize();
+    const dx=(f.x*forward+right.x*side)/length*speed*dt;
+    const dz=(f.z*forward+right.z*side)/length*speed*dt;
     const nx=playerAvatar.root.position.x+dx;
     if(!walkBlocked(nx,playerAvatar.root.position.z))playerAvatar.root.position.x=nx;
     const nz=playerAvatar.root.position.z+dz;
@@ -922,8 +927,9 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('mousemove',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
-  walkYaw+=e.movementX*.0024;
-  walkPitch=Math.max(-.22,Math.min(.72,walkPitch+e.movementY*.0017));
+  // Mouse-right turns the view to the right; mouse-up looks upward.
+  walkYaw-=e.movementX*.0024;
+  walkPitch=Math.max(-.22,Math.min(.72,walkPitch-e.movementY*.0017));
 });
 document.addEventListener('pointerdown',e=>{
   if(walkMode&&document.pointerLockElement===renderer.domElement&&!host.contains(e.target)&&!e.target.closest('#walk-hud'))document.exitPointerLock();
