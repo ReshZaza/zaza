@@ -13,6 +13,14 @@ if (missingIds.length) {
 }
 console.log('UI wiring check passed: ' + jsIds.size + ' referenced IDs exist.');
 
+for (const required of ['data-walk-view="first"', 'data-walk-view="third"']) {
+  if (!html.includes(required)) throw new Error('Missing explorer view control: ' + required);
+}
+for (const required of ['function getWalkCameraPose()', 'function setWalkView(mode)', 'function walkForwardVector()', 'const flareRoute=tube(', 'const powerRoute=tube(']) {
+  if (!app.includes(required)) throw new Error('Missing explorer/process feature: ' + required);
+}
+console.log('Dual-view controls and connected process routes check passed.');
+
 const assetFiles = [
   'aterro_sanitario.glb',
   'fabrica.glb',
