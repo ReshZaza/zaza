@@ -102,7 +102,7 @@ function makeComponent(id,title,tag,summary,fn,metrics,position){
 }
 function part(c,id,title,description,position){
   const g=new THREE.Group();g.position.set(...position);g.userData.partRef=null;c.group.add(g);
-  const p={id,title,description,group:g,component:c,originalPosition:g.position.clone(),originalRotation:g.rotation.clone()};
+  const p={id,title,description,group:g,component:c,originalPosition:g.position.clone(),originalRotation:g.rotation.clone(),originalQuaternion:g.quaternion.clone()};
   g.userData.partRef=p;c.parts.push(p);return p;
 }
 function partBox(p,pos,size,material){const o=box(p.group,pos,size,material);o.userData.partRef=p;return o;}
@@ -618,7 +618,7 @@ function enterExploded(c){
     offset.y+=.35+(i%2)*.2;
     p.targetPosition=p.originalPosition.clone().add(offset);
     p.group.position.copy(p.originalPosition);
-    p.group.userData.targetRotation=p.originalRotation.clone();
+    p.group.userData.targetQuaternion=p.originalQuaternion.clone();
   });
   focusComponent(c);updateComponentPanel(c);
   $('sceneStatus').textContent='EXPLODED: '+c.id.toUpperCase();
@@ -630,7 +630,7 @@ function exitExploded(){
     c.group.visible=true;
     c.parts.forEach(p=>{
       p.targetPosition=p.originalPosition.clone();
-      p.group.userData.targetRotation=p.originalRotation.clone();
+      p.group.userData.targetQuaternion=p.originalQuaternion.clone();
     });
   });
   flowGroup.visible=true;
@@ -655,9 +655,9 @@ function nextTour(){
 }
 function rotateSelectedPart(axis){
   if(!selectedPart)return;
-  if(axis==='reset'){selectedPart.group.rotation.copy(selectedPart.originalRotation);return;}
+  if(axis==='reset'){selectedPart.group.rotation.copy(selectedPart.originalRotation);selectedPart.group.userData.targetQuaternion=selectedPart.group.quaternion.clone();return;}
   const amount=axis[0]==='+'?Math.PI/12:-Math.PI/12;
-  selectedPart.group.rotation[axis[1]]+=amount;
+  selectedPart.group.rotation[axis[1]]+=amount;selectedPart.group.userData.targetQuaternion=selectedPart.group.quaternion.clone();
 }
 document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotateSelectedPart(b.dataset.rotate)));
 
@@ -744,7 +744,7 @@ function animate(){
   }
   components.forEach(c=>c.parts.forEach(p=>{
     if(p.targetPosition)p.group.position.lerp(p.targetPosition,1-Math.pow(.002,dt));
-    if(p.group.userData.targetRotation)p.group.rotation.slerp(p.group.userData.targetRotation,1-Math.pow(.002,dt));
+    if(p.group.userData.targetQuaternion)p.group.quaternion.slerp(p.group.userData.targetQuaternion,1-Math.pow(.002,dt));
   }));
   if(boxHelper&&selectedPart)boxHelper.update();
   renderer.render(scene,camera);labelRenderer.render(scene,camera);
