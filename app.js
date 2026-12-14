@@ -565,6 +565,7 @@ function updatePartPanel(p){
   if(!p){$('partType').textContent='PART DETAIL';$('partTitle').textContent='เลือกชิ้นส่วน';$('partDescription').textContent='รายละเอียดชิ้นส่วนที่เลือกจะแสดงที่นี่';}
   else{$('partType').textContent=p.component.tag;$('partTitle').textContent=p.title;$('partDescription').textContent=p.description;}
   document.querySelectorAll('.part-item').forEach(b=>b.classList.toggle('active',!!p&&b.dataset.part===p.id));
+  addSelectionHelper();
 }
 function renderParts(c){
   $('partList').innerHTML=c.parts.map((p,i)=>
@@ -708,10 +709,7 @@ function addSelectionHelper(){
     scene.add(boxHelper);
   }
 }
-const originalUpdatePartPanel=updatePartPanel;
-function updatePartPanelWithHelper(p){originalUpdatePartPanel(p);addSelectionHelper();}
-const oldRenderParts=renderParts;
-window.__unusedPartsReference=oldRenderParts;
+
 // update the initial inspector and simulation
 updateMetrics();updateComponentPanel(null);
 
