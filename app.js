@@ -78,7 +78,7 @@ const environmentHitTargets=[];
 let loadedWorldAssetCount=0;
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let boxHelper=null;
-let walkMode=false,walkTransition=null,walkReturn=null;
+let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 const walkKeys=new Set();
 const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=18;
 const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
@@ -275,10 +275,10 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
 }
 function loadWorldAssets(){
   // Selected assets from the CC0 Low Poly City Kit; engineering core remains bespoke and interactive.
-  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0,'landfill');
-  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2,'engine');
-  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0,'blower');
-  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2,'transformer');
+  loadWorldModel('aterro_sanitario',[-39,-.65,-28],9.5,0);
+  loadWorldModel('fabrica',[38,-.65,-28],8.5,Math.PI/2);
+  loadWorldModel('estacao_gas',[-40,-.65,29],8.5,0);
+  loadWorldModel('subestacao',[40,-.65,28],8.5,Math.PI/2);
   loadWorldModel('parque_linear',[-2,-.65,36],10,Math.PI/2);
   loadWorldModel('arvores_mata',[-47,-.65,2],8,0);
   loadWorldModel('arvores_mata',[47,-.65,2],8,Math.PI);
@@ -645,20 +645,25 @@ function addWalkWall(x,z,width,depth,height=6,y=3){
 }
 function addFacilityHall(){
   // Main walkable process hall: gas conditioning, genset and electrical switchgear share one open interior.
-  box(plant,[5,.05,3],[33,.1,14],M.concrete,false);
-  box(plant,[5,.112,3],[32.5,.025,13.5],M.curb,false);
+  box(plant,[1,.05,3],[41,.1,14],M.concrete,false);
+  box(plant,[1,.112,3],[40.5,.025,13.5],M.curb,false);
+  // Separate outdoor flare service pad and a clear pedestrian route through the rear opening.
+  box(plant,[12,.045,-8],[8.5,.09,8.2],M.concrete,false);
+  box(plant,[12,.105,-8],[7.8,.025,7.5],M.curb,false);
   // Yellow circulation lanes and equipment safety zones.
-  box(plant,[5,.135,8.05],[31,.025,.11],M.yellow,false);
-  box(plant,[5,.135,-2.15],[31,.025,.11],M.yellow,false);
+  box(plant,[1,.135,8.05],[39,.025,.11],M.yellow,false);
+  box(plant,[1,.135,-2.15],[39,.025,.11],M.yellow,false);
   for(const x of [-8.5,-1.5,5.0,10.2,18.0]){
     const mark=box(plant,[x,.145,3.1],[.10,.025,9.5],M.yellow,false);
   }
   // Perimeter walls; the south/front wall has a wide open doorway for the avatar.
-  addWalkWall(-11.5,3,.42,14);
+  addWalkWall(-19.5,3,.42,14);
   addWalkWall(21.5,3,.42,14);
-  addWalkWall(5,-4,33,.42);
-  addWalkWall(-4.55,10,13.9,.42);
-  addWalkWall(14.55,10,13.9,.42);
+  // Rear opening connects the process hall to the outdoor flare pad.
+  addWalkWall(-5.5,-4,28,.42);
+  addWalkWall(18.5,-4,6,.42);
+  addWalkWall(-12.025,10,14.95,.42);
+  addWalkWall(18.025,10,7.0,.42);
   // Entrance frame and open double-door threshold.
   box(plant,[2.05,2.55,10],[.22,5.1,.55],M.white);
   box(plant,[7.95,2.55,10],[.22,5.1,.55],M.white);
@@ -666,10 +671,10 @@ function addFacilityHall(){
   box(plant,[5,.19,10.15],[5.5,.08,1.1],M.dark,false);
   // Side windows, translucent clerestory panels and steel columns.
   for(const z of [-1.5,2.5,6.5]){
-    box(plant,[-11.27,3.1,z],[.035,1.7,2.4],M.glass,false);
+    box(plant,[-19.27,3.1,z],[.035,1.7,2.4],M.glass,false);
     box(plant,[21.27,3.1,z],[.035,1.7,2.4],M.glass,false);
   }
-  for(const x of [-10.5,-4,2.5,9,15.5,20.5]){
+  for(const x of [-18.5,-13,-7,0,7,14,20.5]){
     for(const z of [-3.55,9.55]){
       box(plant,[x,2.85,z],[.22,5.7,.22],M.steel);
     }
@@ -677,9 +682,9 @@ function addFacilityHall(){
   }
   // Open-center roof framing keeps machinery visible while giving the hall real structure.
   for(const z of [-3.6,-.5,2.6,5.7,9.5]){
-    box(plant,[5,5.95,z],[32.8,.16,.18],M.steelDark);
+    box(plant,[1,5.95,z],[40.8,.16,.18],M.steelDark);
   }
-  box(plant,[-9.2,6.1,3],[4.4,.18,13.2],M.dark);
+  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.dark);
   box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.dark);
   // Overhead gas and electrical service racks.
   pipe(plant,[-10.4,4.65,-1.9],[8.2,4.65,-1.9],.12,M.gas);
@@ -800,9 +805,12 @@ for(const x of [-17,-10,-3,4,11,18]){
 for(let i=0;i<14;i++)addTree(env,-22+(i%7)*7, i<7?-28:28, .75+(i%3)*.08);
 
 // Process flow pipes and particle streams
-const gasRoute=tube(flowGroup,[[-8,3.2,-3],[-7,2.4,-1],[-6,1.3,2],[-3,1.15,3],[-1,1.3,3],[2,1.35,3],[4.5,1.5,3],[7,1.25,4]],.085,M.gas);
-const flareRoute=tube(flowGroup,[[6,1.6,2.5],[8.5,1.8,-1],[11,1.5,-5],[12,1.0,-8]],.06,M.red);
-const powerRoute=tube(flowGroup,[[12,2.2,4],[14,2.7,4],[16,2.4,4],[18,2.0,4]],.06,M.power);
+// Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
+const gasRoute=tube(flowGroup,[[-8.3,3.25,-5.4],[-8.3,3.0,-3.7],[-8.3,2.35,-1.2],[-8.4,1.7,1.0],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
+// A branch from the gas header feeds the safety flare when gas cannot be used by the genset.
+const flareRoute=tube(flowGroup,[[.15,1.7,3.1],[.75,2.5,1.7],[2.5,2.8,-1.4],[5.0,2.8,-4.0],[8.1,1.9,-6.4],[10.0,.8,-7.0]],.075,M.red);
+// Generator output cable tray connects physically to the transformer bay.
+const powerRoute=tube(flowGroup,[[12.7,1.65,4.0],[14.0,1.65,4.0],[14.0,3.25,4.0],[17.0,3.25,4.0],[18.0,2.0,4.0]],.07,M.power);
 function particle(curve,color,speed,offset,r=.085){
   const p=sphere(flowGroup,[0,0,0],[r,r,r],mat(color,.15,.25,color),12);
   particles.push({mesh:p,curve,speed,offset});
@@ -817,49 +825,94 @@ for(const c of components){
   for(let i=0;i<c.parts.length;i++)c.parts[i].originalPosition=c.parts[i].group.position.clone();
 }
 
-// Third-person character exploration with articulated movement and jump.
+// Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
-function getThirdPersonPose(){
-  const target=playerAvatar.root.position.clone().add(v(0,1.35,0));
-  const distance=6.25,vertical=2.85+Math.sin(walkPitch)*2.15;
-  const horizontal=distance*Math.cos(walkPitch);
-  const position=playerAvatar.root.position.clone().add(v(-Math.sin(walkYaw)*horizontal,vertical,-Math.cos(walkYaw)*horizontal));
-  const look=new THREE.Object3D();look.position.copy(position);look.lookAt(target);
-  return {position,quaternion:look.quaternion.clone()};
+function walkForwardVector(){
+  return new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
 }
-function updateThirdPersonCamera(dt,snap=false){
-  const pose=getThirdPersonPose();
-  if(snap){camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);return;}
-  const a=1-Math.exp(-dt*9);
-  camera.position.lerp(pose.position,a);camera.quaternion.slerp(pose.quaternion,a);
+function getWalkCameraPose(){
+  const root=playerAvatar.root.position;
+  const forward=walkForwardVector();
+  const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
+  const looker=new THREE.Object3D();
+  if(walkView==='first'){
+    const position=root.clone().add(v(0,2.06+jumpOffset,0));
+    const direction=new THREE.Vector3(
+      Math.sin(walkYaw)*Math.cos(walkPitch),
+      Math.sin(walkPitch),
+      Math.cos(walkYaw)*Math.cos(walkPitch)
+    );
+    looker.position.copy(position);
+    looker.lookAt(position.clone().add(direction));
+    return {position,quaternion:looker.quaternion.clone()};
+  }
+  const target=root.clone().add(v(0,1.28+jumpOffset,0)).add(v(0,walkPitch*2.0,0));
+  const position=root.clone().addScaledVector(forward,-6.3).addScaledVector(right,.48).add(v(0,2.75+jumpOffset*.35,0));
+  looker.position.copy(position);
+  looker.lookAt(target);
+  return {position,quaternion:looker.quaternion.clone()};
+}
+function updateWalkCamera(dt,snap=false){
+  const pose=getWalkCameraPose();
+  if(snap){camera.position.copy(pose.position);camera.quaternion.copy(pose.quaternion);camera.updateMatrixWorld();return;}
+  const a=1-Math.exp(-dt*(walkView==='first'?16:8));
+  camera.position.lerp(pose.position,a);
+  camera.quaternion.slerp(pose.quaternion,a);
+  camera.updateMatrixWorld();
+}
+function updateWalkViewButtons(){
+  document.querySelectorAll('[data-walk-view]').forEach(button=>{
+    button.classList.toggle('active',button.dataset.walkView===walkView);
+  });
+  $('walk-hud').classList.toggle('mode-first',walkView==='first');
+  $('walk-hud').classList.toggle('mode-third',walkView==='third');
+  const heading=walkView==='first'?'FIRST PERSON · มุมมองบุคคลที่ 1':'THIRD PERSON · มุมมองบุคคลที่ 3';
+  $('sceneStatus').textContent=heading;
+}
+function setWalkView(mode){
+  if(!walkMode||!['first','third'].includes(mode))return;
+  walkView=mode;
+  playerAvatar.root.visible=walkView==='third';
+  camera.fov=walkView==='first'?72:55;
+  camera.updateProjectionMatrix();
+  updateWalkViewButtons();
+  updateWalkCamera(0,true);
+  setWalkHint(walkView==='first'
+    ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ'
+    :'บุคคลที่ 3 · เห็นตัวละครเต็มตัว · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
 }
 function enterWalkMode(){
   if(walkMode)return;
   if(exploded)exitExploded();
-  walkReturn={position:camera.position.clone(),target:controls.target.clone()};
-  walkYaw=Math.PI;walkPitch=.12;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
-  camera.fov=50;camera.updateProjectionMatrix();
+  walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
+  walkYaw=Math.PI;walkPitch=.08;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
+  walkView='third';
   playerAvatar.root.position.set(5,walkFloorHeight(5,12.5),12.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
-  controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');
-  setWalkHint('คลิกฉากเพื่อควบคุม · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
-  $('sceneStatus').textContent='THIRD PERSON · FACTORY EXPLORER';
+  controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.classList.add('walking');
+  camera.fov=55;camera.updateProjectionMatrix();
+  updateWalkViewButtons();
+  setWalkHint('คลิกในฉากเพื่อเริ่มควบคุม · เลือกมุมมองบุคคลที่ 1 หรือ 3 ได้จากมุมซ้ายบน');
   const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone();
-  updateThirdPersonCamera(0,true);
+  updateWalkCamera(0,true);
   const toPosition=camera.position.clone(),toQuaternion=camera.quaternion.clone();
   camera.position.copy(fromPosition);camera.quaternion.copy(fromQuaternion);
-  walkTransition={elapsed:0,duration:1.35,fromPosition,toPosition,fromQuaternion,toQuaternion};
+  walkTransition={elapsed:0,duration:1.1,fromPosition,toPosition,fromQuaternion,toQuaternion};
 }
 function exitWalkMode(){
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
-  walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;$('walk-hud').classList.add('hidden');controls.enabled=true;
-  if(walkReturn){camera.position.copy(walkReturn.position);controls.target.copy(walkReturn.target);camera.lookAt(controls.target);walkReturn=null;}
-  camera.fov=42;camera.updateProjectionMatrix();
-  controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
+  walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;
+  $('walk-hud').classList.add('hidden');host.classList.remove('walking');controls.enabled=true;
+  if(walkReturn){
+    camera.position.copy(walkReturn.position);camera.quaternion.copy(walkReturn.quaternion);
+    camera.fov=walkReturn.fov;controls.target.copy(walkReturn.target);walkReturn=null;
+  }else camera.fov=42;
+  camera.updateProjectionMatrix();controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
 }
 function walkFloorHeight(x,z){
-  if(x>=-11.2&&x<=21.2&&z>=-3.8&&z<=9.8)return .10;
+  if(x>=-19.2&&x<=21.2&&z>=-3.8&&z<=9.8)return .10;
+  if(x>=7.5&&x<=16.5&&z>=-12.5&&z<=-3.8)return .08;
   if(Math.abs(x)<=21.6&&Math.abs(z)<=15.6)return .055;
   return -.65;
 }
@@ -869,47 +922,58 @@ function walkBlocked(x,z){
 }
 function moveWalkPlayer(dt,time){
   const locked=document.pointerLockElement===renderer.domElement;
-  const canMove=locked;
-  const forward=canMove?((walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0)):0;
-  const side=canMove?((walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0)):0;
-  const moving=forward!==0||side!==0;
-  const length=Math.hypot(forward,side)||1;
-  const speed=(walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight'))?7.2:4.25;
+  const forwardInput=locked?((walkKeys.has('KeyW')?1:0)-(walkKeys.has('KeyS')?1:0)):0;
+  const sideInput=locked?((walkKeys.has('KeyD')?1:0)-(walkKeys.has('KeyA')?1:0)):0;
+  const moving=forwardInput!==0||sideInput!==0;
+  const length=Math.hypot(forwardInput,sideInput)||1;
+  const sprint=walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight');
+  const speed=sprint?6.5:4.0;
   if(moving){
-    // Derive movement from the camera's actual horizontal view direction.
-    // W follows the view, S retreats, A/D strafe relative to the view.
-    const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();
-    const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),f).normalize();
-    const dx=(f.x*forward+right.x*side)/length*speed*dt;
-    const dz=(f.z*forward+right.z*side)/length*speed*dt;
+    const forward=walkForwardVector();
+    const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
+    const dx=(forward.x*forwardInput+right.x*sideInput)/length*speed*dt;
+    const dz=(forward.z*forwardInput+right.z*sideInput)/length*speed*dt;
     const nx=playerAvatar.root.position.x+dx;
     if(!walkBlocked(nx,playerAvatar.root.position.z))playerAvatar.root.position.x=nx;
     const nz=playerAvatar.root.position.z+dz;
     if(!walkBlocked(playerAvatar.root.position.x,nz))playerAvatar.root.position.z=nz;
-    playerAvatar.root.rotation.y=Math.atan2(dx,dz);
   }
-  if(playerGrounded&&locked&&walkKeys.has('Space')){jumpVelocity=7.2;playerGrounded=false;walkKeys.delete('Space');}
+  playerAvatar.root.rotation.y=walkYaw;
+  if(playerGrounded&&locked&&walkKeys.has('Space')){
+    jumpVelocity=7.0;playerGrounded=false;walkKeys.delete('Space');
+  }
   const floor=walkFloorHeight(playerAvatar.root.position.x,playerAvatar.root.position.z);
   if(!playerGrounded){
     jumpVelocity-=18.5*dt;jumpOffset+=jumpVelocity*dt;
     if(jumpOffset<=0){jumpOffset=0;jumpVelocity=0;playerGrounded=true;}
   }
   playerAvatar.root.position.y=floor+jumpOffset;
-  playerAvatar.moveAmount=moving?Math.min(1,Math.hypot(forward,side)):0;
+  playerAvatar.moveAmount=moving?(sprint?1:.68):0;
   playerAvatar.airborne=!playerGrounded;
   animateHumanoid(playerAvatar,time);
-  updateThirdPersonCamera(dt);
+  updateWalkCamera(dt);
 }
 function inspectInFront(){
   if(!walkMode)return;
-  walkRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
-  const hits=walkRaycaster.intersectObjects([...components.map(c=>c.group),...environmentHitTargets],true);
+  const origin=playerAvatar.root.position.clone().add(v(0,1.85+jumpOffset,0));
+  const direction=new THREE.Vector3(
+    Math.sin(walkYaw)*Math.cos(walkPitch),
+    Math.sin(walkPitch),
+    Math.cos(walkYaw)*Math.cos(walkPitch)
+  ).normalize();
+  walkRaycaster.set(origin,direction);walkRaycaster.near=.15;walkRaycaster.far=16;
+  const hits=walkRaycaster.intersectObjects(components.map(c=>c.group),true);
   for(const hit of hits){
     let object=hit.object,component=object.userData.componentRef;
     while(!component&&object.parent){object=object.parent;component=object.userData.componentRef;}
-    if(component){selected=component;updateComponentPanel(component);setTab('components');$('sceneStatus').textContent='สำรวจ: '+component.title+' · '+hit.distance.toFixed(1)+' m';return;}
+    if(component){
+      updateComponentPanel(component);setTab('components');
+      $('sceneStatus').textContent='สำรวจ: '+component.title+' · '+hit.distance.toFixed(1)+' m';
+      setWalkHint('พบ '+component.title+' · กด E อีกครั้งเพื่อสำรวจชิ้นส่วน หรือปรับค่าที่แผงด้านขวา');
+      return;
+    }
   }
-  $('sceneStatus').textContent='เล็งไปที่เครื่องจักรหรืออุปกรณ์เพื่ออ่านรายละเอียด';
+  $('sceneStatus').textContent='ยังไม่พบอุปกรณ์ในแนวที่มอง · เข้าใกล้เครื่องจักรแล้วกด E';
 }
 renderer.domElement.addEventListener('click',()=>{
   if(walkMode&&document.pointerLockElement!==renderer.domElement&&!walkTransition)renderer.domElement.requestPointerLock();
@@ -917,26 +981,30 @@ renderer.domElement.addEventListener('click',()=>{
 document.addEventListener('pointerlockchange',()=>{
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement){
-    setWalkHint('W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจเครื่องจักร');
-    $('sceneStatus').textContent='THIRD PERSON · WALKING';
+    setWalkHint(walkView==='first'
+      ?'บุคคลที่ 1 · W/A/S/D เดิน · เมาส์หันมอง · Space กระโดด · Shift วิ่ง · E สำรวจ'
+      :'บุคคลที่ 3 · W/A/S/D เดิน · เมาส์หมุนกล้อง · Space กระโดด · Shift วิ่ง · E สำรวจ');
+    $('sceneStatus').textContent=walkView==='first'?'FIRST PERSON · WALKING':'THIRD PERSON · WALKING';
   }else{
     walkKeys.clear();
-    setWalkHint('เมาส์ถูกปล่อยแล้ว · คลิกฉากเพื่อควบคุมต่อ · ยังปรับค่าทดลองด้านขวาได้');
-    $('sceneStatus').textContent='THIRD PERSON · UI READY';
+    setWalkHint('เมาส์ถูกปล่อยแล้ว · คลิกในฉากเพื่อควบคุมต่อ · ยังปรับค่าทดลองด้านขวาได้');
+    $('sceneStatus').textContent=walkView==='first'?'FIRST PERSON · UI READY':'THIRD PERSON · UI READY';
   }
 });
 document.addEventListener('mousemove',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
-  // Mouse-right turns the view to the right; mouse-up looks upward.
-  walkYaw-=e.movementX*.0024;
-  walkPitch=Math.max(-.22,Math.min(.72,walkPitch-e.movementY*.0017));
+  walkYaw+=e.movementX*.0025;
+  walkPitch=Math.max(-.45,Math.min(.62,walkPitch-e.movementY*.0018));
+  if(walkView==='third')playerAvatar.root.rotation.y=walkYaw;
 });
 document.addEventListener('pointerdown',e=>{
   if(walkMode&&document.pointerLockElement===renderer.domElement&&!host.contains(e.target)&&!e.target.closest('#walk-hud'))document.exitPointerLock();
 });
 window.addEventListener('keydown',e=>{
   if(!walkMode||document.pointerLockElement!==renderer.domElement)return;
-  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(e.code)){e.preventDefault();walkKeys.add(e.code);}
+  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space'].includes(e.code)){
+    e.preventDefault();walkKeys.add(e.code);
+  }
   if(e.code==='KeyE'){e.preventDefault();inspectInFront();}
 });
 window.addEventListener('keyup',e=>walkKeys.delete(e.code));
@@ -1062,7 +1130,7 @@ function focusPart(p){
 }
 function selectComponent(c){
   if(exploded)exitExploded();
-  updateComponentPanel(c);focusComponent(c);
+  updateComponentPanel(c);if(!walkMode)focusComponent(c);
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
   setTab('components');
 }
@@ -1141,6 +1209,8 @@ document.addEventListener('click',(e)=>{
   if(action==='walk')enterWalkMode();
   if(action==='walk-exit')exitWalkMode();
   if(action==='walk-interact')inspectInFront();
+  if(action==='view-first')setWalkView('first');
+  if(action==='view-third')setWalkView('third');
   if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
   if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
   if(action==='labels')setLabels(!labelsOn);
