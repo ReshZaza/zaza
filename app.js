@@ -7,10 +7,10 @@ const $ = (id) => document.getElementById(id);
 const host = $('scene');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#b7d0da');
-scene.fog = new THREE.Fog('#b7d0da', 68, 145);
+scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
-camera.position.set(29, 25, 32);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
+camera.position.set(70, 58, 72);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
 renderer.shadowMap.enabled = true;
@@ -30,9 +30,9 @@ host.appendChild(labelRenderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=.055;
-controls.target.set(0,1.0,0);
-controls.minDistance=8;
-controls.maxDistance=78;
+controls.target.set(0,0.5,0);
+controls.minDistance=7;
+controls.maxDistance=140;
 controls.maxPolarAngle=Math.PI*.47;
 
 scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
@@ -40,7 +40,7 @@ const sun=new THREE.DirectionalLight('#fff4df',3.0);
 sun.position.set(-28,48,22);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;
+sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
 scene.add(sun);
 const fill=new THREE.DirectionalLight('#b7e0ee',1.15);fill.position.set(36,18,-28);scene.add(fill);
 const ambient=new THREE.AmbientLight('#d2e2e6',.55);scene.add(ambient);
@@ -127,22 +127,18 @@ function finishComponent(c,labelText,labelPos){
   label(c.group,labelText,labelPos);
 }
 function addGround(){
-  // Broad landscaped terrain surrounding the process campus.
-  const ground=mesh(env,new THREE.PlaneGeometry(180,160),M.grass,[0,-.72,0],false);
-  ground.rotation.x=-Math.PI/2;
-  ground.receiveShadow=true;
-  const apron=mesh(env,new THREE.PlaneGeometry(52,39),M.concrete,[0,-.665,0],false);
-  apron.rotation.x=-Math.PI/2;
-  apron.receiveShadow=true;
-  // Low rolling hills frame the horizon without obscuring the plant.
-  for(let i=0;i<18;i++){
-    const x=Math.sin(i*9.13)*66,z=Math.cos(i*5.71)*59;
-    const h=3.8+(i%5)*1.1;
-    sphere(env,[x,-.62+h*.18,z],[9+(i%4)*2,h,8+(i%3)*2],i%2?M.grass2:M.foliage,18);
+  const ground=mesh(env,new THREE.PlaneGeometry(190,170),M.grass,[0,-.72,0],false);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+  const apron=mesh(env,new THREE.PlaneGeometry(112,82),M.concrete,[0,-.665,0],false);
+  apron.rotation.x=-Math.PI/2;apron.receiveShadow=true;
+  for(let i=0;i<20;i++){
+    const x=Math.sin(i*9.13)*72,z=Math.cos(i*5.71)*66;
+    const h=3.5+(i%5)*1.25;
+    sphere(env,[x,-.62+h*.18,z],[10+(i%4)*2,h,9+(i%3)*2],i%2?M.grass2:M.foliage,18);
   }
-  for(let i=0;i<9;i++){
-    const x=-72+i*18,h=6+(i%3)*2.5;
-    sphere(env,[x,-.8,-76],[14,h,16],i%2?M.grass2:M.foliage,18);
+  for(let i=0;i<10;i++){
+    const x=-78+i*17.3,h=6+(i%3)*2.2;
+    sphere(env,[x,-.8,-79],[15,h,17],i%2?M.grass2:M.foliage,18);
   }
 }
 
@@ -215,49 +211,56 @@ function addFlowerBed(parent,x,z,scale=1){
   }
 }
 function addRoadsAndCity(){
-  // Rectangular road loop around the industrial campus
   const roadY=-.56;
-  box(env,[0,roadY,-20],[58, .12,4.4],M.road,false);
-  box(env,[0,roadY,20],[58, .12,4.4],M.road,false);
-  box(env,[-29,roadY,0],[4.4,.12,36],M.road,false);
-  box(env,[29,roadY,0],[4.4,.12,36],M.road,false);
-  // sidewalks and curbs
-  box(env,[0,-.49,-22.45],[59,.18,.7],M.curb,false);
-  box(env,[0,-.49,22.45],[59,.18,.7],M.curb,false);
-  box(env,[-31.45,-.49,0],[.7,.18,40],M.curb,false);
-  box(env,[31.45,-.49,0],[.7,.18,40],M.curb,false);
-  // dashed road markings
-  for(let x=-26;x<=26;x+=5){
-    box(env,[x,-.485,-20],[2.2,.025,.09],M.line,false);
-    box(env,[x,-.485,20],[2.2,.025,.09],M.line,false);
+  box(env,[0,roadY,-34],[100,.12,4.4],M.road,false);
+  box(env,[0,roadY,34],[100,.12,4.4],M.road,false);
+  box(env,[-50,roadY,0],[4.4,.12,68],M.road,false);
+  box(env,[50,roadY,0],[4.4,.12,68],M.road,false);
+  box(env,[0,-.49,-36.45],[101,.18,.7],M.curb,false);
+  box(env,[0,-.49,36.45],[101,.18,.7],M.curb,false);
+  box(env,[-52.45,-.49,0],[.7,.18,69],M.curb,false);
+  box(env,[52.45,-.49,0],[.7,.18,69],M.curb,false);
+  for(let x=-46;x<=46;x+=6){
+    box(env,[x,-.485,-34],[2.5,.025,.09],M.line,false);
+    box(env,[x,-.485,34],[2.5,.025,.09],M.line,false);
   }
-  for(let z=-15;z<=15;z+=5){
-    box(env,[-29,-.485,z],[.09,.025,2.2],M.line,false);
-    box(env,[29,-.485,z],[.09,.025,2.2],M.line,false);
+  for(let z=-28;z<=28;z+=6){
+    box(env,[-50,-.485,z],[.09,.025,2.5],M.line,false);
+    box(env,[50,-.485,z],[.09,.025,2.5],M.line,false);
   }
-  // Street lamps and landscaped avenues
-  for(let x=-24;x<=24;x+=12){addStreetLamp(env,x,-23);addStreetLamp(env,x,23);}
-  for(let z=-12;z<=12;z+=12){addStreetLamp(env,-32,z);addStreetLamp(env,32,z);}
-  // Buildings and homes on the outside of the ring road
+  for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-38);addStreetLamp(env,x,38);}
+  for(let z=-28;z<=28;z+=14){addStreetLamp(env,-54,z);addStreetLamp(env,54,z);}
   const blocks=[
-    [-29,-34,5,5,8],[-18,-34,6,5,10],[-5,-35,8,6,15],[10,-35,6,5,9],[23,-34,7,6,12],
-    [-28,35,6,5,8],[-16,34,8,6,13],[12,34,7,6,15],[27,34,6,5,9]
+    [-63,-47,8,7,10],[-46,-48,10,7,13],[-25,-48,8,7,11],[0,-49,11,8,16],
+    [25,-48,8,7,12],[47,-47,10,7,14],[64,-45,8,7,10],
+    [-63,47,9,7,12],[-44,49,8,7,10],[-22,49,10,8,14],
+    [22,49,8,7,11],[45,48,10,8,15],[64,46,8,7,10]
   ];
   blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
-  // Green belts, parks, roadside trees
-  for(let x=-39;x<=39;x+=5){addTree(env,x,-25,.85+(Math.abs(x)%3)*.06);addTree(env,x,25,.9);}
-  for(let z=-20;z<=20;z+=5){addTree(env,-34,z,.9);addTree(env,34,z,.88);}
-  // park pond at far corner
-  const pond=mesh(env,new THREE.CircleGeometry(7,48),M.water,[-43,-.59,2],false);pond.rotation.x=-Math.PI/2;
-  for(let i=0;i<12;i++){const a=i*Math.PI*2/12;addTree(env,-43+Math.cos(a)*9,2+Math.sin(a)*9,.65);}
-  for(let i=0;i<20;i++){const x=-24+(i%10)*5.3;const z=(i<10?-26:26);addBush(env,x,z,.8);}
-  // Small public-space details make the green belt feel occupied, not like an empty backdrop.
-  addParkBench(env,-36,-5,.25);addParkBench(env,-49,4,Math.PI/2);
-  addLitterBin(env,-34,6);addLitterBin(env,-47,-7);
-  addFlowerBed(env,-35,-12,.9);addFlowerBed(env,-49,14,.8);
-  addParkBench(env,4,30,Math.PI);addParkBench(env,10,30,Math.PI);
-  addLitterBin(env,14,30);addFlowerBed(env,-5,31,1.05);
+  for(let x=-47;x<=47;x+=5.5){
+    addTree(env,x,-39,.78+(Math.abs(x)%3)*.05);
+    addTree(env,x,39,.82);
+  }
+  for(let z=-30;z<=30;z+=5.5){
+    addTree(env,-56,z,.88);
+    addTree(env,56,z,.86);
+  }
+  for(let i=0;i<24;i++){
+    const x=-45+(i%12)*8.1,z=i<12?-29:29;
+    addBush(env,x,z,.72);
+  }
+  const pond=mesh(env,new THREE.CircleGeometry(7.5,48),M.water,[-68,-.59,0],false);
+  pond.rotation.x=-Math.PI/2;
+  for(let i=0;i<14;i++){
+    const a=i*Math.PI*2/14;
+    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.65);
+  }
+  addParkBench(env,-67,-11,.3);addParkBench(env,-60,12,Math.PI/2);
+  addParkBench(env,-4,43,Math.PI);addParkBench(env,3,43,Math.PI);
+  addLitterBin(env,-58,-10);addLitterBin(env,-55,13);
+  addFlowerBed(env,-61,-15,.9);addFlowerBed(env,-47,43,1.0);addFlowerBed(env,12,43,.9);
 }
+
 function addCar(color,offset,speed,assetKind='car'){
   const g=new THREE.Group();
   const bodyMat=mat(color,.3,.34),tire=mat('#171c1f',.05,.9),rim=mat('#9ca8a8',.65,.3);
@@ -312,36 +315,48 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
     $('sceneStatus').textContent='SOME 3D ASSETS UNAVAILABLE';
   });
 }
+function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFailure=null){
+  gltfLoader.load(url,gltf=>{
+    const model=fitGLTFModel(gltf.scene,targetFootprint);
+    model.position.add(v(...position));model.rotation.y=rotationY;env.add(model);
+    loadedWorldAssets.push(model);loadedWorldAssetCount++;
+    $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
+  },undefined,error=>{
+    console.warn('Remote GLB unavailable:',name,error);
+    if(onFailure)onFailure();
+    $('sceneStatus').textContent='3D ASSET FALLBACK · '+name;
+  });
+}
 function loadWorldAssets(){
-  // CC0 Low Poly City Kit landmarks placed beyond the process fence.
-  loadWorldModel('aterro_sanitario',[-47,-.65,-35],10.5,0);
-  loadWorldModel('fabrica',[47,-.65,-35],10.0,Math.PI/2);
-  loadWorldModel('estacao_gas',[-47,-.65,35],10.0,0);
-  loadWorldModel('subestacao',[47,-.65,35],10.0,Math.PI/2);
-  loadWorldModel('parque_linear',[0,-.65,49],16.0,Math.PI/2);
-  loadWorldModel('arvores_mata',[-53,-.65,0],14.0,0);
-  loadWorldModel('arvores_mata',[53,-.65,0],14.0,Math.PI);
-  loadWorldModel('arvores_mata',[0,-.65,-54],14.0,Math.PI/2);
-  // Use the actual car/truck GLBs on the loop road; keep a procedural fallback while loading.
+  loadWorldModel('estacao_gas',[45,-.65,23],9.0,0);
+  loadWorldModel('subestacao',[25,-.65,24],8.5,Math.PI/2);
+  loadWorldModel('parque_linear',[0,-.65,47],16.0,Math.PI/2);
+  loadWorldModel('arvores_mata',[-60,-.65,0],13.0,0);
+  loadWorldModel('arvores_mata',[60,-.65,0],13.0,Math.PI);
+  loadWorldModel('arvores_mata',[0,-.65,-52],13.0,Math.PI/2);
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[42,-.65,-12],16,0,()=>addFactoryFallback(env,42,-12,.98));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[42,-.65,20],15,0,()=>addFactoryFallback(env,42,20,.72));
+  for(const [x,z] of [[28,-24],[38,-24]]){
+    loadRemoteWorldModel('https://mint.gg/examples/library-imports/cooling-tower.glb','cooling-tower',[x,-.65,z],6,0,()=>addCoolingTowerFallback(env,x,z,1));
+  }
+  for(const [x,z] of [[25,18],[31,18]]){
+    loadRemoteWorldModel('https://mint.gg/examples/library-imports/low-poly-farm-silo.glb','grain-silo',[x,-.65,z],4.5,0,()=>addSiloFallback(env,x,z,.85));
+  }
   carActors.forEach(actor=>{
     const file=actor.assetKind==='truck'?'caminhao_lixo':'carro';
     gltfLoader.load('./assets/3d/'+file+'.glb',gltf=>{
       const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.4:3.35);
-      actor.group.clear();
-      actor.group.add(model);
-      actor.modelLoaded=true;
+      actor.group.clear();actor.group.add(model);actor.modelLoaded=true;
     },undefined,error=>console.warn('Vehicle model fallback:',file,error));
   });
 }
+
 function createTraffic(){
-  const points=[[-27,.0,-20],[0,.0,-20],[27,.0,-20],[30,.0,-8],[30,.0,8],[27,.0,20],[0,.0,20],[-27,.0,20],[-30,.0,8],[-30,.0,-8]];
+  const points=[[-47,.0,-34],[0,.0,-34],[47,.0,-34],[50,.0,-27],[50,.0,27],[47,.0,34],[0,.0,34],[-47,.0,34],[-50,.0,27],[-50,.0,-27]];
   const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),true,'catmullrom',.18);
-  addCar('#e5e7df',.02,.018,'car');
-  addCar('#d65e43',.19,.014,'truck');
-  addCar('#357f9b',.36,.012,'car');
-  addCar('#d9b14d',.53,.016,'car');
-  addCar('#c6d2da',.69,.013,'car');
-  addCar('#e18a47',.84,.011,'truck');
+  addCar('#e5e7df',.02,.012,'car');addCar('#d65e43',.17,.010,'truck');
+  addCar('#357f9b',.33,.013,'car');addCar('#d9b14d',.49,.011,'car');
+  addCar('#c6d2da',.66,.009,'car');addCar('#e18a47',.82,.010,'truck');
   carActors.forEach(a=>a.curve=curve);
 }
 
@@ -376,19 +391,118 @@ function addPlantFoundation(){
   label(office,'CONTROL / OFFICE',[0,3.1,0]);
 }
 
+
+function addStorageTank(parent,x,z,radius,height,variant=0){
+  const g=new THREE.Group();g.position.set(x,-.65,z);parent.add(g);
+  const shell=[M.tank,M.white,M.blue][variant%3];
+  cyl(g,[0,.12,0],radius*1.12,radius*1.12,.24,M.steelDark,28);
+  cyl(g,[0,height*.48,0],radius,radius,height*.78,shell,32);
+  sphere(g,[0,height*.87,0],[radius,height*.16,radius],shell,24);
+  const baseRing=mesh(g,new THREE.TorusGeometry(radius*1.03,.065,8,36),M.steel,[0,.24,0]);baseRing.rotation.x=Math.PI/2;
+  const catwalk=mesh(g,new THREE.TorusGeometry(radius*1.04,.055,8,36),M.yellow,[0,height*.70,0]);catwalk.rotation.x=Math.PI/2;
+  cyl(g,[0,height*1.02,0],.18,.18,.42,M.steelDark,16);
+  pipe(g,[0,height*.98,0],[0,height*1.25,0],.075,M.pipe);
+  for(const side of [-1,1])pipe(g,[side*radius*.76,.28,radius*.74],[side*radius*.76,height*.76,radius*.74],.035,M.steelDark);
+  for(let y=.55;y<height*.74;y+=.42)pipe(g,[-radius*.76,y,radius*.74],[radius*.76,y,radius*.74],.025,M.yellow);
+  pipe(g,[-radius,.85,0],[-radius-1.1,.85,0],.085,M.pipe);
+  pipe(g,[radius,.55,0],[radius+1.0,.55,0],.075,M.gas);
+  cyl(g,[radius+1.0,.55,0],.14,.14,.20,M.red,16).rotation.z=Math.PI/2;
+  pipe(g,[0,.18,0],[0,-.22,0],.055,M.blue);
+  return g;
+}
+function addPipeRack(parent,x1,x2,z,y=3.6){
+  const g=new THREE.Group();parent.add(g);
+  for(let x=x1;x<=x2+.01;x+=5){
+    box(g,[x,y*.46,z],[.18,y*.92,.18],M.steelDark);
+    box(g,[x,y-.10,z],[.55,.16,2.0],M.steel);
+    box(g,[x,y-.22,z],[1.25,.10,2.25],M.steelDark);
+  }
+  for(const zz of [-.72,0,.72])pipe(g,[x1,y+.14,z+zz],[x2,y+.14,z+zz],zz===0?.09:.065,zz===0?M.gas:M.pipe);
+  return g;
+}
+function addCoolingTowerFallback(parent,x,z,scale=1){
+  const g=new THREE.Group();g.position.set(x,-.65,z);g.scale.setScalar(scale);parent.add(g);
+  const profile=[new THREE.Vector2(2.55,0),new THREE.Vector2(2.75,.35),new THREE.Vector2(2.88,1.1),new THREE.Vector2(2.62,2.0),new THREE.Vector2(2.05,3.0),new THREE.Vector2(1.85,4.05),new THREE.Vector2(1.92,4.7),new THREE.Vector2(2.08,5.0)];
+  mesh(g,new THREE.LatheGeometry(profile,32),M.concrete,[0,0,0]);
+  cyl(g,[0,5.0,0],2.12,2.12,.18,M.steelDark,32);
+  const band=mesh(g,new THREE.TorusGeometry(2.08,.10,8,32),M.red,[0,4.72,0]);band.rotation.x=Math.PI/2;
+  cyl(g,[0,.18,0],2.9,2.9,.35,M.water,32);
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    pipe(g,[Math.cos(a)*2.5,.35,Math.sin(a)*2.5],[Math.cos(a)*2.5,1.05,Math.sin(a)*2.5],.055,M.steel);
+  }
+  return g;
+}
+function addSiloFallback(parent,x,z,scale=1){
+  const g=new THREE.Group();g.position.set(x,-.65,z);g.scale.setScalar(scale);parent.add(g);
+  cyl(g,[0,2.1,0],1.65,1.65,4.2,M.steel,28);
+  sphere(g,[0,4.2,0],[1.65,.55,1.65],M.white,20);
+  cyl(g,[0,4.85,0],.18,.18,.65,M.steelDark,14);
+  pipe(g,[0,5.1,0],[.55,5.55,0],.065,M.pipe);
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;box(g,[Math.cos(a)*1.72,1.9,Math.sin(a)*1.72],[.055,3.8,.055],M.steelDark);}
+  return g;
+}
+function addFactoryFallback(parent,x,z,scale=1){
+  const g=new THREE.Group();g.position.set(x,-.65,z);g.scale.setScalar(scale);parent.add(g);
+  box(g,[0,3.2,0],[15,6.4,8],M.red);
+  box(g,[0,6.55,0],[15.8,.32,8.7],M.steelDark);
+  for(let xw=-5;xw<=5;xw+=2.5)box(g,[xw,3.3,4.05],[1.35,3.4,.07],M.glass,false);
+  box(g,[0,1.3,4.1],[3,2.6,.2],M.dark);
+  for(const xw of [-5.2,5.2]){
+    box(g,[xw,7.25,-2.2],[.65,1.35,.65],M.steelDark);
+    cyl(g,[xw,8.5,-2.2],.34,.34,2.0,M.red,16);
+    cyl(g,[xw,9.55,-2.2],.40,.40,.18,M.white,16);
+  }
+  return g;
+}
+function addLandfillYard(){
+  box(env,[-39,-.35,0],[18,.7,16],M.concrete,false);
+  box(env,[-39,.015,0],[17.4,.08,15.4],M.grass2,false);
+  box(env,[-39,.10,8.15],[18,.18,.28],M.curb,false);
+  box(env,[-39,.10,-8.15],[18,.18,.28],M.curb,false);
+  for(let x=-47.5;x<=-30.5;x+=3.4){
+    for(const z of [-8,8]){
+      cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
+      if(x<-30.5)pipe(env,[x,.35,z],[Math.min(-30.5,x+3.4),.35,z],.025,M.steel);
+    }
+  }
+  for(let z=-8;z<=8;z+=3.2)for(const x of [-47.5,-30.5])cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
+  box(env,[-43,-.56,10.8],[14,.12,3.2],M.road,false);
+  for(let x=-49;x<=-38;x+=3.5)box(env,[x,-.485,10.8],[1.8,.025,.09],M.line,false);
+  box(env,[-39,.18,-7.95],[3.6,.20,.25],M.yellow,false);
+  label(env,'LANDFILL · GAS WELL FIELD',[-39,5.8,0]);
+}
+function addIndustrialYard(){
+  box(env,[33,-.35,1],[23,.7,22],M.concrete,false);
+  box(env,[33,.015,1],[22.4,.08,21.4],M.curb,false);
+  const tankSpecs=[[25,-6,1.75,5.0,0],[31,-6,1.75,5.4,1],[37,-6,1.75,4.6,2],[25,3.7,1.75,4.8,1],[31,3.7,1.75,5.1,2],[37,3.7,1.75,4.7,0]];
+  tankSpecs.forEach(t=>addStorageTank(env,t[0],t[1],t[2],t[3],t[4]));
+  addPipeRack(env,22,44,-1.0,3.5);addPipeRack(env,22,44,8.2,3.0);
+  for(const x of [23.5,29.5,35.5,41.5]){
+    box(env,[x,-.15,11.0],[2.2,.9,1.5],M.steelDark);
+    box(env,[x,.42,11.0],[1.35,.22,.95],M.blue);
+    cyl(env,[x,.48,10.45],.34,.34,.36,M.yellow,18);
+  }
+  const utility=new THREE.Group();utility.position.set(44,-.65,2);env.add(utility);
+  box(utility,[0,1.15,0],[4.8,2.3,4.0],M.white);
+  box(utility,[0,2.38,0],[5.1,.18,4.3],M.steelDark);
+  for(let i=0;i<6;i++)box(utility,[-1.8+i*.72,1.12,2.02],[.35,1.45,.08],M.glass,false);
+  for(let i=0;i<4;i++)pipe(utility,[-2.1+i*1.4,2.6,-1.2],[-2.1+i*1.4,3.4,-1.2],.055,M.power);
+  label(utility,'UTILITIES / SWITCHGEAR',[0,3.0,0]);
+}
+
 function buildLandfill(){
   const c=makeComponent('landfill','พื้นที่ฝังกลบและบ่อรวบรวมก๊าซ','GAS COLLECTION',
     'ขยะอินทรีย์ภายในหลุมฝังกลบย่อยสลายภายใต้สภาวะไร้ออกซิเจน เกิดก๊าซชีวภาพซึ่งมีมีเทนและคาร์บอนไดออกไซด์เป็นองค์ประกอบหลัก',
     'บ่อก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาเพื่อดูดรวบรวมก๊าซเข้าสู่ท่อ Header โดยมีชั้นคลุมหลุมและระบบควบคุมการรั่วซึม',
-    {a:'250',b:'52'},[-13,0,-3]);
+    {a:'250',b:'52'},[-39,0,0]);
   const cap=part(c,'cover','ชั้นคลุมหลุมและมวลขยะ','ชั้นคลุมดิน/วัสดุคลุมและมวลขยะภายในหลุม เป็นบริเวณที่เกิดการย่อยสลายแบบไม่ใช้ออกซิเจน',[-.8,.25,0]);
   const mound=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(5.7,2.45,4.7);
   const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.58,0]);grassCap.scale.set(5.5,2.35,4.5);
-  // visible cutaway layers at front edge
-  for(let i=0;i<4;i++){
-    const layer=mesh(cap.group,new THREE.TorusGeometry(3.6-i*.45,.075,8,48,Math.PI),i%2?M.soil:M.grass,[-.5,.85+i*.25,4.0]);
-    layer.rotation.x=Math.PI/2;layer.scale.set(1.35,.65,1);
+  for(let i=0;i<3;i++){
+    box(cap.group,[-.5,.58+i*.34,4.18],[6.8,.22,.22],i===0?M.soil:(i===1?M.dark:M.grass2));
   }
+
   const wells=part(c,'wells','บ่อรวบรวมก๊าซแนวดิ่ง','ท่อบ่อก๊าซเจาะลงในมวลขยะ มีช่องรับก๊าซและท่อแนวดิ่งต่อขึ้นสู่ Header',[-.2,0,0]);
   for(let i=0;i<7;i++){
     const x=-4.2+(i%4)*2.45,z=-2.4+Math.floor(i/4)*2.6;
@@ -843,8 +957,8 @@ function addWorkerNPCs(){
 
 // Build the site and all functional equipment
 addGround();addRoadsAndCity();createTraffic();addPlantFoundation();
-buildLandfill();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
-addFacilityHall();addWorkerNPCs();loadWorldAssets();
+buildLandfill();addLandfillYard();buildPipeNetwork();buildBlower();buildTreatment();buildFlare();buildEngine();buildTransformer();
+addFacilityHall();addIndustrialYard();addWorkerNPCs();loadWorldAssets();
 // Make the seven process units more legible without changing their floor positions.
 components.forEach(component=>component.group.scale.setScalar(1.12));
 playerAvatar=createHumanoid({player:true,bodyMat:M.white,accentMat:M.power});
@@ -867,7 +981,7 @@ for(const x of [-17,-10,-3,4,11,18]){
 
 // Process flow pipes and particle streams
 // Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
-const gasRoute=tube(flowGroup,[[-8.3,3.25,-5.4],[-8.3,3.0,-3.7],[-8.3,2.35,-1.2],[-8.4,1.7,1.0],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
+const gasRoute=tube(flowGroup,[[-34,3.25,1.2],[-30,3.25,1.2],[-26,3.0,1.2],[-22,2.35,1.2],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
 // A branch from the gas header feeds the safety flare when gas cannot be used by the genset.
 const flareRoute=tube(flowGroup,[[.15,1.7,3.1],[.75,2.5,1.7],[2.5,2.8,-1.4],[5.0,2.8,-4.0],[8.1,1.9,-6.4],[10.0,.8,-7.0]],.075,M.red);
 // Generator output cable tray connects physically to the transformer bay.
@@ -889,21 +1003,21 @@ for(const c of components){
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
 function walkForwardVector(){
-  // Local +Z is the avatar's forward direction; camera pose uses the matching yaw.
-  return new THREE.Vector3(Math.sin(walkYaw),0,Math.cos(walkYaw)).normalize();
+  return new THREE.Vector3(0,0,1).applyQuaternion(playerAvatar.root.quaternion).setY(0).normalize();
+}
+function walkRightVector(){
+  return new THREE.Vector3(1,0,0).applyQuaternion(playerAvatar.root.quaternion).setY(0).normalize();
 }
 function getWalkCameraPose(){
+  playerAvatar.root.rotation.y=walkYaw;
   const root=playerAvatar.root.position;
   const forward=walkForwardVector();
-  const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
+  const right=walkRightVector();
   const looker=new THREE.PerspectiveCamera();
   if(walkView==='first'){
     const position=root.clone().add(v(0,1.72,0));
-    const direction=new THREE.Vector3(
-      Math.sin(walkYaw)*Math.cos(walkPitch),
-      Math.sin(walkPitch),
-      Math.cos(walkYaw)*Math.cos(walkPitch)
-    );
+    const direction=forward.clone().multiplyScalar(Math.cos(walkPitch));
+    direction.y=Math.sin(walkPitch);
     looker.position.copy(position);
     looker.lookAt(position.clone().add(direction));
     return {position,quaternion:looker.quaternion.clone()};
@@ -948,7 +1062,7 @@ function enterWalkMode(){
   if(walkMode)return;
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
-  walkYaw=0;walkPitch=.02;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
+  walkYaw=Math.PI;walkPitch=.02;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
   walkView='third';
   playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
@@ -993,7 +1107,7 @@ function moveWalkPlayer(dt,time){
   const speed=sprint?6.5:4.0;
   if(moving){
     const forward=walkForwardVector();
-    const right=new THREE.Vector3(Math.cos(walkYaw),0,-Math.sin(walkYaw));
+    const right=walkRightVector();
     const dx=(forward.x*forwardInput+right.x*sideInput)/length*speed*dt;
     const dz=(forward.z*forwardInput+right.z*sideInput)/length*speed*dt;
     const nx=playerAvatar.root.position.x+dx;
@@ -1245,9 +1359,9 @@ function exitExploded(){
 }
 function setLabels(on){labelsOn=on;labelObjects.forEach(o=>o.element.style.display=on?'block':'none');document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));}
 function setView(which){
-  if(which==='top'){camera.position.set(0,65,.1);controls.target.set(0,0,0);}
-  else if(which==='side'){camera.position.set(0,16,68);controls.target.set(0,1,0);}
-  else{camera.position.set(29,25,32);controls.target.set(0,1.0,0);}
+  if(which==='top'){camera.position.set(0,105,.1);controls.target.set(0,0,0);}
+  else if(which==='side'){camera.position.set(0,32,105);controls.target.set(0,1,0);}
+  else{camera.position.set(70,58,72);controls.target.set(0,.5,0);}
   controls.update();
 }
 function nextTour(){
