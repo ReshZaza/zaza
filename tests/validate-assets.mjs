@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-15") || !html.includes("style.css?v=20261214-15")) throw new Error('Cache-busted assets are missing.');
+if (!html.includes("app.js?v=20261214-16") || !html.includes("style.css?v=20261214-16")) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=walkView==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("component.group.scale.setScalar(1.12)")) throw new Error('Larger process models are missing.');
@@ -47,6 +47,8 @@ if (!app.includes("function setExplodedPartTargets(c,spread=1)") || !app.include
 for (const required of ['process-tour-card','tourPhaseLabel','tourStepCount','tourTitle','tourDescription','tourPartLabel','tourPartTitle','tourPartDescription']) if (!html.includes('id="'+required+'"')) throw new Error('Missing process-tour explanation element: '+required);
 if (!app.includes("setExplodedPartTargets(s.step.component,1.08)") || !app.includes("กำลังอธิบายชิ้นส่วน")) throw new Error('Process walkthrough must separate and explain machine parts in sequence.');
 if (!app.includes("const coupling=part(c,'coupling'") || !app.includes("const casing=part(c,'casing'")) throw new Error('Drive coupling and aligned blower casing corrections are missing.');
+if (!app.includes("spinPart?.group.rotateX(dt*1.7)") || !app.includes("spinPart?.group.rotateX(dt*1.2)")) throw new Error('Blower and generator rotors must animate around the corrected shaft axis.');
+if (!app.includes("const endCap=cyl(alternator.group,[.88,.55,0]") || !app.includes("const rib=box(alternator.group,[0,.55+Math.cos(a)*.77,Math.sin(a)*.77]")) throw new Error('Generator end-cap and radial housing fins must align with its shaft axis.');
 
 if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
 if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
