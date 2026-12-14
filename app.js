@@ -721,10 +721,72 @@ function buildLandfill(){
     'บ่อก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาเพื่อดูดรวบรวมก๊าซเข้าสู่ท่อ Header โดยมีชั้นคลุมหลุมและระบบควบคุมการรั่วซึม',
     {a:'250',b:'52'},[-39,0,0]);
   const cap=part(c,'cover','ชั้นคลุมหลุมและมวลขยะ','ชั้นคลุมดิน/วัสดุคลุมและมวลขยะภายในหลุม เป็นบริเวณที่เกิดการย่อยสลายแบบไม่ใช้ออกซิเจน',[-.8,.25,0]);
-  const mound=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(5.7,2.45,4.7);
-  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.58,0]);grassCap.scale.set(5.5,2.35,4.5);
+  const mound=mesh(cap.group,new THREE.SphereGeometry(1,48,28,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(5.7,2.45,4.7);
+  // Keep a smaller patch of cover soil/grass on the crown so most of the slope reads as exposed waste.
+  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.62,0]);grassCap.scale.set(3.35,1.82,2.72);
   for(let i=0;i<3;i++){
     box(cap.group,[-.5,.58+i*.34,4.18],[6.8,.22,.22],i===0?M.soil:(i===1?M.dark:M.grass2));
+  }
+
+  // Mixed municipal solid waste is scattered over the exposed landfill slope.
+  const wasteBagMats=['#26343a','#344a43','#43535b','#6b5945','#34383d'].map(color=>mat(color,.02,.96));
+  const cardboardMat=mat('#9a7550',0,.96),paperMat=mat('#c2b69b',0,.98);
+  const plasticMat=mat('#4e8691',.05,.48),scrapMat=mat('#717b7a',.58,.72);
+  const bagPositions=[];
+  for(let i=0;i<26;i++){
+    const angle=(i*2.3999632297)+.22;
+    const radius=.68+(i%5)*.052;
+    const nx=Math.cos(angle)*radius,nz=Math.sin(angle)*radius;
+    const x=-.5+nx*5.7,z=nz*4.7;
+    const surfaceY=1.4+2.45*Math.sqrt(Math.max(.025,1-radius*radius));
+    bagPositions.push({x,y:surfaceY,z,angle,index:i});
+  }
+  bagPositions.forEach(({x,y,z,angle,index:i})=>{
+    const item=new THREE.Group();
+    item.position.set(x,y+.015,z);
+    item.rotation.y=angle*.72+(i%3)*.42;
+    const kind=i%6;
+    if(kind===0||kind===3){
+      const color=wasteBagMats[i%wasteBagMats.length];
+      sphere(item,[0,.17,0],[.34+(i%3)*.045,.22,.28],color,16);
+      sphere(item,[.02,.32,-.015],[.13,.10,.14],color,12);
+      cyl(item,[.02,.405,-.015],.045,.06,.12,M.yellow,8);
+      for(let n=0;n<3;n++)sphere(item,[-.20+n*.18,.055,.12],[.07,.035,.07],color,8);
+    }else if(kind===1){
+      box(item,[0,.18,0],[.58,.34,.48],cardboardMat);
+      box(item,[-.18,.365,0],[.24,.035,.48],M.soil).rotation.z=-.18;
+      box(item,[.18,.365,0],[.24,.035,.48],cardboardMat).rotation.z=.22;
+      box(item,[0,.24,.248],[.22,.16,.015],paperMat,false);
+    }else if(kind===2){
+      const bottle=cyl(item,[0,.12,0],.105,.14,.48,plasticMat,12);bottle.rotation.z=Math.PI/2;
+      const neck=cyl(item,[.27,.12,0],.055,.075,.12,plasticMat,10);neck.rotation.z=Math.PI/2;
+      const cap=cyl(item,[.345,.12,0],.06,.06,.07,M.yellow,10);cap.rotation.z=Math.PI/2;
+    }else if(kind===4){
+      const tyre=mesh(item,new THREE.TorusGeometry(.25,.09,8,20),M.dark,[0,.13,0]);tyre.rotation.x=Math.PI/2;tyre.rotation.z=.22;
+      const hub=cyl(item,[0,.13,0],.14,.14,.08,scrapMat,16);hub.rotation.x=Math.PI/2;
+    }else{
+      const scrap=mesh(item,new THREE.DodecahedronGeometry(.24,0),i%2?paperMat:scrapMat,[0,.14,0]);
+      scrap.scale.set(1.45,.55,.82);scrap.rotation.set(.25,angle,.42);
+      box(item,[.18,.04,-.12],[.38,.07,.13],cardboardMat).rotation.z=-.26;
+    }
+    cap.group.add(item);
+  });
+  // A loose windrow of bags, broken packaging and paper at the toe of the slope.
+  for(let i=0;i<13;i++){
+    const x=-3.0+(i%7)*.86,z=4.25+Math.floor(i/7)*.52;
+    const item=new THREE.Group();item.position.set(x,.06+(i%3)*.025,z);item.rotation.y=i*.81;
+    if(i%3===0){
+      const color=wasteBagMats[i%wasteBagMats.length];
+      sphere(item,[0,.18,0],[.35,.22,.29],color,16);
+      sphere(item,[.03,.32,.02],[.12,.10,.13],color,12);
+    }else if(i%3===1){
+      box(item,[0,.18,0],[.52,.34,.42],cardboardMat);
+      box(item,[0,.365,.02],[.50,.035,.18],paperMat,false);
+    }else{
+      const paper=mesh(item,new THREE.DodecahedronGeometry(.22,0),paperMat,[0,.12,0]);paper.scale.set(1.4,.45,.9);
+      const bottle=cyl(item,[.18,.11,.12],.08,.10,.34,plasticMat,12);bottle.rotation.z=1.15;
+    }
+    cap.group.add(item);
   }
 
   const wells=part(c,'wells','บ่อรวบรวมก๊าซแนวดิ่ง','ท่อบ่อก๊าซเจาะลงในมวลขยะ มีช่องรับก๊าซและท่อแนวดิ่งต่อขึ้นสู่ Header',[-.2,0,0]);
