@@ -129,7 +129,7 @@ function addGround(){
   }
 }
 function addTree(parent,x,z,s=1){
-  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);parent.add(g);
+  const g=new THREE.Group();g.position.set(x,-.65,z);g.scale.setScalar(s);parent.add(g);
   cyl(g,[0,.9,0],.18,.24,1.8,M.bark,10);
   sphere(g,[0,2.05,0],[1.15,1.45,1.05],M.foliage,18);
   sphere(g,[-.48,2.35,.1],[.72,.92,.7],M.foliage2,16);
@@ -137,11 +137,11 @@ function addTree(parent,x,z,s=1){
   return g;
 }
 function addBush(parent,x,z,s=1){
-  sphere(parent,[x,.48*s,z],[.72*s,.52*s,.62*s],M.foliage2,14);
-  sphere(parent,[x+.32*s,.52*s,z-.2*s],[.5*s,.43*s,.5*s],M.foliage,14);
+  sphere(parent,[x,-.65+.48*s,z],[.72*s,.52*s,.62*s],M.foliage2,14);
+  sphere(parent,[x+.32*s,-.65+.52*s,z-.2*s],[.5*s,.43*s,.5*s],M.foliage,14);
 }
 function addBuilding(x,z,w,d,h,seed){
-  const g=new THREE.Group();g.position.set(x,0,z);env.add(g);
+  const g=new THREE.Group();g.position.set(x,-.65,z);env.add(g);
   const colors=['#aeb9b7','#d1c7ae','#aab9c0','#b7b4a7','#839ba3','#d9d5c7'];
   const wall=mat(colors[seed%colors.length],.08,.83);
   box(g,[0,h/2,0],[w,h,d],wall);
@@ -163,7 +163,7 @@ function addBuilding(x,z,w,d,h,seed){
   return g;
 }
 function addStreetLamp(parent,x,z){
-  const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+  const g=new THREE.Group();g.position.set(x,-.49,z);parent.add(g);
   cyl(g,[0,2.1,0],.055,.075,4.2,M.steelDark,10);
   pipe(g,[0,4,0],[.65,4.35,0],.045,M.steelDark);
   sphere(g,[.68,4.29,0],[.22,.09,.18],M.window,12);
@@ -736,7 +736,7 @@ function animate(){
     carActors.forEach(a=>{
       const u=(t*a.speed+a.offset)%1;
       const point=a.curve.getPointAt(u),tangent=a.curve.getTangentAt(u);
-      a.group.position.set(point.x,.08,point.z);
+      a.group.position.set(point.x,-.49,point.z);
       a.group.rotation.y=Math.atan2(tangent.x,tangent.z);
     });
     components.find(c=>c.id==='blower')?.spinPart?.group.rotateY(dt*1.7);
