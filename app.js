@@ -505,7 +505,12 @@ function addPipeRack(parent,x1,x2,z,y=3.6){
     box(g,[x,y-.22,z],[1.25,.10,2.25],M.steelDark);
   }
   for(const zz of [-.72,0,.72]){
-    pipe(g,[x1,y+.14,z+zz],[x2,y+.14,z+zz],zz===0?.09:.065,zz===0?M.gas:M.pipe);
+    const radius=zz===0?.09:.065;
+    pipe(g,[x1,y+.14,z+zz],[x2,y+.14,z+zz],radius,zz===0?M.gas:M.pipe);
+    for(const endX of [x1,x2]){
+      const endCap=cyl(g,[endX,y+.14,z+zz],radius*1.42,radius*1.42,.12,M.steelDark,16);
+      endCap.rotation.z=Math.PI/2;
+    }
     for(let x=x1+2.5;x<x2;x+=5){
       const clamp=mesh(g,new THREE.TorusGeometry(zz===0?.12:.095,.025,6,18),M.steelDark,[x,y+.14,z+zz]);
       clamp.rotation.x=Math.PI/2;
@@ -734,7 +739,11 @@ function addEquipmentMicroDetails(){
   const engine=components.find(c=>c.id==='engine'),block=engine?.parts.find(p=>p.id==='block');
   if(block){
     for(let i=0;i<6;i++){const x=-1.15+i*.46;for(const z of [-.85,.35])cyl(block.group,[x,1.18,z],.055,.055,.045,M.yellow,8);}
-    for(const x of [-1.0,1.0])pipe(block.group,[x,.05,1.02],[x,.48,1.02],.065,M.blue);
+    for(const x of [-1.0,1.0]){
+      pipe(block.group,[x,.05,1.02],[x,.48,1.02],.065,M.blue);
+      const serviceCap=cyl(block.group,[x,.48,1.02],.105,.105,.10,M.steel,14);
+      serviceCap.rotation.z=Math.PI/2;
+    }
   }
   const radiator=engine?.parts.find(p=>p.id==='radiator');
   if(radiator){
@@ -912,7 +921,10 @@ function buildPipeNetwork(){
     {a:'250',b:'4.5'},[-6.2,0,3.4]);
   const main=part(c,'main','ท่อเมนก๊าซ','ท่อเมนรับก๊าซจาก Header แล้วส่งต่อไปยัง Blower และชุดปรับปรุงคุณภาพ',[-.2,.8,0]);
   pipe(main.group,[-2,.9,0],[2.1,.9,0],.14,M.pipe);
-  for(const x of [-1.5,-.3,1.0])cyl(main.group,[x,.9,0],.2,.2,.12,M.steel).rotation.z=Math.PI/2;
+  for(const x of [-2.0,-1.5,-.3,1.0,2.1]){
+    const flange=cyl(main.group,[x,.9,0],x===-2.0||x===2.1?.23:.2,x===-2.0||x===2.1?.23:.2,.12,M.steel,20);
+    flange.rotation.z=Math.PI/2;
+  }
   const valve=part(c,'valve','วาล์วควบคุมและหน้าแปลน','วาล์วใช้แยกส่วนหรือปรับการไหล ข้อต่อหน้าแปลนช่วยให้ถอดอุปกรณ์เพื่อซ่อมบำรุงได้',[-.1,0,0]);
   cyl(valve.group,[0,.9,0],.28,.28,.42,M.red,20).rotation.z=Math.PI/2;
   pipe(valve.group,[0,1.1,0],[0,1.75,0],.07,M.steel);
@@ -922,6 +934,7 @@ function buildPipeNetwork(){
   cyl(drain.group,[0,.55,0],.36,.36,.9,M.tank,22);
   cyl(drain.group,[0,1.04,0],.18,.18,.12,M.steel);
   pipe(drain.group,[0,.1,0],[0,-.25,0],.055,M.blue);
+  cyl(drain.group,[0,-.25,0],.085,.085,.10,M.steelDark,14);
   const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,-.8]);
   for(const x of [-1.2,0,1.2]){box(support.group,[x,.34,0],[.16,.68,.16],M.steel);box(support.group,[x,.7,0],[.54,.12,.46],M.steel);}
   finishComponent(c,'02  GAS PIPEWORK',[0,2.6,0]);return c;
@@ -970,7 +983,7 @@ function buildTreatment(){
   pipe(knockout.group,[0,0,0],[0,-.45,0],.07,M.blue);
   pipe(knockout.group,[-1.15,.90,0],[-.58,.90,0],.075,M.gas);
   pipe(knockout.group,[.58,.90,0],[1.15,.90,0],.075,M.gas);
-  for(const x of [-1.15,1.15]){
+  for(const x of [-1.15,1.08]){
     const flange=cyl(knockout.group,[x,.90,0],.145,.145,.12,M.steel,18);flange.rotation.z=Math.PI/2;
   }
   const filter=part(c,'filter','ถังกรองก๊าซ','ไส้กรองและชั้นกรองช่วยลดฝุ่นหรือสารปนเปื้อนตามข้อกำหนดของเครื่องยนต์',[0,1.0,0]);
@@ -980,7 +993,7 @@ function buildTreatment(){
   for(let i=0;i<4;i++)box(filter.group,[0,.38+i*.31,.49],[.36,.08,.04],M.blue);
   pipe(filter.group,[-.85,.95,0],[-.51,.95,0],.075,M.gas);
   pipe(filter.group,[.51,.95,0],[1.05,.95,0],.075,M.gas);
-  for(const x of [-.85,1.05]){
+  for(const x of [-.78,.98]){
     const flange=cyl(filter.group,[x,.95,0],.14,.14,.12,M.steel,18);flange.rotation.z=Math.PI/2;
   }
   pipe(filter.group,[0,-.04,0],[0,-.35,0],.045,M.blue);
@@ -990,7 +1003,7 @@ function buildTreatment(){
   cyl(cooler.group,[0,1.45,-.2],.32,.32,.16,M.steel,24);
   pipe(cooler.group,[-.95,1.10,0],[-.525,1.10,0],.065,M.gas);
   pipe(cooler.group,[.525,1.10,0],[1.0,1.10,0],.065,M.gas);
-  for(const x of [-.95,1.0]){
+  for(const x of [-.88,1.0]){
     const flange=cyl(cooler.group,[x,1.10,0],.13,.13,.11,M.steel,18);flange.rotation.z=Math.PI/2;
   }
   pipe(cooler.group,[0,-.025,0],[0,-.35,0],.045,M.blue);
@@ -998,6 +1011,13 @@ function buildTreatment(){
   cyl(drain.group,[0,.4,0],.28,.28,.72,M.blue,24);
   cyl(drain.group,[0,.8,0],.19,.19,.12,M.steel);
   pipe(drain.group,[0,.8,0],[0,1.12,0],.055,M.blue);
+  // Three side ports receive KO, filter and cooler condensate returns independently.
+  pipe(drain.group,[-.55,.4,0],[-.28,.4,0],.045,M.blue);
+  pipe(drain.group,[0,.4,.55],[0,.4,.28],.04,M.blue);
+  pipe(drain.group,[.55,.4,0],[.28,.4,0],.04,M.blue);
+  for(const [x,z,r] of [[-.55,0,.085],[0,.55,.08],[.55,0,.08]]){
+    const flange=cyl(drain.group,[x,.4,z],r,r,.10,M.steel,14);flange.rotation.z=z!==0?0:Math.PI/2;
+  }
   pipe(drain.group,[0,.1,0],[0,-.2,0],.045,M.pipe);
   const manifold=part(c,'manifold','จุดเก็บตัวอย่างและวาล์วระบายอากาศ','ท่อ Sampling ต่อจากส่วนบนของถังกรอง พร้อมวาล์วและปลายปิดสำหรับตรวจสอบคุณภาพก๊าซ',[0,1.0,0]);
   pipe(manifold.group,[0,1.82,0],[0,2.48,0],.055,M.pipe);
@@ -1409,6 +1429,7 @@ function addFacilityHall(){
     }
     const fuel=part(engine,'gas-manifold','ท่อร่วมจ่ายก๊าซและหัวฉีด','ท่อ Manifold กระจายก๊าซเชื้อเพลิงไปยังแต่ละกระบอกสูบ พร้อมจุดต่อหัวฉีด/วาล์วควบคุมตามแนวคิดเครื่องยนต์ก๊าซ',[-1,1,0]);
     pipe(fuel.group,[-1.35,1.75,.65],[1.35,1.75,.65],.075,M.pipe);
+    const fuelFlange=cyl(fuel.group,[-1.35,1.75,.65],.14,.14,.12,M.steel,18);fuelFlange.rotation.z=Math.PI/2;
     for(let i=0;i<6;i++){
       const x=-1.15+i*.46;
       pipe(fuel.group,[x,1.75,.65],[x,1.25,.65],.045,M.gas);
@@ -1502,13 +1523,13 @@ const powerRoute=tube(flowGroup,[
 
 // Condensate drains: all three low-point drains converge on the treatment drain vessel.
 const knockoutDrainRoute=tube(flowGroup,[
-  [2.0,.6,3.2],[2.45,.48,3.55],[3.15,.38,3.95],[4.1,.9,4.45]
+  [2.0,.6,3.2],[2.35,.52,3.55],[2.95,.48,4.05],[3.55,.5,4.45]
 ],.045,M.blue);
 const filterDrainRoute=tube(flowGroup,[
-  [4.0,.65,3.2],[4.0,.45,3.62],[4.1,.9,4.45]
+  [4.0,.65,3.2],[4.05,.52,3.8],[4.1,.5,4.9]
 ],.04,M.blue);
 const coolerDrainRoute=tube(flowGroup,[
-  [6.0,.5,3.2],[5.55,.36,3.65],[4.85,.48,4.15],[4.1,.9,4.45]
+  [6.0,.5,3.2],[5.55,.48,3.6],[5.15,.5,4.05],[4.65,.5,4.45]
 ],.04,M.blue);
 
 function particle(curve,color,speed,offset,r=.085){
