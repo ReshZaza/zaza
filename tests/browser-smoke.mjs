@@ -51,6 +51,13 @@ try {
   assert.ok(portAuditMessage, 'Runtime equipment-port bounds audit must execute');
   assert.deepEqual(portWarnings, [], 'No pipe endpoint may be outside its host equipment bounds');
 
+  await page.locator('[data-tab="instrumentation"]').click();
+  assert.equal(await page.locator('[data-instrument]').count(), 6,
+    'Six tagged instruments and control devices must be listed');
+  await page.locator('[data-instrument="PT-101"]').click();
+  assert.match(await page.locator('#instrumentDetailTag').textContent(), /PT-101/,
+    'Selecting an instrument must show its tag detail');
+
   await page.locator('[data-tab="simulator"]').click();
   const grossBefore = Number((await page.locator('#powerOutput').textContent())?.replaceAll(',', ''));
   const netBefore = Number((await page.locator('#netPowerOutput').textContent())?.replaceAll(',', ''));
@@ -95,9 +102,51 @@ try {
   assert.match(await page.locator('#energyBalanceNote').textContent(), /สูงกว่ากำลังผลิตรวม/,
     'Energy balance note must expose auxiliary-demand deficit');
 
+  await page.locator('[data-tab="instrumentation"]').click();
+  await page.locator('[data-tab="simulator"]').click();
+  await page.locator('#pressureInput').evaluate(el => {
+    el.value = '10'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#gasTempInput').evaluate(el => {
+    el.value = '43'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#condensateInput').evaluate(el => {
+    el.value = '96'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#coolantTempInput').evaluate(el => {
+    el.value = '105'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#flareInput').evaluate(el => {
+    el.value = '25'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('[data-tab="instrumentation"]').click();
+  assert.match(await page.locator('#instrumentSystemState').textContent(), /CRITICAL/,
+    'Critical instrument readings must raise the plant alarm state');
+  assert.equal(await page.locator('#instrumentAlarmCount').textContent(), '4',
+    'Pressure, gas temperature, condensate level and coolant temperature must raise four alarms');
+  assert.match(await page.locator('#alarmList').textContent(), /PT-101/);
+  assert.match(await page.locator('#alarmList').textContent(), /TT-101/);
+  assert.match(await page.locator('#alarmList').textContent(), /LT-101/);
+  assert.match(await page.locator('#alarmList').textContent(), /TT-201/);
+  const valveCard=page.locator('[data-instrument="CV-101"]');
+  assert.match(await valveCard.textContent(), /50\s*%/,
+    'Control-valve feedback must follow the flare split setting');
+
+  await page.locator('[data-tab="simulator"]').click();
   await page.locator('[data-action="reset-sim"]').click();
   assert.equal(await page.locator('#auxPowerInput').inputValue(), '35',
     'Reset must restore auxiliary demand default');
+  assert.equal(await page.locator('#gasTempInput').inputValue(), '25',
+    'Reset must restore gas-temperature simulation default');
+  assert.equal(await page.locator('#condensateInput').inputValue(), '34',
+    'Reset must restore condensate-level simulation default');
+  assert.equal(await page.locator('#coolantTempInput').inputValue(), '88',
+    'Reset must restore coolant-temperature simulation default');
+  await page.locator('[data-tab="instrumentation"]').click();
+  assert.equal(await page.locator('#instrumentAlarmCount').textContent(), '0',
+    'Reset must clear all simulated instrument alarms');
+  assert.match(await page.locator('#instrumentSystemState').textContent(), /ALL INSTRUMENTS NORMAL/,
+    'All instruments must return to the normal state after reset');
   assert.ok(Number((await page.locator('#fuelEnergyOutput').textContent())?.replaceAll(',', '')) > 0,
     'Reset must restore a valid fuel-energy result');
 
