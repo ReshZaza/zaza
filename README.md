@@ -33,9 +33,13 @@
 - ความดันก๊าซ (kPa)
 - ประสิทธิภาพเครื่องยนต์ (%)
 - สัดส่วนก๊าซที่ส่งไป Flare (%)
+- กำลังไฟฟ้าที่ใช้ภายในโรงงาน (Auxiliary Power, kW)
 
 คำนวณกำลังไฟฟ้าโดยประมาณด้วยสมการ:
-`Power (kW) = Gas to Engine (Nm³/h) × CH₄ fraction × 9.94 (kWh/Nm³) × Electrical efficiency`
+`Gross Power (kW) = Gas to Engine (Nm³/h) × CH₄ fraction × 9.94 (kWh/Nm³) × Electrical efficiency`
+`Net Power (kW) = max(0, Gross Power − Auxiliary Power)`
+
+ค่า Auxiliary Power เป็นค่าตั้งต้นที่ผู้ใช้ปรับได้เพื่อสาธิตการใช้ไฟฟ้าภายในโรงงาน ไม่ใช่ค่าที่อ่านจากอุปกรณ์จริง
 
 อนุภาคการไหลของก๊าซ/ก๊าซ Flare/ไฟฟ้า และค่าที่แสดงในแผงอุปกรณ์จะอัปเดตตามค่าจำลอง
 
