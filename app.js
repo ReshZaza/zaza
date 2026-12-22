@@ -13,7 +13,7 @@ scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
-camera.position.set(76, 84, 80);
+camera.position.set(82, 92, 88);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
@@ -35,7 +35,7 @@ controls.enableDamping=true;
 controls.dampingFactor=.055;
 controls.target.set(0,0.5,0);
 controls.minDistance=7;
-controls.maxDistance=190;
+controls.maxDistance=210;
 controls.maxPolarAngle=Math.PI*.47;
 
 scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
@@ -53,15 +53,15 @@ const mat=(color,metalness=.15,roughness=.7,emissive=null)=>new THREE.MeshStanda
   ...(emissive?{emissive:new THREE.Color(emissive),emissiveIntensity:.25}:{})
 });
 const M={
-  grass:mat('#789d61',0,.98),grass2:mat('#638851',0,.98),soil:mat('#76563d',0,.95),
-  concrete:mat('#969fa0',.15,.82),road:mat('#303b42',.05,.94),line:mat('#e9dfbc',0,.8),
-  curb:mat('#c0c5be',.05,.8),steel:mat('#879ba1',.68,.32),steelDark:mat('#3f525b',.62,.38),
+  grass:mat('#7fb65f',0,.98),grass2:mat('#6e9e4f',0,.98),soil:mat('#725039',0,.95),
+  concrete:mat('#b8c3c0',.10,.86),road:mat('#56636a',.03,.94),line:mat('#e9dfbc',0,.8),
+  curb:mat('#c0c5be',.05,.8),steel:mat('#91aab0',.58,.36),steelDark:mat('#536b73',.48,.42),
   white:mat('#d7e0dc',.25,.4),tank:mat('#c1ccca',.45,.3),pipe:mat('#d1a34d',.45,.35),
   gas:mat('#f0c46a',.25,.3,'#9a6616'),blue:mat('#518eae',.35,.38),green:mat('#438a68',.2,.48),
-  red:mat('#c96d50',.3,.4),yellow:mat('#e7b84d',.2,.38),dark:mat('#202d34',.3,.58),
+  red:mat('#c96d50',.3,.4),yellow:mat('#e7b84d',.2,.38),dark:mat('#34464c',.22,.62),
   power:mat('#68b9ee',.2,.3,'#1b6ca3'),glass:new THREE.MeshStandardMaterial({color:'#8fc4d2',metalness:.35,roughness:.18,transparent:true,opacity:.62}),
   window:new THREE.MeshStandardMaterial({color:'#f4d99b',emissive:'#8d6e32',emissiveIntensity:.22,roughness:.35}),
-  bark:mat('#6a4a34',0,.95),foliage:mat('#527f4a',0,.95),foliage2:mat('#719956',0,.95),
+  bark:mat('#765039',0,.95),foliage:mat('#579449',0,.95),foliage2:mat('#83b955',0,.95),
   water:new THREE.MeshStandardMaterial({color:'#6ea8b5',metalness:.15,roughness:.26,transparent:true,opacity:.85}),
   orange:mat('#e58a45',.18,.42),black:mat('#12191d',.1,.65)
 };
@@ -219,13 +219,14 @@ function addFlowerBed(parent,x,z,scale=1){
   }
 }
 
+
 const campusRoadPoints=[
-  [-42,-31],[-36,-34],[0,-34],[36,-34],[42,-31],[47,-24],
-  [47,24],[42,31],[36,34],[0,34],[-36,34],[-42,31],[-47,24],[-47,-24]
+  [-51,-43.5],[-58.5,-36],[-58.5,36],[-51,43.5],
+  [51,43.5],[58.5,36],[58.5,-36],[51,-43.5]
 ];
 function makeCampusRoadCurve(){
   return new THREE.CatmullRomCurve3(
-    campusRoadPoints.map(([x,z])=>v(x,0,z)),true,'centripetal',.22
+    campusRoadPoints.map(([x,z])=>v(x,0,z)),true,'centripetal',.18
   );
 }
 function addRoadRibbon(parent,curve,width,y,material,segments=280){
@@ -233,8 +234,8 @@ function addRoadRibbon(parent,curve,width,y,material,segments=280){
   for(let i=0;i<=segments;i++){
     const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
     const sideX=tan.z,sideZ=-tan.x,half=width*.5;
-    positions.push(p.x+sideX*half,y,p.z+sideZ*half);
-    positions.push(p.x-sideX*half,y,p.z-sideZ*half);
+    positions.push(p.x+sideX*half,y+p.y,p.z+sideZ*half);
+    positions.push(p.x-sideX*half,y+p.y,p.z-sideZ*half);
     if(i<segments){
       const k=i*2,n=k+2;
       indices.push(k,n,k+1,k+1,n,n+1);
@@ -247,75 +248,82 @@ function addRoadRibbon(parent,curve,width,y,material,segments=280){
   const roadMesh=new THREE.Mesh(geometry,roadMaterial);
   roadMesh.receiveShadow=true;parent.add(roadMesh);return roadMesh;
 }
-function addRoadCenterDashes(parent,curve,count=44,length=1.45,width=.10){
+function addRoadCenterDashes(parent,curve,count=48,length=1.5,width=.10){
   for(let i=0;i<count;i++){
     const t=(i+.5)/count,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
-    const dash=box(parent,[p.x,-.452,p.z],[width,.025,length],M.line,false);
+    const dash=box(parent,[p.x,-.452+p.y,p.z],[width,.025,length],M.line,false);
     dash.rotation.y=Math.atan2(tan.x,tan.z);
   }
 }
-
+function addAccessSpur(parent,points,width=5.2,segments=100){
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),false,'centripetal',.12);
+  addRoadRibbon(parent,curve,width+.62,-.545,M.curb,segments);
+  addRoadRibbon(parent,curve,width,-.485,M.road,segments);
+  return curve;
+}
 function addRoadsAndCity(){
   const roadCurve=makeCampusRoadCurve();
-  // A continuous rounded access loop replaces the sharp rectangular road boxes.
-  addRoadRibbon(env,roadCurve,5.45,-.545,M.curb);
-  addRoadRibbon(env,roadCurve,4.72,-.485,M.road);
-  addRoadCenterDashes(env,roadCurve,46,1.55,.105);
+  // One continuous rounded perimeter road; spurs terminate precisely at its inner edge.
+  addRoadRibbon(env,roadCurve,5.42,-.545,M.curb);
+  addRoadRibbon(env,roadCurve,4.78,-.485,M.road);
+  addRoadCenterDashes(env,roadCurve,52,1.55,.11);
 
-  // Main gate driveway joins the north side of the loop to the plant's actual service gate.
-  const gateDrive=new THREE.CatmullRomCurve3([
-    v(0,0,-34),v(0,0,-30),v(0,0,-25),v(0,0,-20),v(0,0,-15.0)
-  ]);
-  addRoadRibbon(env,gateDrive,6.0,-.545,M.curb,90);
-  addRoadRibbon(env,gateDrive,5.25,-.485,M.road,90);
-  for(let z=-31.5;z>=-18.5;z-=4.5){
-    box(env,[0,-.452,z],[.11,.025,1.7],M.line,false);
-  }
-  // A short service-road spur reaches the industrial tank yard.
-  const utilityDrive=new THREE.CatmullRomCurve3([v(47,0,0),v(45.8,0,0),v(44.3,0,0),v(42.8,0,0)]);
-  addRoadRibbon(env,utilityDrive,5.4,-.545,M.curb,48);
-  addRoadRibbon(env,utilityDrive,4.7,-.485,M.road,48);
-
-  // Pedestrian crossing at the main gate.
-  for(let i=0;i<6;i++){
-    box(env,[-2.1+i*.84,-.451,-16.8],[.52,.025,.42],M.white,false);
+  // Main vehicle gate: north road to the gate, without crossing the site a second time.
+  const gateDrive=addAccessSpur(env,[
+    [0,0,-41.11],[0,.10,-34.5],[0,.27,-27],[0,.42,-20],[0,.485,-16.0]
+  ],5.25,120);
+  for(let z=-37.2;z>=-19.4;z-=4.5){
+    const y=THREE.MathUtils.lerp(0,.485,(-z-41.11)/(41.11-16.0));
+    box(env,[0,-.452+y,z],[.11,.025,1.55],M.line,false);
   }
 
-  for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-39);addStreetLamp(env,x,39);}
-  for(let z=-21;z<=21;z+=14){addStreetLamp(env,-54,z);addStreetLamp(env,54,z);}
+  // Dedicated west-side access to the waste receiving bay. The truck approaches from this spur.
+  addAccessSpur(env,[
+    [-56.11,0,19.6],[-55.2,.10,19.6],[-54.1,.30,19.6],[-53.05,.485,19.6]
+  ],4.8,55);
 
-  // Low-rise support buildings stay behind the road loop, with varied spacing and scale.
+  // Short east-side service access to the tank / switchgear yard.
+  addAccessSpur(env,[
+    [56.11,0,2.0],[53.0,.12,2.0],[49.5,.30,2.0],[46.7,.485,2.0],[44.55,.485,2.0]
+  ],4.8,70);
+
+  // Pedestrian crossing, lamps and a green buffer outside the asphalt.
+  for(let i=0;i<6;i++)box(env,[-2.1+i*.84,-.452+.42,-16.8],[.52,.025,.42],M.white,false);
+  for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-49);addStreetLamp(env,x,49);}
+  for(let z=-28;z<=28;z+=14){addStreetLamp(env,-66,z);addStreetLamp(env,66,z);}
+
   const blocks=[
-    [-76,-49,13,9,6],[-57,-50,12,9,7],[-31,-52,14,10,6.5],
-    [0,-53,14,10,7.5],[31,-52,14,10,6.5],[57,-50,12,9,7],
-    [76,-49,13,9,6],[-76,49,13,9,6],[-53,51,12,9,7],
-    [-25,53,14,10,6.5],[25,53,14,10,6.5],[53,51,12,9,7],[76,49,13,9,6]
+    [-76,-55,13,9,6],[-57,-57,12,9,7],[-31,-57,14,10,6.5],
+    [0,-57,14,10,7.5],[31,-57,14,10,6.5],[57,-57,12,9,7],
+    [76,-55,13,9,6],[-76,55,13,9,6],[-53,57,12,9,7],
+    [-25,57,14,10,6.5],[25,57,14,10,6.5],[53,57,12,9,7],[76,55,13,9,6]
   ];
   blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
-  // Green buffer, low shrubs and pedestrian pockets soften the industrial boundary.
+
   for(let x=-47;x<=47;x+=6.5){
-    addTree(env,x,-40,.56+(Math.abs(x)%3)*.035);
-    addTree(env,x,40,.58);
+    addTree(env,x,-50,.56+(Math.abs(x)%3)*.035);
+    addTree(env,x,50,.58);
   }
   for(let z=-28;z<=28;z+=6.5){
-    addTree(env,-56,z,.58);
-    addTree(env,56,z,.57);
+    addTree(env,-67,z,.58);
+    addTree(env,67,z,.57);
   }
   for(let i=0;i<18;i++){
-    const x=-43+(i%9)*10.5,z=i<9?-29:29;
+    const x=-43+(i%9)*10.5,z=i<9?-30:30;
     addBush(env,x,z,.50);
   }
-  const pond=mesh(env,new THREE.CircleGeometry(7.5,48),M.water,[-68,-.59,0],false);
+  const pond=mesh(env,new THREE.CircleGeometry(7.5,48),M.water,[-76,-.59,0],false);
   pond.rotation.x=-Math.PI/2;
   for(let i=0;i<14;i++){
     const a=i*Math.PI*2/14;
-    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.52);
+    addTree(env,-76+Math.cos(a)*9.3,Math.sin(a)*9.3,.52);
   }
-  addParkBench(env,-67,-11,.3);addParkBench(env,-60,12,Math.PI/2);
-  addParkBench(env,-4,43,Math.PI);addParkBench(env,3,43,Math.PI);
-  addLitterBin(env,-58,-10);addLitterBin(env,-55,13);
-  addFlowerBed(env,-61,-15,.9);addFlowerBed(env,-47,43,1.0);addFlowerBed(env,12,43,.9);
+  addParkBench(env,-75,-11,.3);addParkBench(env,-69,12,Math.PI/2);
+  addParkBench(env,-4,54,Math.PI);addParkBench(env,3,54,Math.PI);
+  addLitterBin(env,-66,-10);addLitterBin(env,-63,13);
+  addFlowerBed(env,-69,-15,.9);addFlowerBed(env,-47,53,1.0);addFlowerBed(env,12,53,.9);
 }
+
 function addCar(color,offset,speed,assetKind='car'){
   const g=new THREE.Group();
   const bodyMat=mat(color,.3,.34),tire=mat('#171c1f',.05,.9),rim=mat('#9ca8a8',.65,.3);
@@ -409,9 +417,9 @@ function loadWorldAssets(){
 
 function createTraffic(){
   const curve=makeCampusRoadCurve();
-  addCar('#e5e7df',.02,.010,'car');addCar('#d65e43',.17,.0085,'truck');
-  addCar('#357f9b',.33,.0105,'car');addCar('#d9b14d',.49,.0095,'car');
-  addCar('#c6d2da',.66,.0085,'car');addCar('#e18a47',.82,.009,'truck');
+  addCar('#e5e7df',.02,.008,'car');addCar('#d65e43',.17,.007,'truck');
+  addCar('#357f9b',.33,.0085,'car');addCar('#d9b14d',.49,.0078,'car');
+  addCar('#c6d2da',.66,.007,'car');addCar('#e18a47',.82,.0075,'truck');
   carActors.forEach(a=>a.curve=curve);
 }
 
@@ -563,7 +571,7 @@ function createLandfillDumpTruck(){
   box(tailgate,[0,-.54,0],[1.82,1.04,.12],cabMat);
   for(let x=-.6;x<=.61;x+=.3)box(tailgate,[x,-.52,.07],[.045,.82,.025],M.yellow,false);
   // Visible tipping bay and a textured waste heap that grows a little each cycle.
-  const pile=new THREE.Group();pile.position.set(-39,-.49,19.6);env.add(pile);
+  const pile=new THREE.Group();pile.position.set(-39,-.005,19.6);env.add(pile);
   sphere(pile,[0,.48,0],[3.3,.85,2.15],mat('#66574d',0,.98),20);
   const colors=['#6d6656','#8a795f','#52656a','#b28a55','#424d51','#92735a'];
   for(let i=0;i<18;i++){
@@ -582,8 +590,8 @@ function updateLandfillDumpTruck(time){
   const truck=landfillDumpSystem;if(!truck)return;
   const phase=time%truck.cycle,cycleNumber=Math.floor(time/truck.cycle);
   const approach=smooth01(phase/6),retreat=smooth01((phase-14.2)/5.6);
-  const z=phase<6?THREE.MathUtils.lerp(34,15,approach):phase<14.2?15:phase<19.8?THREE.MathUtils.lerp(15,34,retreat):34;
-  truck.root.position.set(-39,-.49,z);truck.root.rotation.y=Math.PI;
+  const x=phase<6?THREE.MathUtils.lerp(-58.5,-36.0,approach):phase<14.2?-36.0:phase<19.8?THREE.MathUtils.lerp(-36.0,-58.5,retreat):-58.5;
+  truck.root.position.set(x,.035,19.6);truck.root.rotation.y=Math.PI/2;
   const tipping=smooth01((phase-7)/2.7),lowering=1-smooth01((phase-11.3)/2);
   truck.binPivot.rotation.x=phase>=11.3?Math.max(0,.58*lowering):.58*tipping;
   truck.tailgate.rotation.x=phase>=7&&phase<13.6?.92*tipping:0;
@@ -605,11 +613,11 @@ function addLandfillYard(){
     }
   }
   for(let z=-11.5;z<=11.5;z+=3.25)for(const x of [-52,-26])cyl(env,[x,.65,z],.06,.06,1.25,M.steelDark,8);
-  box(env,[-43,-.56,14.2],[14,.12,3.6],M.road,false);
-  for(let x=-49;x<=-38;x+=3.5)box(env,[x,-.485,14.2],[1.8,.025,.09],M.line,false);
   box(env,[-39,-.35,19.0],[28,.7,14.0],M.concrete,false);
-  box(env,[-39,-.56,31.0],[6.5,.12,12.0],M.road,false);
-  for(let z=25;z<37;z+=3.2)box(env,[-39,-.485,z],[.10,.025,1.45],M.line,false);
+  // The receiving bay is an open concrete apron; no duplicate asphalt strip crosses it.
+  for(let x=-50.5;x<=-27.5;x+=5.75){
+    box(env,[x,.012,25.85],[.12,.025,.75],M.yellow,false);
+  }
   box(env,[-53.2,-.48,19.0],[.3,.25,14],M.curb,false);box(env,[-24.8,-.48,19.0],[.3,.25,14],M.curb,false);
   box(env,[-39,.18,-11.45],[3.6,.20,.25],M.yellow,false);
   createLandfillDumpTruck();
@@ -918,7 +926,7 @@ function buildTreatment(){
   const c=makeComponent('treatment','ชุดปรับปรุงคุณภาพก๊าซ','GAS CONDITIONING',
     'ลดความชื้นและสิ่งปนเปื้อนที่อาจส่งผลต่อเครื่องยนต์ เช่น หยดน้ำ ฝุ่น และสารประกอบบางชนิด ตามข้อกำหนดของผู้ผลิตเครื่องยนต์',
     'ตัวอย่างประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น ก่อนส่งก๊าซที่ผ่านการปรับสภาพไปยังเครื่องยนต์',
-    {a:'238',b:'−10'},[5,0,3.2]);
+    {a:'238',b:'−10'},[4.0,0,3.2]);
   const knockout=part(c,'knockout','ถัง Knockout Drum','ถังแยกของเหลวจากก๊าซด้วยการเปลี่ยนทิศทางและลดความเร็วของก๊าซ มีจุดระบายของเหลวด้านล่าง',[-2,1.05,0]);
   cyl(knockout.group,[0,.85,0],.58,.58,1.55,M.tank,36);
   sphere(knockout.group,[0,1.62,0],[.58,.35,.58],M.tank);
@@ -980,7 +988,7 @@ function buildEngine(){
   const c=makeComponent('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION',
     'เครื่องยนต์เผาไหม้ก๊าซชีวภาพเพื่อเปลี่ยนพลังงานเคมีเป็นพลังงานกล จากนั้นเพลาขับหมุนเครื่องกำเนิดไฟฟ้าเพื่อผลิตกระแสไฟฟ้า',
     'ชุดเครื่องยนต์ประกอบด้วยระบบจ่ายก๊าซ ระบบจุดระเบิด ระบบหล่อเย็น ไอเสีย และ Alternator ต่อเข้าตู้ควบคุมไฟฟ้า',
-    {a:'464',b:'38'},[10,0,4]);
+    {a:'464',b:'38'},[11.1,0,4]);
   const base=part(c,'base','ฐาน Skid และแท่นรอง','แท่นฐานยึดชุดเครื่องยนต์และ Generator ให้ได้แนวและลดการสั่นสะเทือน',[0,.1,0]);
   box(base.group,[0,.17,0],[7,.32,3.6],M.steelDark);
   for(const x of [-2.8,2.8])for(const z of [-1.25,1.25])box(base.group,[x,.42,z],[.38,.4,.38],M.steel);
@@ -1404,11 +1412,11 @@ for(const x of [-17,-10,-3,4,11,18]){
 
 // Process flow pipes and particle streams
 // Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
-const gasRoute=tube(flowGroup,[[-34,3.25,.2],[-30,3.25,.2],[-26,3.0,.5],[-22,2.35,.9],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.1,1.9,2.4],[5.0,1.7,2.4],[7.1,1.7,2.4],[7.7,2.75,4.65],[9.0,2.75,4.65]],.105,M.gas);
+const gasRoute=tube(flowGroup,[[-34,3.25,.2],[-30,3.25,.2],[-26,3.0,.5],[-22,2.35,.9],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.0,1.9,2.4],[4.0,1.7,2.4],[6.0,1.7,2.4],[8.7,2.75,4.65],[10.1,2.75,4.65]],.105,M.gas);
 // A branch from the gas header feeds the safety flare when gas cannot be used by the genset.
 const flareRoute=tube(flowGroup,[[.15,1.7,3.1],[.75,2.5,1.7],[2.5,2.8,-1.4],[5.0,2.8,-4.0],[8.1,1.9,-6.4],[10.0,.8,-7.0]],.075,M.red);
 // Generator output cable tray connects physically to the transformer bay.
-const powerRoute=tube(flowGroup,[[12.7,1.65,4.0],[14.0,1.65,4.0],[14.0,3.25,4.0],[17.0,3.25,4.0],[18.0,2.0,4.0]],.07,M.power);
+const powerRoute=tube(flowGroup,[[13.8,1.65,4.0],[15.0,1.65,4.0],[15.0,3.25,4.0],[18.0,3.25,4.0],[19.0,2.0,4.0]],.07,M.power);
 function particle(curve,color,speed,offset,r=.085){
   const p=sphere(flowGroup,[0,0,0],[r,r,r],mat(color,.15,.25,color),12);
   particles.push({mesh:p,curve,speed,offset});
