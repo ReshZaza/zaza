@@ -273,7 +273,7 @@ function addRoadsAndCity(){
     [0,0,-41.11],[0,.10,-34.5],[0,.27,-27],[0,.42,-20],[0,.485,-16.0]
   ],5.25,120);
   for(let z=-37.2;z>=-19.4;z-=4.5){
-    const y=THREE.MathUtils.lerp(0,.485,(-z-41.11)/(41.11-16.0));
+    const y=THREE.MathUtils.lerp(0,.485,(41.11+z)/(41.11-16.0));
     box(env,[0,-.452+y,z],[.11,.025,1.55],M.line,false);
   }
 
