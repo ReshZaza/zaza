@@ -656,16 +656,31 @@ function addIndustrialYard(){
     pipe(env,[leftX,3.64,z],[leftX,3.64,z-.72],.055,M.pipe);
     const returnFlange=cyl(env,[leftX,3.64,z-.72],.11,.11,.11,M.steel,18);returnFlange.rotation.x=Math.PI/2;
   }
-  for(const x of [23.5,29.5,35.5,41.5]){
+  const pumpPositions=[23.5,29.5,35.5,41.5];
+  // Two low-level headers service each pump skid; branch ends meet the pump casing nozzles.
+  pipe(env,[22.4,.42,12.20],[42.6,.42,12.20],.075,M.blue);
+  pipe(env,[22.4,.42,9.80],[42.6,.42,9.80],.075,M.pipe);
+  for(const x of [22.4,42.6]){
+    const suctionCap=cyl(env,[x,.42,12.20],.11,.11,.12,M.steelDark,16);suctionCap.rotation.z=Math.PI/2;
+    const dischargeCap=cyl(env,[x,.42,9.80],.11,.11,.12,M.steelDark,16);dischargeCap.rotation.z=Math.PI/2;
+  }
+  for(const x of pumpPositions){
     box(env,[x,-.15,11.0],[2.2,.9,1.5],M.steelDark);
     box(env,[x,.42,11.0],[1.35,.22,.95],M.blue);
     cyl(env,[x,.48,10.45],.34,.34,.36,M.yellow,18);
+    pipe(env,[x,.42,11.48],[x,.42,12.20],.055,M.blue);
+    pipe(env,[x,.42,10.52],[x,.42,9.80],.055,M.pipe);
+    const suctionFlange=cyl(env,[x,.42,11.48],.10,.10,.09,M.steel,14);suctionFlange.rotation.x=Math.PI/2;
+    const dischargeFlange=cyl(env,[x,.42,10.52],.10,.10,.09,M.steel,14);dischargeFlange.rotation.x=Math.PI/2;
   }
   const utility=new THREE.Group();utility.position.set(44,-.65,2);env.add(utility);
   box(utility,[0,1.15,0],[4.8,2.3,4.0],M.white);
   box(utility,[0,2.38,0],[5.1,.18,4.3],M.steelDark);
   for(let i=0;i<6;i++)box(utility,[-1.8+i*.72,1.12,2.02],[.35,1.45,.08],M.glass,false);
-  for(let i=0;i<4;i++)pipe(utility,[-2.1+i*1.4,2.6,-1.2],[-2.1+i*1.4,3.4,-1.2],.055,M.power);
+  for(let i=0;i<4;i++){
+    pipe(utility,[-2.1+i*1.4,2.40,-1.2],[-2.1+i*1.4,3.4,-1.2],.055,M.power);
+    const gland=cyl(utility,[-2.1+i*1.4,2.40,-1.2],.095,.095,.10,M.steelDark,14);
+  }
   label(utility,'UTILITIES / SWITCHGEAR',[0,3.0,0]);
 }
 
@@ -911,6 +926,9 @@ function buildLandfill(){
     for(const z of [-3.6,.9]){
       const saddle=cyl(hdr.group,[x,4.1,z],.205,.205,.18,M.steelDark,18);saddle.rotation.z=Math.PI/2;
     }
+  }
+  for(const z of [-3.6,.9]){
+    const blindEnd=cyl(hdr.group,[-8.5,4.1,z],.22,.22,.14,M.steelDark,20);blindEnd.rotation.z=Math.PI/2;
   }
   // Header outlet flange sits on the west-to-east collection main at its exact end point.
   const outletFlange=cyl(hdr.group,[8.5,4.1,-3.6],.23,.23,.16,M.steel,24);outletFlange.rotation.z=Math.PI/2;
