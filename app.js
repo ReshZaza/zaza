@@ -394,12 +394,12 @@ function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFa
 function loadWorldAssets(){
   loadWorldModel('estacao_gas',[-27,-.65,18],9.0,0);
   loadWorldModel('subestacao',[-27,-.65,-18],8.5,Math.PI/2);
-  loadWorldModel('parque_linear',[0,-.65,47],16.0,Math.PI/2);
-  loadWorldModel('arvores_mata',[-60,-.65,0],13.0,0);
-  loadWorldModel('arvores_mata',[60,-.65,0],13.0,Math.PI);
-  loadWorldModel('arvores_mata',[0,-.65,-52],13.0,Math.PI/2);
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[62,-.65,-17],14,0,()=>addFactoryFallback(env,62,-17,.90));
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[62,-.65,17],13,0,()=>addFactoryFallback(env,62,17,.78));
+  loadWorldModel('parque_linear',[0,-.65,72],16.0,Math.PI/2);
+  loadWorldModel('arvores_mata',[-78,-.65,0],13.0,0);
+  loadWorldModel('arvores_mata',[78,-.65,0],13.0,Math.PI);
+  loadWorldModel('arvores_mata',[0,-.65,-73],13.0,Math.PI/2);
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[78,-.65,-17],14,0,()=>addFactoryFallback(env,62,-17,.90));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[78,-.65,17],13,0,()=>addFactoryFallback(env,62,17,.78));
   for(const [x,z] of [[23,-24],[34,-24]]){
     loadRemoteWorldModel('https://mint.gg/examples/library-imports/cooling-tower.glb','cooling-tower',[x,-.65,z],6,0,()=>addCoolingTowerFallback(env,x,z,1));
   }
@@ -443,8 +443,20 @@ function addPlantFoundation(){
       if(z<14.7)pipe(plant,[x,.55,z],[x,.55,Math.min(14.7,z+5)],.025,M.steel);
     }
   }
-  // Security gate
+  // Security gate and compact guardhouse: a clear, readable entrance to the site.
   box(plant,[0,.1,-14.7],[5,.2,.4],M.dark);
+  const gatehouse=new THREE.Group();gatehouse.position.set(5.4,-.65,-19.4);env.add(gatehouse);
+  box(gatehouse,[0,1.35,0],[3.5,2.7,3.0],M.white);
+  box(gatehouse,[0,2.78,0],[3.8,.18,3.3],M.steelDark);
+  box(gatehouse,[0,1.65,1.53],[2.55,1.05,.045],M.glass,false);
+  box(gatehouse,[-1.42,1.65,1.53],[.07,1.2,.06],M.steelDark,false);
+  box(gatehouse,[1.42,1.65,1.53],[.07,1.2,.06],M.steelDark,false);
+  box(gatehouse,[0,.48,1.55],[.85,.95,.06],M.blue,false);
+  box(gatehouse,[0,2.95,.18],[2.0,.07,.55],M.yellow,false);
+  const gateArm=new THREE.Group();gateArm.position.set(0,.12,-16.8);env.add(gateArm);
+  cyl(gateArm,[0,.78,0],.09,.09,1.55,M.red,12);
+  pipe(gateArm,[0,1.48,0],[4.7,1.48,0],.07,M.white);
+  for(let x=.25;x<4.5;x+=.6)box(gateArm,[x,1.49,.05],[.24,.10,.075],M.red,false);
   // Office and utility building
   const office=new THREE.Group();office.position.set(14,0,-10);plant.add(office);
   box(office,[0,1.2,0],[6,2.4,3.5],M.white);
@@ -1299,6 +1311,18 @@ function addFacilityHall(){
   }
   box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.white);
   box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.white);
+  // Bright sloped roof planes keep the hall recognisable as an industrial shed while preserving the cutaway view.
+  const roofWest=box(plant,[1,6.06,-.62],[40.7,.16,7.5],M.white);
+  roofWest.rotation.x=-.12;
+  const roofEast=box(plant,[1,6.06,6.62],[40.7,.16,7.5],M.white);
+  roofEast.rotation.x=.12;
+  for(const z of [-.65,6.65]){
+    for(let x=-18.2;x<=20.2;x+=1.8){
+      box(plant,[x,6.14,z],[.055,.035,6.9],M.concrete,false);
+    }
+  }
+  // translucent ridge skylight strip
+  box(plant,[1,6.52,3],[40.5,.10,.75],M.glass,false);
   for(const roofX of [-17.2,19.2]){
     for(let z=-3.0;z<=9.0;z+=1.5){
       box(plant,[roofX,6.205,z],[4.1,.035,.045],M.concrete,false);
