@@ -442,3 +442,83 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .info-panel{background:#fff}
   .control-bar{background:#fff}
 }
+
+/* Bright theme refinements for simulator, process guide and walk controls */
+.number-input{
+  background:#fff;color:#21464d;border-color:#d4e4df;
+}
+.number-input:focus{outline:2px solid #9bd9c6;border-color:#159b78}
+.result-heading{color:#315b61}
+.result-heading small{color:#7c999b}
+.result-card{
+  background:#f2f8f6;border-color:#d9e8e3;
+}
+.result-card.featured{
+  border-color:#bde4d3;
+  background:linear-gradient(110deg,#e1f6ec,#eef6fa);
+}
+.result-card small{color:#617e83}
+.result-card b{color:#164e4a}
+.result-card span{color:#628187}
+.reset-sim{
+  border-color:#d1e3dd;background:#fff;color:#45696f;
+}
+.reset-sim:hover{border-color:#65c4a7;color:#087b5e;background:#eff9f4}
+.guide-item{
+  background:#f3f8f6;color:#31565e;border-color:#dce9e5;
+}
+.guide-item>span{color:#159b78}
+.guide-item b{color:#244b52}
+.guide-item small{color:#789397}
+.guide-item i{color:#159b78}
+.guide-item:hover{background:#e4f5ed;border-color:#b9e3d4}
+.guide-note{
+  border-left-color:#159b78;background:#edf8f2;
+}
+.guide-note b{color:#275d53}
+.guide-note p{color:#5f7c80}
+.simulation-note{color:#718a8e!important}
+.process-tour-card{
+  background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(241,250,246,.97));
+  border:1px solid #c7e6d9;border-left:4px solid #159b78;
+  box-shadow:0 14px 34px rgba(30,79,72,.16);
+  color:#1d464a;
+}
+.process-tour-card h2{color:#18484a}
+.process-tour-card p{color:#56767a}
+.tour-card-topline{color:#178d6e}
+.tour-part-focus{
+  background:#eaf7f0;border-color:#d0eadc;color:#24554d;
+}
+.tour-part-focus small{color:#168264}
+.tour-part-focus p{color:#597b78}
+.walk-hud .walk-hint{
+  color:#244a50;background:rgba(255,255,255,.94);
+  border:1px solid #d4e8e0;border-radius:8px;
+}
+.walk-mode-switch{
+  background:rgba(255,255,255,.94);border:1px solid #d5e6e1;
+  border-radius:8px;padding:4px;
+}
+.walk-mode-switch button{color:#4f6e72}
+.walk-mode-switch button.active{background:#dff5eb;color:#087b5e}
+.walk-interact{
+  background:#159b78;color:#fff;border:1px solid #159b78;
+}
+.walk-exit{
+  background:#fff;color:#4b686d;border:1px solid #d5e5e0;
+}
+.exploded-hint{
+  color:#234e53;background:rgba(255,255,255,.96);
+  border:1px solid #cfe5dc;box-shadow:0 8px 25px rgba(32,78,72,.12);
+}
+.exploded-nav button{
+  color:#176f5b;background:#edf8f3;border-color:#c8e7d9;
+}
+.part-item{background:#f4f8f6;color:#365b61;border-color:#dce9e5}
+.part-item.active,.part-item:hover{background:#e3f5ec;color:#135e4e;border-color:#b6e2d2}
+.part-detail-card{background:#eff7f3;border-color:#d6e9e0;color:#315c58}
+@media(max-width:760px){
+  .process-tour-card{background:rgba(255,255,255,.97)}
+  .walk-hud .walk-hint{background:rgba(255,255,255,.96)}
+}
