@@ -315,7 +315,6 @@ function addPlantInstrumentation(){
   });
   const enginePanel=components.find(c=>c.id==='engine')?.parts.find(p=>p.id==='control');
   if(enginePanel)addAlarmBeacon(enginePanel);
-  renderInstrumentationPanel();
 }
 function evaluateInstrumentAlarm(ins,value){
   const limits=ins.limits;
