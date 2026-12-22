@@ -53,6 +53,16 @@ try {
 
   const grossBefore = Number((await page.locator('#powerOutput').textContent())?.replaceAll(',', ''));
   const netBefore = Number((await page.locator('#netPowerOutput').textContent())?.replaceAll(',', ''));
+  const fuelBefore = Number((await page.locator('#fuelEnergyOutput').textContent())?.replaceAll(',', ''));
+  const expectedFuel = 250 * (1 - 5 / 100) * (52 / 100) * 9.94;
+  assert.equal(fuelBefore, Math.round(expectedFuel), 'Fuel chemical energy must use engine gas × methane fraction × LHV');
+  assert.equal(grossBefore, Math.round(expectedFuel * .38), 'Gross power must equal fuel input × electrical efficiency');
+  assert.equal(
+    Number((await page.locator('#conversionLossOutput').textContent())?.replaceAll(',', '')),
+    Math.round(expectedFuel * (1 - .38)),
+    'Non-electric energy remainder must balance fuel input minus gross electricity'
+  );
+
   await page.locator('#auxPowerInput').evaluate(el => {
     el.value = '60';
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -62,6 +72,33 @@ try {
   assert.equal(grossAfter, grossBefore, 'Changing auxiliary demand must not change gross generation');
   assert.equal(netAfter, Math.max(0, grossAfter - 60), 'Net power must subtract the auxiliary electrical load');
   assert.ok(netAfter < netBefore, 'Net power must decrease when auxiliary consumption increases');
+
+  // Exercise the zero-export case where auxiliary demand exceeds generation.
+  await page.locator('#flowInput').evaluate(el => {
+    el.value = '50'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#methaneInput').evaluate(el => {
+    el.value = '30'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#efficiencyInput').evaluate(el => {
+    el.value = '25'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#flareInput').evaluate(el => {
+    el.value = '50'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#auxPowerInput').evaluate(el => {
+    el.value = '150'; el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert.equal(await page.locator('#netPowerOutput').textContent(), '0',
+    'Net export must clamp at zero when auxiliary demand exceeds generation');
+  assert.match(await page.locator('#energyBalanceNote').textContent(), /สูงกว่ากำลังผลิตรวม/,
+    'Energy balance note must expose auxiliary-demand deficit');
+
+  await page.locator('[data-action="reset-sim"]').click();
+  assert.equal(await page.locator('#auxPowerInput').inputValue(), '35',
+    'Reset must restore auxiliary demand default');
+  assert.ok(Number((await page.locator('#fuelEnergyOutput').textContent())?.replaceAll(',', '')) > 0,
+    'Reset must restore a valid fuel-energy result');
 
   await page.locator('[data-action="tour"]').first().click();
   await page.waitForFunction(() => {
