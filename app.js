@@ -13,7 +13,7 @@ scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
-camera.position.set(74, 102, 74);
+camera.position.set(76, 84, 80);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
@@ -136,7 +136,7 @@ function addGround(){
   // Wide campus lawn with only low distant mounds, leaving sightlines to the plant.
   const ground=mesh(env,new THREE.PlaneGeometry(190,170),M.grass,[0,-.72,0],false);
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
-  const apron=mesh(env,new THREE.PlaneGeometry(112,82),M.concrete,[0,-.665,0],false);
+  const apron=mesh(env,new THREE.PlaneGeometry(104,76),M.concrete,[0,-.665,0],false);
   apron.rotation.x=-Math.PI/2;apron.receiveShadow=true;
   const distantHills=[
     [-82,-.45,-69,14,3.2,12],[-54,-.48,-76,16,3.8,12],
@@ -146,7 +146,7 @@ function addGround(){
     [52,-.48,74,17,3.2,12],[84,-.48,42,13,3.0,12]
   ];
   distantHills.forEach(([x,y,z,sx,sy,sz],i)=>{
-    sphere(env,[x,y,z],[sx,sy,sz],i%2?M.grass2:M.foliage,20);
+    sphere(env,[x,y,z],[sx,Math.min(sy*.38,1.35),sz],i%2?M.grass2:M.foliage,20);
   });
 }
 
@@ -218,27 +218,73 @@ function addFlowerBed(parent,x,z,scale=1){
     sphere(parent,[fx,-.01,fz],[.13*scale,.10*scale,.13*scale],i%3===0?M.yellow:M.orange,10);
   }
 }
+
+const campusRoadPoints=[
+  [-42,-31],[-36,-34],[0,-34],[36,-34],[42,-31],[47,-24],
+  [47,24],[42,31],[36,34],[0,34],[-36,34],[-42,31],[-47,24],[-47,-24]
+];
+function makeCampusRoadCurve(){
+  return new THREE.CatmullRomCurve3(
+    campusRoadPoints.map(([x,z])=>v(x,0,z)),true,'centripetal',.22
+  );
+}
+function addRoadRibbon(parent,curve,width,y,material,segments=280){
+  const positions=[],indices=[];
+  for(let i=0;i<=segments;i++){
+    const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
+    const sideX=tan.z,sideZ=-tan.x,half=width*.5;
+    positions.push(p.x+sideX*half,y,p.z+sideZ*half);
+    positions.push(p.x-sideX*half,y,p.z-sideZ*half);
+    if(i<segments){
+      const k=i*2,n=k+2;
+      indices.push(k,n,k+1,k+1,n,n+1);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const roadMaterial=material.clone();roadMaterial.side=THREE.DoubleSide;
+  const roadMesh=new THREE.Mesh(geometry,roadMaterial);
+  roadMesh.receiveShadow=true;parent.add(roadMesh);return roadMesh;
+}
+function addRoadCenterDashes(parent,curve,count=44,length=1.45,width=.10){
+  for(let i=0;i<count;i++){
+    const t=(i+.5)/count,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
+    const dash=box(parent,[p.x,-.452,p.z],[width,.025,length],M.line,false);
+    dash.rotation.y=Math.atan2(tan.x,tan.z);
+  }
+}
+
 function addRoadsAndCity(){
-  const roadY=-.56;
-  box(env,[0,roadY,-34],[100,.12,4.4],M.road,false);
-  box(env,[0,roadY,34],[100,.12,4.4],M.road,false);
-  box(env,[-50,roadY,0],[4.4,.12,68],M.road,false);
-  box(env,[50,roadY,0],[4.4,.12,68],M.road,false);
-  box(env,[0,-.49,-36.45],[101,.18,.7],M.curb,false);
-  box(env,[0,-.49,36.45],[101,.18,.7],M.curb,false);
-  box(env,[-52.45,-.49,0],[.7,.18,69],M.curb,false);
-  box(env,[52.45,-.49,0],[.7,.18,69],M.curb,false);
-  for(let x=-46;x<=46;x+=6){
-    box(env,[x,-.485,-34],[2.5,.025,.09],M.line,false);
-    box(env,[x,-.485,34],[2.5,.025,.09],M.line,false);
+  const roadCurve=makeCampusRoadCurve();
+  // A continuous rounded access loop replaces the sharp rectangular road boxes.
+  addRoadRibbon(env,roadCurve,5.45,-.545,M.curb);
+  addRoadRibbon(env,roadCurve,4.72,-.485,M.road);
+  addRoadCenterDashes(env,roadCurve,46,1.55,.105);
+
+  // Main gate driveway joins the north side of the loop to the plant's actual service gate.
+  const gateDrive=new THREE.CatmullRomCurve3([
+    v(0,0,-34),v(0,0,-30),v(0,0,-25),v(0,0,-20),v(0,0,-15.0)
+  ]);
+  addRoadRibbon(env,gateDrive,6.0,-.545,M.curb,90);
+  addRoadRibbon(env,gateDrive,5.25,-.485,M.road,90);
+  for(let z=-31.5;z>=-18.5;z-=4.5){
+    box(env,[0,-.452,z],[.11,.025,1.7],M.line,false);
   }
-  for(let z=-28;z<=28;z+=6){
-    box(env,[-50,-.485,z],[.09,.025,2.5],M.line,false);
-    box(env,[50,-.485,z],[.09,.025,2.5],M.line,false);
+  // A short service-road spur reaches the industrial tank yard.
+  const utilityDrive=new THREE.CatmullRomCurve3([v(47,0,0),v(45.8,0,0),v(44.3,0,0),v(42.8,0,0)]);
+  addRoadRibbon(env,utilityDrive,5.4,-.545,M.curb,48);
+  addRoadRibbon(env,utilityDrive,4.7,-.485,M.road,48);
+
+  // Pedestrian crossing at the main gate.
+  for(let i=0;i<6;i++){
+    box(env,[-2.1+i*.84,-.451,-16.8],[.52,.025,.42],M.white,false);
   }
-  for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-38);addStreetLamp(env,x,38);}
-  for(let z=-28;z<=28;z+=14){addStreetLamp(env,-54,z);addStreetLamp(env,54,z);}
-  // Low-rise support buildings stay behind the road loop, not above the process hall.
+
+  for(let x=-42;x<=42;x+=14){addStreetLamp(env,x,-39);addStreetLamp(env,x,39);}
+  for(let z=-21;z<=21;z+=14){addStreetLamp(env,-54,z);addStreetLamp(env,54,z);}
+
+  // Low-rise support buildings stay behind the road loop, with varied spacing and scale.
   const blocks=[
     [-76,-49,13,9,6],[-57,-50,12,9,7],[-31,-52,14,10,6.5],
     [0,-53,14,10,7.5],[31,-52,14,10,6.5],[57,-50,12,9,7],
@@ -246,31 +292,30 @@ function addRoadsAndCity(){
     [-25,53,14,10,6.5],[25,53,14,10,6.5],[53,51,12,9,7],[76,49,13,9,6]
   ];
   blocks.forEach((b,i)=>addBuilding(b[0],b[1],b[2],b[3],b[4],i));
-  // Small trees form a perimeter avenue; no large foliage masses cross the camera foreground.
+  // Green buffer, low shrubs and pedestrian pockets soften the industrial boundary.
   for(let x=-47;x<=47;x+=6.5){
-    addTree(env,x,-39,.62+(Math.abs(x)%3)*.035);
-    addTree(env,x,39,.65);
+    addTree(env,x,-40,.56+(Math.abs(x)%3)*.035);
+    addTree(env,x,40,.58);
   }
   for(let z=-28;z<=28;z+=6.5){
-    addTree(env,-56,z,.66);
-    addTree(env,56,z,.64);
+    addTree(env,-56,z,.58);
+    addTree(env,56,z,.57);
   }
   for(let i=0;i<18;i++){
     const x=-43+(i%9)*10.5,z=i<9?-29:29;
-    addBush(env,x,z,.58);
+    addBush(env,x,z,.50);
   }
   const pond=mesh(env,new THREE.CircleGeometry(7.5,48),M.water,[-68,-.59,0],false);
   pond.rotation.x=-Math.PI/2;
   for(let i=0;i<14;i++){
     const a=i*Math.PI*2/14;
-    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.56);
+    addTree(env,-68+Math.cos(a)*9.3,Math.sin(a)*9.3,.52);
   }
   addParkBench(env,-67,-11,.3);addParkBench(env,-60,12,Math.PI/2);
   addParkBench(env,-4,43,Math.PI);addParkBench(env,3,43,Math.PI);
   addLitterBin(env,-58,-10);addLitterBin(env,-55,13);
   addFlowerBed(env,-61,-15,.9);addFlowerBed(env,-47,43,1.0);addFlowerBed(env,12,43,.9);
 }
-
 function addCar(color,offset,speed,assetKind='car'){
   const g=new THREE.Group();
   const bodyMat=mat(color,.3,.34),tire=mat('#171c1f',.05,.9),rim=mat('#9ca8a8',.65,.3);
@@ -363,11 +408,10 @@ function loadWorldAssets(){
 }
 
 function createTraffic(){
-  const points=[[-47,.0,-34],[0,.0,-34],[47,.0,-34],[50,.0,-27],[50,.0,27],[47,.0,34],[0,.0,34],[-47,.0,34],[-50,.0,27],[-50,.0,-27]];
-  const curve=new THREE.CatmullRomCurve3(points.map(p=>v(...p)),true,'catmullrom',.18);
-  addCar('#e5e7df',.02,.012,'car');addCar('#d65e43',.17,.010,'truck');
-  addCar('#357f9b',.33,.013,'car');addCar('#d9b14d',.49,.011,'car');
-  addCar('#c6d2da',.66,.009,'car');addCar('#e18a47',.82,.010,'truck');
+  const curve=makeCampusRoadCurve();
+  addCar('#e5e7df',.02,.010,'car');addCar('#d65e43',.17,.0085,'truck');
+  addCar('#357f9b',.33,.0105,'car');addCar('#d9b14d',.49,.0095,'car');
+  addCar('#c6d2da',.66,.0085,'car');addCar('#e18a47',.82,.009,'truck');
   carActors.forEach(a=>a.curve=curve);
 }
 
@@ -1197,7 +1241,7 @@ function animateHumanoid(actor,time,dt=0){
 }
 
 function addWalkWall(x,z,width,depth,height=6,y=3){
-  box(plant,[x,y,z],[width,height,depth],M.steelDark);
+  box(plant,[x,y,z],[width,height,depth],M.white);
   walkColliders.push({minX:x-width/2,maxX:x+width/2,minZ:z-depth/2,maxZ:z+depth/2});
 }
 function addFacilityHall(){
@@ -1239,14 +1283,19 @@ function addFacilityHall(){
     for(const z of [-3.55,9.55]){
       box(plant,[x,2.85,z],[.22,5.7,.22],M.steel);
     }
-    box(plant,[x,5.88,3],[.18,.22,13.6],M.steelDark);
+    box(plant,[x,5.88,3],[.18,.22,13.6],M.steel);
   }
   // Open-center roof framing keeps machinery visible while giving the hall real structure.
   for(const z of [-3.6,-.5,2.6,5.7,9.5]){
-    box(plant,[1,5.95,z],[40.8,.16,.18],M.steelDark);
+    box(plant,[1,5.95,z],[40.8,.16,.18],M.steel);
   }
-  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.steelDark);
-  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.steelDark);
+  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.white);
+  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.white);
+  for(const roofX of [-17.2,19.2]){
+    for(let z=-3.0;z<=9.0;z+=1.5){
+      box(plant,[roofX,6.205,z],[4.1,.035,.045],M.concrete,false);
+    }
+  }
   // Keep the open roof and machine bays visually clean; detailed cable trays and benches are omitted.
   // Cutaway internals exposed through translucent shells in the gas conditioning area.
   const treatment=components.find(c=>c.id==='treatment');
