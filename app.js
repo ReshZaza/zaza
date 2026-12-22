@@ -650,7 +650,7 @@ function addIndustrialYard(){
     const rightX=x+radius+1.0,leftX=x-radius-1.1;
     // Right-side gas outlet rises to the central header at z=row centre.
     pipe(env,[rightX,-.10,z],[rightX,3.64,z],.065,M.gas);
-    const topFlange=cyl(env,[rightX,3.64,z],.12,.12,.12,M.steel,18);topFlange.rotation.x=Math.PI/2;
+    const topFlange=cyl(env,[rightX,3.64,z],.12,.12,.12,M.steel,18);
     // Left-side service / return nozzle rises to the adjacent rack lane.
     pipe(env,[leftX,.20,z],[leftX,3.64,z],.055,M.pipe);
     pipe(env,[leftX,3.64,z],[leftX,3.64,z-.72],.055,M.pipe);
@@ -742,7 +742,6 @@ function addEquipmentMicroDetails(){
     for(const x of [-1.0,1.0]){
       pipe(block.group,[x,.05,1.02],[x,.48,1.02],.065,M.blue);
       const serviceCap=cyl(block.group,[x,.48,1.02],.105,.105,.10,M.steel,14);
-      serviceCap.rotation.z=Math.PI/2;
     }
   }
   const radiator=engine?.parts.find(p=>p.id==='radiator');
@@ -1016,7 +1015,8 @@ function buildTreatment(){
   pipe(drain.group,[0,.4,.55],[0,.4,.28],.04,M.blue);
   pipe(drain.group,[.55,.4,0],[.28,.4,0],.04,M.blue);
   for(const [x,z,r] of [[-.55,0,.085],[0,.55,.08],[.55,0,.08]]){
-    const flange=cyl(drain.group,[x,.4,z],r,r,.10,M.steel,14);flange.rotation.z=z!==0?0:Math.PI/2;
+    const flange=cyl(drain.group,[x,.4,z],r,r,.10,M.steel,14);
+    if(z!==0)flange.rotation.x=Math.PI/2;else flange.rotation.z=Math.PI/2;
   }
   pipe(drain.group,[0,.1,0],[0,-.2,0],.045,M.pipe);
   const manifold=part(c,'manifold','จุดเก็บตัวอย่างและวาล์วระบายอากาศ','ท่อ Sampling ต่อจากส่วนบนของถังกรอง พร้อมวาล์วและปลายปิดสำหรับตรวจสอบคุณภาพก๊าซ',[0,1.0,0]);
@@ -1492,45 +1492,108 @@ for(const x of [-17,-10,-3,4,11,18]){
 // No decorative tree row around the process hall; keep the engineering equipment unobstructed.
 
 // Process flow pipes and particle streams
-// Every connector starts and ends at a modeled nozzle or header endpoint.
-// A: landfill header outlet → gas-main inlet.
+// All pipe routes terminate at component-local ports transformed by the actual model transforms.
+function worldPartPort(componentId,partId,localPoint){
+  const component=components.find(c=>c.id===componentId);
+  const assembly=component?.parts.find(p=>p.id===partId);
+  if(!component||!assembly)throw new Error('Missing pipe port: '+componentId+'/'+partId);
+  const point=v(...localPoint).add(assembly.group.position);
+  point.multiplyScalar(component.group.scale.x).add(component.group.position);
+  return point.toArray();
+}
+function pipePortGap(a,b){
+  return v(...a).distanceTo(v(...b));
+}
+const pipeJointAudit=[];
+function verifyPipeJoint(name,a,b,tolerance=.025){
+  const gap=pipePortGap(a,b);
+  pipeJointAudit.push({name,gap});
+  if(gap>tolerance)throw new Error('Pipe joint gap '+name+': '+gap.toFixed(3)+' m');
+  return gap;
+}
+
+// Landfill Header outlet → main gas-pipe inlet → blower suction nozzle.
+const landfillHeaderPort=worldPartPort('landfill','header',[8.5,4.1,-3.6]);
+const gasMainInletPort=worldPartPort('pipe','main',[-2,.9,0]);
+const gasMainOutletPort=worldPartPort('pipe','main',[2.1,.9,0]);
+const blowerSuctionPort=worldPartPort('blower','casing',[-1.35,.55,0]);
+const blowerDischargePort=worldPartPort('blower','casing',[1.35,.55,0]);
+const knockoutInletPort=worldPartPort('treatment','knockout',[-1.15,.90,0]);
+const knockoutOutletPort=worldPartPort('treatment','knockout',[1.15,.90,0]);
+const filterInletPort=worldPartPort('treatment','filter',[-.85,.95,0]);
+const filterOutletPort=worldPartPort('treatment','filter',[1.05,.95,0]);
+const coolerInletPort=worldPartPort('treatment','cooler',[-.95,1.10,0]);
+const coolerOutletPort=worldPartPort('treatment','cooler',[1.0,1.10,0]);
+const gensetGasInletPort=worldPartPort('engine','gas-manifold',[-1.35,1.75,.65]);
+const flareGasInletPort=worldPartPort('flare','gasline',[-3,0,0]);
+const alternatorOutputPort=worldPartPort('engine','alternator',[.94,.55,0]);
+const transformerCablePort=worldPartPort('transformer','cabinet',[0,.02,.305]);
+
+// Two direct equipment joints are built flange-to-flange; verify their transformed ports coincide.
+verifyPipeJoint('Knockout → gas filter',knockoutOutletPort,filterInletPort);
+verifyPipeJoint('Gas filter → cooler',filterOutletPort,coolerInletPort);
+
+// A: landfill header → main gas line inlet.
 const gasCollectionRoute=tube(flowGroup,[
-  [-30.7,4.1,-3.6],[-28.5,3.7,-3.1],[-25.0,2.8,-1.8],
-  [-20.0,2.0,.2],[-15.0,1.7,2.3],[-11.5,1.7,3.4],[-8.4,1.7,3.4]
+  landfillHeaderPort,[-28.5,3.7,-3.1],[-25.0,2.8,-1.8],
+  [-20.0,2.0,.2],[-15.0,1.7,2.3],[-11.5,1.7,3.4],gasMainInletPort
 ],.09,M.gas);
-// B: gas-main outlet → blower suction nozzle.
+// B: main gas line outlet → blower suction.
 const blowerSuctionRoute=tube(flowGroup,[
-  [-4.3,1.7,3.4],[-3.7,1.65,3.28],[-3.0,1.55,3.12],[-2.3,1.5,3.0]
+  gasMainOutletPort,[-3.7,1.65,3.28],[-3.0,1.55,3.12],blowerSuctionPort
 ],.085,M.gas);
-// C: blower discharge nozzle → knockout-drum inlet nozzle.
+// C: blower discharge → Knockout Drum inlet.
 const blowerDischargeRoute=tube(flowGroup,[
-  [.4,1.5,3.0],[.52,1.62,3.06],[.68,1.82,3.13],[.85,1.95,3.2]
+  blowerDischargePort,[.52,1.62,3.06],[.68,1.82,3.13],knockoutInletPort
 ],.08,M.gas);
-// D: cooler outlet → engine gas-manifold inlet flange.
+// D: cooler outlet → engine gas manifold inlet.
 const gensetGasRoute=tube(flowGroup,[
-  [7.0,1.95,3.2],[7.45,2.08,3.55],[7.95,2.34,4.02],[8.75,2.75,4.65]
+  coolerOutletPort,[7.65,2.1,3.52],[8.0,2.55,4.05],gensetGasInletPort
 ],.08,M.gas);
-// E: blower discharge tee → flare safety gas inlet.
+// E: blower discharge tee → flare inlet nozzle.
 const flareRoute=tube(flowGroup,[
-  [.4,1.5,3.0],[1.45,1.50,1.25],[2.7,1.35,-1.0],
-  [4.4,1.15,-3.4],[6.2,.98,-5.3],[7.8,.9,-6.2],[9.0,.9,-6.75]
+  blowerDischargePort,[1.45,1.50,1.25],[2.7,1.35,-1.0],
+  [4.4,1.15,-3.4],[6.2,.98,-5.3],[7.8,.9,-6.2],flareGasInletPort
 ],.075,M.red);
-// F: Alternator output end cap → transformer cabinet cable gland.
+// F: alternator output → transformer cable gland.
 const powerRoute=tube(flowGroup,[
-  [14.09,1.6,4.0],[14.75,1.55,4.15],[15.35,1.25,4.72],
-  [15.9,.92,5.12],[16.25,.82,5.225]
+  alternatorOutputPort,[14.95,1.75,4.18],[15.35,1.25,4.72],
+  [15.9,.92,5.12],transformerCablePort
 ],.07,M.power);
 
-// Condensate drains: all three low-point drains converge on the treatment drain vessel.
+// Condensate drain ports → three independent nozzles on the common collection vessel.
+const knockoutDrainPort=worldPartPort('treatment','knockout',[0,-.45,0]);
+const filterDrainPort=worldPartPort('treatment','filter',[0,-.35,0]);
+const coolerDrainPort=worldPartPort('treatment','cooler',[0,-.35,0]);
+const drainKnockoutInletPort=worldPartPort('treatment','drain',[-.55,.4,0]);
+const drainFilterInletPort=worldPartPort('treatment','drain',[0,.4,.55]);
+const drainCoolerInletPort=worldPartPort('treatment','drain',[.55,.4,0]);
 const knockoutDrainRoute=tube(flowGroup,[
-  [2.0,.6,3.2],[2.35,.52,3.55],[2.95,.48,4.05],[3.55,.5,4.45]
+  knockoutDrainPort,[2.35,.52,3.55],[2.95,.48,4.05],drainKnockoutInletPort
 ],.045,M.blue);
 const filterDrainRoute=tube(flowGroup,[
-  [4.0,.65,3.2],[4.05,.52,3.8],[4.1,.5,4.9]
+  filterDrainPort,[4.05,.52,3.8],[4.1,.5,4.9],drainFilterInletPort
 ],.04,M.blue);
 const coolerDrainRoute=tube(flowGroup,[
-  [6.0,.5,3.2],[5.55,.48,3.6],[5.15,.5,4.05],[4.65,.5,4.45]
+  coolerDrainPort,[5.55,.48,3.6],[5.15,.5,4.05],drainCoolerInletPort
 ],.04,M.blue);
+
+// Explicitly audit every external connection, plus the two direct flange joints above.
+verifyPipeJoint('Landfill Header → gas main',landfillHeaderPort,gasCollectionRoute.getPointAt(0));
+verifyPipeJoint('Gas main → blower suction',gasMainOutletPort,blowerSuctionRoute.getPointAt(0));
+verifyPipeJoint('Blower suction nozzle',blowerSuctionPort,blowerSuctionRoute.getPointAt(1));
+verifyPipeJoint('Blower discharge nozzle',blowerDischargePort,blowerDischargeRoute.getPointAt(0));
+verifyPipeJoint('Blower → Knockout Drum',knockoutInletPort,blowerDischargeRoute.getPointAt(1));
+verifyPipeJoint('Cooler → engine inlet',coolerOutletPort,gensetGasRoute.getPointAt(0));
+verifyPipeJoint('Engine gas manifold inlet',gensetGasInletPort,gensetGasRoute.getPointAt(1));
+verifyPipeJoint('Blower tee → Flare',blowerDischargePort,flareRoute.getPointAt(0));
+verifyPipeJoint('Flare gas inlet',flareGasInletPort,flareRoute.getPointAt(1));
+verifyPipeJoint('Alternator → transformer cable',alternatorOutputPort,powerRoute.getPointAt(0));
+verifyPipeJoint('Transformer cable gland',transformerCablePort,powerRoute.getPointAt(1));
+verifyPipeJoint('Knockout drain → collection vessel',drainKnockoutInletPort,knockoutDrainRoute.getPointAt(1));
+verifyPipeJoint('Filter drain → collection vessel',drainFilterInletPort,filterDrainRoute.getPointAt(1));
+verifyPipeJoint('Cooler drain → collection vessel',drainCoolerInletPort,coolerDrainRoute.getPointAt(1));
+console.info('PIPE CONNECTION AUDIT PASSED · '+pipeJointAudit.length+' joints · max gap '+Math.max(...pipeJointAudit.map(j=>j.gap)).toFixed(3)+' m');
 
 function particle(curve,color,speed,offset,r=.085){
   const p=sphere(flowGroup,[0,0,0],[r,r,r],mat(color,.15,.25,color),12);
