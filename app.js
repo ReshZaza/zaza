@@ -987,7 +987,7 @@ function buildBlower(){
   const instrument=part(c,'instrument','เกจและวาล์วกันกลับ','Pressure gauge และ Check valve ใช้ตรวจสอบสภาพการเดินระบบและป้องกันการไหลย้อนกลับ',[0,1.95,.95]);
   cyl(instrument.group,[0,.2,0],.22,.22,.13,M.steel,20).rotation.x=Math.PI/2;
   cyl(instrument.group,[0,.47,0],.17,.17,.08,M.white,20).rotation.x=Math.PI/2;
-  pipe(instrument.group,[.5,0,0],[.5,.55,0],.07,M.pipe);
+  pipe(instrument.group,[0,.2,-.65],[0,.2,-.12],.07,M.pipe);
   finishComponent(c,'03  BLOWER / BOOSTER',[0,3.3,0]);c.spinPart=impeller;return c;
 }
 function buildTreatment(){
