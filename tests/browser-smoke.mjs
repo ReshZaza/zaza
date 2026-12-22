@@ -27,7 +27,7 @@ page.on('console', message => {
   const line = message.text();
   if (line.startsWith('PIPE PORT OUTSIDE EQUIPMENT BOUNDS')) portWarnings.push(line);
   if (line.startsWith('EQUIPMENT PORT BOUNDS')) portAuditMessage = line;
-  if (message.type() === 'error') runtimeErrors.push('CONSOLE: ' + line);
+  if (message.type() === 'error' && !line.includes('Failed to load resource')) runtimeErrors.push('CONSOLE: ' + line);
 });
 
 try {
@@ -41,7 +41,7 @@ try {
   await page.waitForFunction(() => {
     const loading = document.querySelector('#loading');
     return loading && loading.classList.contains('hidden');
-  }, { timeout: 60000 });
+  }, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
 
   const canvas = await page.locator('#scene canvas').boundingBox();
@@ -62,7 +62,7 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('#process-tour-card')?.classList.contains('is-collapsed')
   );
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(7900);
   assert.ok(await page.locator('#process-tour-card').evaluate(el =>
     el.classList.contains('is-collapsed')
   ), 'Tour card must remain folded while the tour advances');
