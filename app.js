@@ -1141,6 +1141,8 @@ function buildPipeNetwork(){
     {a:'250',b:'4.5'},[-6.2,0,3.4]);
   const main=part(c,'main','ท่อเมนก๊าซ','ท่อเมนรับก๊าซจาก Header แล้วส่งต่อไปยัง Blower และชุดปรับปรุงคุณภาพ',[-.2,.8,0]);
   pipe(main.group,[-2,.9,0],[2.1,.9,0],.14,M.pipe);
+  // Low-point condensate take-off branch; the external blue route continues to the drain pot.
+  pipe(main.group,[1.45,.9,0],[1.45,.76,0],.06,M.blue);
   for(const x of [-2.0,-1.5,-.3,1.0,2.1]){
     const flange=cyl(main.group,[x,.9,0],x===-2.0||x===2.1?.23:.2,x===-2.0||x===2.1?.23:.2,.12,M.steel,20);
     flange.rotation.z=Math.PI/2;
@@ -1155,6 +1157,9 @@ function buildPipeNetwork(){
   cyl(drain.group,[0,1.04,0],.18,.18,.12,M.steel);
   pipe(drain.group,[0,.1,0],[0,-.25,0],.055,M.blue);
   cyl(drain.group,[0,-.25,0],.085,.085,.10,M.steelDark,14);
+  cyl(drain.group,[0,.82,0],.105,.105,.16,M.red,16);
+  const drainWheel=mesh(drain.group,new THREE.TorusGeometry(.12,.025,6,18),M.yellow,[0,.94,0],false);
+  drainWheel.rotation.x=Math.PI/2;
   const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,0]);
   for(const x of [-1.2,0,1.2]){
     box(support.group,[x,.62,0],[.16,1.24,.16],M.steel);
@@ -1779,6 +1784,8 @@ function verifyPipeJoint(name,a,b,tolerance=.025){
 const landfillHeaderPort=worldPartPort('landfill','header',[8.5,4.1,-3.6]);
 const gasMainInletPort=worldPartPort('pipe','main',[-2,.9,0]);
 const gasMainOutletPort=worldPartPort('pipe','main',[2.1,.9,0]);
+const gasMainDrainTapPort=worldPartPort('pipe','main',[1.45,.76,0]);
+const gasMainDrainPotPort=worldPartPort('pipe','drain',[0,1.04,0]);
 const blowerSuctionPort=worldPartPort('blower','casing',[-1.35,.55,0]);
 const blowerDischargePort=worldPartPort('blower','casing',[1.35,.55,0]);
 const blowerDischargeTee=sphere(flowGroup,blowerDischargePort,[.16,.16,.16],M.steelDark,18);
@@ -1802,6 +1809,13 @@ const gasCollectionRoute=tube(flowGroup,[
   landfillHeaderPort,[-28.5,3.7,-3.1],[-25.0,2.8,-1.8],
   [-20.0,2.0,.2],[-15.0,1.7,2.3],[-11.5,1.7,3.4],gasMainInletPort
 ],.09,M.gas);
+// A2: low-point condensate take-off on the gas main → drain pot.
+const gasMainDrainRoute=tube(flowGroup,[
+  gasMainDrainTapPort,
+  [gasMainDrainTapPort[0],gasMainDrainTapPort[1]-.22,gasMainDrainTapPort[2]],
+  [gasMainDrainPotPort[0],gasMainDrainPotPort[1]+.16,gasMainDrainPotPort[2]],
+  gasMainDrainPotPort
+],.045,M.blue);
 // B: main gas line outlet → blower suction.
 const blowerSuctionRoute=tube(flowGroup,[
   gasMainOutletPort,[-3.7,1.65,3.28],[-3.0,1.55,3.12],blowerSuctionPort
@@ -1846,6 +1860,8 @@ const coolerDrainRoute=tube(flowGroup,[
 verifyPipeJoint('Landfill Header outlet',landfillHeaderPort,gasCollectionRoute.getPointAt(0));
 verifyPipeJoint('Gas collection line → main inlet',gasMainInletPort,gasCollectionRoute.getPointAt(1));
 verifyPipeJoint('Gas main → blower suction',gasMainOutletPort,blowerSuctionRoute.getPointAt(0));
+verifyPipeJoint('Gas main condensate tap',gasMainDrainTapPort,gasMainDrainRoute.getPointAt(0));
+verifyPipeJoint('Gas main condensate → drain pot',gasMainDrainPotPort,gasMainDrainRoute.getPointAt(1));
 verifyPipeJoint('Blower suction nozzle',blowerSuctionPort,blowerSuctionRoute.getPointAt(1));
 verifyPipeJoint('Blower discharge nozzle',blowerDischargePort,blowerDischargeRoute.getPointAt(0));
 verifyPipeJoint('Blower → Knockout Drum',knockoutInletPort,blowerDischargeRoute.getPointAt(1));
