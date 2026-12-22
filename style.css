@@ -701,3 +701,77 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .energy-balance{padding:11px 10px}
   .energy-balance-label{font-size:9px}
 }
+
+
+/* REV 38 — instrumentation, tag focus and alarm annunciation */
+.panel-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel-tab{font-size:9px;padding:8px 2px;white-space:nowrap}
+.instrument-system-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border:1px solid var(--line);border-radius:7px;
+  background:rgba(2,12,19,.42);margin:12px 0 14px;
+}
+.instrument-system-summary>div:first-child{display:grid;gap:5px;min-width:0}
+.instrument-system-summary small{font-size:8px;color:#8099a7}
+.instrument-system-summary b{font:800 9px Inter,sans-serif;letter-spacing:.45px;color:#70dcb5}
+#instrumentSystemState[data-severity="warning"]{color:#e9b65b}
+#instrumentSystemState[data-severity="critical"]{color:#f07c72}
+.instrument-alarm-counter{display:grid;justify-items:center;gap:1px;min-width:62px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.04)}
+.instrument-alarm-counter b{font:800 21px Inter;color:#e5f1ed}
+.instrument-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 0 8px;color:#bfd1d2;font-size:10px}
+.instrument-section-title small{font:700 8px Inter;letter-spacing:.8px;color:#688692}
+.instrument-list{display:grid;gap:6px}
+.instrument-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;
+  width:100%;text-align:left;padding:9px 10px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:#adc0c7;
+}
+.instrument-card:hover,.instrument-card.active{border-color:rgba(88,224,179,.38);background:rgba(88,224,179,.08)}
+.instrument-card-tag{font:800 8px Inter;letter-spacing:.8px;color:#72d7b7}
+.instrument-card>b{grid-column:1;grid-row:2;font-size:9px;font-weight:500;line-height:1.5}
+.instrument-card-reading{grid-column:1;grid-row:3;font:700 14px Inter;color:#e3f2ed;font-variant-numeric:tabular-nums}
+.instrument-card-reading small{font:500 8px Inter;color:#79959d}
+.instrument-card-status{
+  grid-column:2;grid-row:1 / span 3;align-self:center;
+  min-width:54px;text-align:center;padding:5px 6px;border-radius:5px;
+  background:rgba(80,180,130,.10);color:#71d9b2;font:800 8px Inter;letter-spacing:.45px;
+}
+.instrument-card-status[data-severity="warning"]{background:rgba(222,171,74,.14);color:#efc56e}
+.instrument-card-status[data-severity="critical"]{background:rgba(220,89,79,.14);color:#ff8f84}
+.instrument-detail{
+  margin-top:12px;padding:12px;border:1px solid rgba(88,224,179,.24);
+  border-radius:8px;background:linear-gradient(145deg,rgba(9,31,39,.92),rgba(8,24,33,.88));
+}
+.instrument-detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.instrument-detail-top small{font:800 8px Inter;letter-spacing:.7px;color:#78d6b7}
+.instrument-detail-top span{font:800 8px Inter;color:#72d9b2}
+.instrument-detail-top span[data-severity="warning"]{color:#efc56e}
+.instrument-detail-top span[data-severity="critical"]{color:#ff8f84}
+.instrument-detail>b{display:block;margin:7px 0 4px;font-size:11px;color:#e2f0ec;line-height:1.5}
+.instrument-detail-value{font:800 24px Inter;color:#e4f4ed;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.instrument-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.instrument-detail-grid>div{display:grid;gap:3px;padding:8px;border-radius:5px;background:rgba(255,255,255,.035)}
+.instrument-detail-grid small{font-size:8px;color:#77939d}
+.instrument-detail-grid b{font-size:9px;color:#c3d7d6;line-height:1.5}
+.instrument-detail p{font-size:9px;line-height:1.7;color:#91aab3;margin:8px 0 0}
+.instrument-detail p strong{color:#a9d9c9}
+.instrument-action-note{padding-top:8px;border-top:1px solid var(--line)}
+.alarm-list{display:grid;gap:6px}
+.alarm-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:3px 8px;padding:8px 9px;border:1px solid rgba(218,172,84,.24);border-radius:6px;background:rgba(213,160,58,.055)}
+.alarm-row>b{grid-column:1;grid-row:1 / span 2;align-self:center;text-align:center;font:800 9px Inter;color:#efc66f}
+.alarm-row>span{font-size:9px;color:#cfdbd8}
+.alarm-row>small{font-size:8px;color:#9eaaa6;line-height:1.5}
+.alarm-row[data-severity="critical"]{border-color:rgba(236,106,95,.34);background:rgba(212,75,68,.08)}
+.alarm-row[data-severity="critical"]>b{color:#ff8e83}
+.alarm-empty{padding:10px;border:1px solid rgba(88,224,179,.18);border-radius:6px;background:rgba(88,224,179,.04);font-size:9px;line-height:1.6;color:#89b7a8}
+.instrument-caution{margin:12px 0 2px;padding:9px 10px;border-left:2px solid #d7aa58;background:rgba(215,170,88,.07);font-size:8px;line-height:1.65;color:#9eaa9f}
+.instrument-label{
+  border-color:rgba(242,196,108,.62);background:rgba(13,25,31,.94);
+  color:#ffe1a0;font-size:8px;letter-spacing:.55px;
+  box-shadow:0 3px 14px rgba(0,0,0,.30),0 0 10px rgba(242,196,108,.12);
+}
+.instrument-label:after{background:rgba(13,25,31,.94);border-color:rgba(242,196,108,.62)}
+@media(max-width:760px){
+  .panel-tab{font-size:9px}
+  .instrument-detail{padding:10px}
+}
