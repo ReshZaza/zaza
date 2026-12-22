@@ -731,7 +731,7 @@ function buildLandfill(){
       pitVertices.push(Math.cos(a)*pitRx*t,-pitDepth*(1-t)*(1-t),Math.sin(a)*pitRz*t);
       if(ring<pitRings&&seg<pitSegments){
         const k=ring*(pitSegments+1)+seg;
-        pitIndices.push(k,k+pitSegments+1,k+1,k+1,k+pitSegments+1,k+pitSegments+2);
+        pitIndices.push(k,k+1,k+pitSegments+1,k+1,k+pitSegments+2,k+pitSegments+1);
       }
     }
   }
@@ -757,7 +757,7 @@ function buildLandfill(){
     const radius=.12+(i%7)*.115;
     const nx=Math.cos(angle)*radius,nz=Math.sin(angle)*radius;
     const x=-.5+nx*10.0,z=nz*7.8;
-    const surfaceY=-1.75+1.75*radius*radius;
+    const surfaceY=-1.75*(1-radius)*(1-radius);
     bagPositions.push({x,y:surfaceY,z,angle,index:i});
   }
   bagPositions.forEach(({x,y,z,angle,index:i})=>{
@@ -794,7 +794,8 @@ function buildLandfill(){
   // A loose windrow of bags, broken packaging and paper at the toe of the slope.
   for(let i=0;i<26;i++){
     const x=-4.5+(i%10)*.96,z=2.8+Math.floor(i/10)*.58;
-    const item=new THREE.Group();item.position.set(x,.06+(i%3)*.025,z);item.rotation.y=i*.81;
+    const r=Math.min(.92,Math.hypot((x+.5)/10.2,z/8.0));
+    const item=new THREE.Group();item.position.set(x,-1.75*(1-r)*(1-r)+(i%3)*.025,z);item.rotation.y=i*.81;
     if(i%3===0){
       const color=wasteBagMats[i%wasteBagMats.length];
       sphere(item,[0,.18,0],[.35,.22,.29],color,16);
