@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07131d">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css?v=20261222-32">
+<link rel="stylesheet" href="./style.css?v=20261222-33">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -14,7 +14,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 36 · QA + NET POWER MODEL</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 37 · FUEL ENERGY BALANCE</span></div>
   <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span><button class="walk-launch" data-action="walk">เข้าโหมดสำรวจ <small>FIRST / THIRD PERSON</small></button></div>
 </header>
 
@@ -148,14 +148,42 @@
       </div>
       <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
       <div class="result-grid">
+        <div class="result-card"><small>พลังงานเคมีในก๊าซ (Fuel input)</small><b id="fuelEnergyOutput">2,325</b><span>kWth</span></div>
         <div class="result-card"><small>กำลังไฟฟ้ารวม (Gross)</small><b id="powerOutput">466</b><span>kW</span></div>
         <div class="result-card featured"><small>กำลังไฟฟ้าสุทธิ (Net)</small><b id="netPowerOutput">431</b><span>kW</span></div>
+        <div class="result-card"><small>พลังงานส่วนที่ไม่แสดงเป็นไฟฟ้า</small><b id="conversionLossOutput">1,859</b><span>kWth</span></div>
         <div class="result-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
         <div class="result-card"><small>ก๊าซไป Flare</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
         <div class="result-card"><small>ไฟฟ้าที่ใช้ภายใน</small><b id="auxPowerOutput">35</b><span>kW</span></div>
       </div>
+      <section class="energy-balance" aria-label="สมดุลพลังงานโดยประมาณ">
+        <div class="energy-balance-heading"><b>สมดุลพลังงาน</b><small>FUEL → GENERATION → EXPORT</small></div>
+        <div class="energy-balance-row">
+          <div class="energy-balance-label"><span>พลังงานเคมีในก๊าซที่เข้าเครื่องยนต์</span><b><span id="energyFuelLabel">2,325</span> kWth</b></div>
+          <div class="energy-balance-track" role="img" aria-label="สัดส่วนพลังงานเชื้อเพลิงที่เปลี่ยนเป็นไฟฟ้าและส่วนที่ไม่แสดงเป็นไฟฟ้า">
+            <span id="energyGrossSegment" class="energy-segment energy-gross"></span>
+            <span id="energyOtherSegment" class="energy-segment energy-other"></span>
+          </div>
+          <div class="energy-balance-caption">
+            <span>แปลงเป็นไฟฟ้ารวม <b id="energyEfficiencyLabel">38%</b></span>
+            <span>ส่วนต่าง <b id="energyUnconvertedLabel">62%</b></span>
+          </div>
+        </div>
+        <div class="energy-balance-row">
+          <div class="energy-balance-label"><span>การจัดสรรกำลังไฟฟ้ารวม</span><b><span id="energyGrossPowerLabel">466</span> kW</b></div>
+          <div class="energy-balance-track" role="img" aria-label="สัดส่วนกำลังไฟฟ้าสุทธิและไฟฟ้าที่ใช้ภายในโรงงาน">
+            <span id="energyNetSegment" class="energy-segment energy-net"></span>
+            <span id="energyAuxSegment" class="energy-segment energy-aux"></span>
+          </div>
+          <div class="energy-balance-caption">
+            <span>จ่ายออกสุทธิ <b id="energyNetShare">92.5%</b></span>
+            <span>ใช้ภายใน <b id="energyAuxShare">7.5%</b></span>
+          </div>
+        </div>
+        <p id="energyBalanceNote" class="energy-balance-note">Gross = Auxiliary + Net</p>
+      </section>
       <button class="reset-sim" data-action="reset-sim">คืนค่าเริ่มต้น</button>
-      <p class="simulation-note">กำลังรวมคำนวณจากอัตราการไหลก๊าซเข้าเครื่องยนต์ × สัดส่วนมีเทน × LHV 9.94 kWh/Nm³ × ประสิทธิภาพไฟฟ้า จากนั้นหักกำลังไฟฟ้าช่วยเดินเครื่องเพื่อแสดงกำลังสุทธิ ค่า Aux เป็นค่าประมาณที่ผู้ใช้ปรับเองได้ ไม่ใช่ข้อมูลจากเครื่องจักรจริง</p>
+      <p class="simulation-note">Fuel input = ก๊าซเข้าเครื่องยนต์ × สัดส่วนมีเทน × LHV 9.94 kWh/Nm³; Gross = Fuel input × ประสิทธิภาพไฟฟ้า; Net = Gross − Auxiliary (แต่ไม่ต่ำกว่า 0) ส่วนพลังงานที่ไม่แสดงเป็นไฟฟ้าเป็นเพียงส่วนต่างจากประสิทธิภาพที่กำหนด ไม่ใช่การจำลองไอเสีย ระบบหล่อเย็น หรือการสูญเสียรายอุปกรณ์ ค่า LHV และ Auxiliary เป็นสมมติฐานเพื่อการเรียนรู้ ไม่ใช่ข้อมูลรับรองของเครื่องจักรจริง</p>
     </section>
 
     <section id="tab-guide" class="panel-page">
@@ -172,6 +200,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261222-38"></script>
+<script type="module" src="./app.js?v=20261222-39"></script>
 </body>
 </html>
