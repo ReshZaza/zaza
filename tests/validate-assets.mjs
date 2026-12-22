@@ -37,7 +37,7 @@ if (!html.includes('data-exploded-nav="prev"') || !html.includes('data-exploded-
 if (!css.includes('.workspace.exploded-mode{grid-template-columns:minmax(0,1fr)!important}')) throw new Error('Landscape exploded-view layout is missing.');
 if (!app.includes("function addLandfillYard()")) throw new Error('Landfill must have a separate outdoor yard.');
 if (!app.includes("tailSegments")) throw new Error('Mecha explorer tail articulation is missing.');
-if (!html.includes("app.js?v=20261214-23") || !html.includes("style.css?v=20261214-23")) throw new Error('Cache-busted assets are missing.');
+if (!/app\.js\?v=\d+/.test(html) || !/style\.css\?v=\d+/.test(html)) throw new Error('Cache-busted assets are missing.');
 if (!app.includes("new THREE.PerspectiveCamera(40, 1")) throw new Error('Campus overview camera framing is missing.');
 if (!app.includes("root.clone().add(v(0,1.48,0)).add(v(0,walkPitch*1.9,0))") || !app.includes("addScaledVector(forward,-5.6).addScaledVector(right,.62).add(v(0,3.25,0))") || !app.includes("camera.fov=mode==='first'?72:60;")) throw new Error('Third-person camera must be elevated, pulled back, and use a wider field of view.');
 if (!app.includes("const equipmentScale={landfill:1.0,pipe:.92,blower:1.06,treatment:1.14,flare:1.18,engine:1.20,transformer:1.02}")) throw new Error('Equipment-specific proportional scale settings are missing.');
@@ -55,7 +55,7 @@ if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Err
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
 if (!app.includes("addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();")) throw new Error('Industrial tank farm, visual-detail pass, roaming staff and GLB environment models must load.');
 if (!app.includes("o.visible=on;")) throw new Error('CSS2D labels must be hidden using object visibility.');
-if (!app.includes("camera.position.set(76, 70, 82)")) throw new Error('Clear overview camera framing is missing.');
+if (!app.includes("camera.position.set(82, 92, 88)")) throw new Error('Clear overview camera framing is missing.');
 if (!app.includes("https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321")) throw new Error('Factory building GLB must be included.');
 if (!app.includes("https://mint.gg/examples/library-imports/cooling-tower.glb")) throw new Error('Cooling tower GLB must be included.');
 if (!app.includes("function loadRemoteWorldModel(")) throw new Error('Remote GLB loader with fallback must be included.');
@@ -114,9 +114,13 @@ if (!tourUpdate.includes("Keep the camera at the same close-up for every part.")
 if (!app.includes("อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length")) throw new Error('Part-by-part explanation progress must be shown.');
 if (!app.includes("function addDialGauge(") || !app.includes("function addEquipmentMicroDetails(") || !app.includes("function addSafetyBarrier(")) throw new Error('Industrial micro-detail kit is missing.');
 if (!app.includes("function addRoamingPeople(") || !app.includes("actor.walkCurve=new THREE.CatmullRomCurve3(") || !app.includes("npcActors.forEach(actor=>animateHumanoid(actor,t,dt))")) throw new Error('NPC roaming paths and frame-based movement are missing.');
-if (!app.includes("const wasteBagMats=") || !app.includes("for(let i=0;i<64;i++)") || !app.includes("for(let i=0;i<26;i++)") || !app.includes("A loose windrow of bags, broken packaging and paper at the toe of the slope.")) throw new Error('Visible mixed waste must cover the landfill slope and collect at its toe.');
-if (!app.includes("mound.scale.set(10.2,3.2,8.0)") || !app.includes("grassCap.scale.set(5.55,2.25,4.35)")) throw new Error('Landfill crown cover must leave exposed waste visible on the mound slopes.');
+if (!app.includes("const wasteBagMats=") || !app.includes("for(let i=0;i<88;i++)") || !app.includes("for(let i=0;i<26;i++)") || !app.includes("A loose windrow of bags, broken packaging and paper at the toe of the slope.")) throw new Error('Visible mixed waste must cover the landfill pit and collect at its toe.');
+if (!app.includes("const pitRings=14,pitSegments=64,pitRx=10.2,pitRz=8.0,pitDepth=1.75") || !app.includes("pitGeometry.setIndex(pitIndices)") || !app.includes("const surfaceY=-1.75*(1-radius)*(1-radius)")) throw new Error('Landfill must be modeled as an excavated pit with exposed waste.');
 
 if (!app.includes("const isHuman=!!options.human;") || !app.includes("if(isHuman){") || !app.includes("options.hardHat")) throw new Error('Human NPC faces, clothing and safety equipment are missing.');
 if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));")) throw new Error('High-DPI viewport rendering setting is missing.');
 
+if (!app.includes("const campusRoadPoints=[") || !app.includes("[-51,-43.5],[-58.5,-36],[-58.5,36],[-51,43.5]") || !app.includes("function addAccessSpur(") || !app.includes("Dedicated west-side access to the waste receiving bay.")) throw new Error('Rounded perimeter road and separate access spurs are missing.');
+if (!app.includes("truck.root.position.set(x,.035,19.6);truck.root.rotation.y=Math.PI/2;")) throw new Error('Landfill dump truck must approach from the west-side service road.');
+if (!app.includes("Two roofed end bays form a recognisable shed; the long central cutaway stays open for inspection.")) throw new Error('Main hall must keep a cutaway roof while retaining industrial roof detail.');
+if (!css.includes("color-scheme:light") || !css.includes("--bg:#eaf2f2") || !css.includes("Bright, airy industrial presentation theme")) throw new Error('Bright dashboard theme is missing.');
