@@ -901,15 +901,7 @@ function addEquipmentMicroDetails(){
         const spoke=box(cooler.group,[Math.cos(a)*.36,1.53,-.2+Math.sin(a)*.36],[.035,.035,.035],M.steelDark,false);
       }
     }
-    const vessel=treatment?.parts.find(p=>p.id==='knockout');
-    if(vessel){
-      // Internals shown as a cutaway insert: inlet baffle and mesh demister layers.
-      for(let y of [1.12,1.22,1.32]){
-        const demister=mesh(vessel.group,new THREE.TorusGeometry(.31,.018,4,24),M.blue,[0,y,0]);
-        demister.rotation.x=Math.PI/2;
-      }
-      box(vessel.group,[.25,.95,.28],[.08,.75,.42],M.steelDark);
-    }
+    // Knockout internals are now built as a separate selectable assembly in buildTreatment().
   }
   {
     const flare=components.find(c=>c.id==='flare');
@@ -1163,8 +1155,16 @@ function buildPipeNetwork(){
   cyl(drain.group,[0,1.04,0],.18,.18,.12,M.steel);
   pipe(drain.group,[0,.1,0],[0,-.25,0],.055,M.blue);
   cyl(drain.group,[0,-.25,0],.085,.085,.10,M.steelDark,14);
-  const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,.85,0]);
-  for(const x of [-1.2,0,1.2]){box(support.group,[x,.34,0],[.16,.68,.16],M.steel);box(support.group,[x,.7,0],[.54,.12,.46],M.steel);}
+  const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,0]);
+  for(const x of [-1.2,0,1.2]){
+    box(support.group,[x,.62,0],[.16,1.24,.16],M.steel);
+    box(support.group,[x,.04,0],[.48,.08,.42],M.steelDark);
+    box(support.group,[x,1.31,0],[.54,.14,.46],M.steel);
+    for(const dx of [-.16,.16])for(const dz of [-.13,.13])
+      cyl(support.group,[x+dx,.012,dz],.035,.035,.035,M.yellow,8);
+    const saddle=mesh(support.group,new THREE.TorusGeometry(.17,.025,6,20),M.yellow,[x,1.68,0],false);
+    saddle.rotation.y=Math.PI/2;
+  }
   finishComponent(c,'02  GAS PIPEWORK',[0,2.6,0]);return c;
 }
 function buildBlower(){
@@ -1204,11 +1204,29 @@ function buildTreatment(){
     'ตัวอย่างประกอบด้วยถัง Knockout แยกของเหลว ตัวกรอง และชุดทำความเย็น/ควบแน่น ก่อนส่งก๊าซที่ผ่านการปรับสภาพไปยังเครื่องยนต์',
     {a:'238',b:'−10'},[4.0,0,3.2]);
   const knockout=part(c,'knockout','ถัง Knockout Drum','ถังแยกของเหลวจากก๊าซด้วยการเปลี่ยนทิศทางและลดความเร็วของก๊าซ มีจุดระบายของเหลวด้านล่าง',[-2,1.05,0]);
-  cyl(knockout.group,[0,.85,0],.58,.58,1.55,M.tank,36);
-  sphere(knockout.group,[0,1.62,0],[.58,.35,.58],M.tank);
-  sphere(knockout.group,[0,.08,0],[.58,.3,.58],M.tank);
+  mesh(knockout.group,new THREE.CylinderGeometry(.58,.58,1.55,40,1,true,.62,5.04),M.tank,[0,.85,0]);
+  const koTopHead=mesh(knockout.group,new THREE.SphereGeometry(.58,36,18,.62,5.04,0,Math.PI/2),M.tank,[0,1.62,0]);
+  koTopHead.scale.set(.58,.35,.58);
+  const koBottomHead=mesh(knockout.group,new THREE.SphereGeometry(.58,36,18,.62,5.04,Math.PI/2,Math.PI/2),M.tank,[0,.08,0]);
+  koBottomHead.scale.set(.58,.30,.58);
+  // The front cutaway exposes the demister, inlet baffle and liquid collection area.
   cyl(knockout.group,[0,2.0,0],.12,.12,.28,M.steel);
   pipe(knockout.group,[0,0,0],[0,-.45,0],.07,M.blue);
+  const koInternals=part(c,'separator-internals','แผ่นกั้นและชุด Demister ภายใน Knockout','แผ่น Inlet Baffle ช่วยเปลี่ยนทิศทางก๊าซ ส่วน Demister ดักละอองของเหลวก่อนก๊าซไหลออก',[-2,1.05,0]);
+  for(const y of [1.12,1.22,1.32]){
+    const demister=mesh(koInternals.group,new THREE.TorusGeometry(.31,.018,4,24),M.blue,[0,y,0],false);
+    demister.rotation.x=Math.PI/2;
+    for(let k=0;k<10;k++){
+      const a=k*Math.PI/5;
+      box(koInternals.group,[Math.cos(a)*.30,y,Math.sin(a)*.30],[.022,.025,.022],M.steel,false);
+    }
+  }
+  const inletBaffle=box(koInternals.group,[.25,.95,.28],[.08,.75,.42],M.steelDark,false);
+  inletBaffle.rotation.z=-.12;
+  const mistDrain=part(c,'mist-drain','วาล์วระบายของเหลวใต้ Knockout','ชุดวาล์วที่ปลายท่อก้นถัง ใช้ระบายคอนเดนเสทไปยังถังรวบรวมโดยควบคุมการเปิด–ปิด',[-2,1.05,0]);
+  cyl(mistDrain.group,[0,-.31,0],.10,.10,.16,M.red,14);
+  const mistHandle=mesh(mistDrain.group,new THREE.TorusGeometry(.12,.025,6,18),M.yellow,[0,-.18,0],false);
+  mistHandle.rotation.x=Math.PI/2;
   pipe(knockout.group,[-1.15,.90,0],[-.58,.90,0],.075,M.gas);
   pipe(knockout.group,[.58,.90,0],[1.15,.90,0],.075,M.gas);
   for(const x of [-1.15,1.08]){
@@ -1217,9 +1235,19 @@ function buildTreatment(){
   // Dark gasket sits between the mating KO / filter flange faces.
   const koFlangeGasket=cyl(knockout.group,[1.15,.90,0],.125,.125,.03,M.dark,20);koFlangeGasket.rotation.z=Math.PI/2;
   const filter=part(c,'filter','ถังกรองก๊าซ','ไส้กรองและชั้นกรองช่วยลดฝุ่นหรือสารปนเปื้อนตามข้อกำหนดของเครื่องยนต์',[0,1.0,0]);
-  cyl(filter.group,[0,.9,0],.51,.51,1.7,M.white,36);
+  mesh(filter.group,new THREE.CylinderGeometry(.51,.51,1.7,40,1,true,.62,5.04),M.white,[0,.9,0]);
   cyl(filter.group,[0,1.82,0],.58,.58,.16,M.steel);
   cyl(filter.group,[0,.04,0],.58,.58,.16,M.steel);
+  const cartridge=part(c,'filter-cartridge','ไส้กรองแบบ Cartridge','แกนกรองทรงกระบอกพร้อมชั้นวัสดุกรองจีบ เพิ่มพื้นที่ผิวเพื่อดักจับฝุ่นและอนุภาคขนาดเล็ก',[0,1.0,0]);
+  cyl(cartridge.group,[0,.9,0],.235,.235,1.12,M.blue,28);
+  cyl(cartridge.group,[0,.33,0],.265,.265,.08,M.steelDark,24);
+  cyl(cartridge.group,[0,1.47,0],.265,.265,.08,M.steelDark,24);
+  for(let i=0;i<18;i++){
+    const a=i*Math.PI/9;
+    const pleat=box(cartridge.group,[Math.cos(a)*.238,.9,Math.sin(a)*.238],[.035,1.02,.045],M.white,false);
+    pleat.rotation.y=-a;
+  }
+  cyl(cartridge.group,[0,.9,0],.055,.055,1.16,M.steelDark,16);
   for(let i=0;i<4;i++)box(filter.group,[0,.38+i*.31,.49],[.36,.08,.04],M.blue);
   pipe(filter.group,[-.85,.95,0],[-.51,.95,0],.075,M.gas);
   pipe(filter.group,[.51,.95,0],[1.05,.95,0],.075,M.gas);
@@ -1731,9 +1759,9 @@ function worldPartPort(componentId,partId,localPoint){
   const component=components.find(c=>c.id===componentId);
   const assembly=component?.parts.find(p=>p.id===partId);
   if(!component||!assembly)throw new Error('Missing pipe port: '+componentId+'/'+partId);
-  const point=v(...localPoint).add(assembly.group.position);
-  point.multiplyScalar(component.group.scale.x).add(component.group.position);
-  return point.toArray();
+  component.group.updateMatrixWorld(true);
+  assembly.group.updateMatrixWorld(true);
+  return v(...localPoint).applyMatrix4(assembly.group.matrixWorld).toArray();
 }
 function pipePortGap(a,b){
   const asVector=point=>point?.isVector3?point:v(...point);
@@ -1848,8 +1876,19 @@ for(let i=0;i<10;i++)particle(powerRoute,'#78c8ff',.055,i/10,.065);
 
 // Attach metadata and initial transforms to all selectable equipment parts
 for(const c of components){
-  c.group.traverse(o=>{if(o.isMesh){o.userData.componentRef=c;if(!o.userData.partRef)o.userData.partRef=c.parts.find(p=>p.group===o.parent)||null;}});
-  for(let i=0;i<c.parts.length;i++)c.parts[i].originalPosition=c.parts[i].group.position.clone();
+  c.group.userData.componentRef=c;
+  c.parts.forEach(p=>{
+    p.group.userData.componentRef=c;
+    p.group.userData.partRef=p;
+    p.group.traverse(o=>{
+      o.userData.componentRef=c;
+      o.userData.partRef=p;
+    });
+    p.originalPosition=p.group.position.clone();
+    p.originalRotation=p.group.rotation.clone();
+    p.originalQuaternion=p.group.quaternion.clone();
+  });
+  c.group.traverse(o=>{if(o.isMesh&&!o.userData.componentRef)o.userData.componentRef=c;});
 }
 
 // Dual first-person / third-person character exploration.
