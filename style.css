@@ -617,3 +617,45 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .tour-part-focus>p,.tour-part-explain p{font-size:8px}
   .tour-machine-note{font-size:8px!important}
 }
+
+/* REV 33 — foldable explanation panel so the highlighted 3D equipment stays visible */
+.process-tour-card{pointer-events:auto;transition:max-height .24s ease,padding .24s ease,box-shadow .24s ease}
+.tour-card-topline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tour-compact-title{display:none;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#315b61;font-size:9px;font-weight:800;letter-spacing:0}
+.tour-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  margin-left:auto;min-height:28px;padding:5px 10px;
+  border:1px solid #b8ddcf;border-radius:7px;
+  background:linear-gradient(180deg,#fff,#eaf7f0);
+  color:#14795f;font-size:9px;font-weight:800;line-height:1.2;
+  cursor:pointer;white-space:nowrap;pointer-events:auto;
+  box-shadow:0 2px 6px rgba(29,93,74,.08);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.tour-toggle:hover{background:#dff4e9;border-color:#82cbb0;transform:translateY(-1px)}
+.tour-toggle:focus-visible{outline:3px solid rgba(21,155,120,.30);outline-offset:2px}
+.process-tour-card.is-collapsed{
+  max-height:56px;min-height:0;overflow:hidden;
+  padding:9px 12px;border-left-width:4px;
+  box-shadow:0 8px 22px rgba(28,74,66,.17);
+}
+.process-tour-card.is-collapsed>.tour-card-topline{min-height:36px;flex-wrap:nowrap}
+.process-tour-card.is-collapsed>.tour-card-topline #tourPhaseLabel{
+  flex:0 1 auto;max-width:24%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.process-tour-card.is-collapsed>.tour-card-topline .tour-compact-title{
+  display:block;flex:1 1 auto;
+}
+.process-tour-card.is-collapsed>.tour-card-topline #tourStepCount{flex:0 0 auto}
+.process-tour-card.is-collapsed .tour-toggle{flex:0 0 auto}
+@media(max-width:760px){
+  .process-tour-card.is-collapsed{
+    left:8px;right:8px;bottom:76px;width:auto;max-height:52px;
+    padding:7px 8px;border-left-width:4px;
+  }
+  .process-tour-card.is-collapsed>.tour-card-topline{gap:6px}
+  .process-tour-card.is-collapsed>.tour-card-topline #tourPhaseLabel{max-width:20%;font-size:7px}
+  .process-tour-card.is-collapsed>.tour-card-topline .tour-compact-title{max-width:none;font-size:8px}
+  .process-tour-card.is-collapsed>.tour-card-topline #tourStepCount{font-size:7px}
+  .tour-toggle{min-height:27px;padding:5px 7px;font-size:8px}
+}
