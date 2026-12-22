@@ -1218,7 +1218,7 @@ function buildPipeNetwork(){
   const main=part(c,'main','ท่อเมนก๊าซ','ท่อเมนรับก๊าซจาก Header แล้วส่งต่อไปยัง Blower และชุดปรับปรุงคุณภาพ',[-.2,.8,0]);
   pipe(main.group,[-2,.9,0],[2.1,.9,0],.14,M.pipe);
   // Low-point condensate take-off branch; the external blue route continues to the drain pot.
-  pipe(main.group,[1.45,.9,0],[1.45,.76,0],.06,M.blue);
+  pipe(main.group,[.95,.9,0],[.95,.76,0],.06,M.blue);
   for(const x of [-2.0,-1.5,-.3,1.0,2.1]){
     const flange=cyl(main.group,[x,.9,0],x===-2.0||x===2.1?.23:.2,x===-2.0||x===2.1?.23:.2,.12,M.steel,20);
     flange.rotation.z=Math.PI/2;
@@ -1860,7 +1860,7 @@ function verifyPipeJoint(name,a,b,tolerance=.025){
 const landfillHeaderPort=worldPartPort('landfill','header',[8.5,4.1,-3.6]);
 const gasMainInletPort=worldPartPort('pipe','main',[-2,.9,0]);
 const gasMainOutletPort=worldPartPort('pipe','main',[2.1,.9,0]);
-const gasMainDrainTapPort=worldPartPort('pipe','main',[1.45,.76,0]);
+const gasMainDrainTapPort=worldPartPort('pipe','main',[.95,.76,0]);
 const gasMainDrainPotPort=worldPartPort('pipe','drain',[0,1.04,0]);
 const blowerSuctionPort=worldPartPort('blower','casing',[-1.35,.55,0]);
 const blowerDischargePort=worldPartPort('blower','casing',[1.35,.55,0]);
