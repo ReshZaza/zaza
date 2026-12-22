@@ -1309,25 +1309,20 @@ function addFacilityHall(){
   for(const z of [-3.6,-.5,2.6,5.7,9.5]){
     box(plant,[1,5.95,z],[40.8,.16,.18],M.steel);
   }
-  box(plant,[-17.2,6.1,3],[4.4,.18,13.2],M.white);
-  box(plant,[19.2,6.1,3],[4.4,.18,13.2],M.white);
-  // Bright sloped roof planes keep the hall recognisable as an industrial shed while preserving the cutaway view.
-  const roofWest=box(plant,[1,6.06,-.62],[40.7,.16,7.5],M.white);
-  roofWest.rotation.x=-.12;
-  const roofEast=box(plant,[1,6.06,6.62],[40.7,.16,7.5],M.white);
-  roofEast.rotation.x=.12;
-  for(const z of [-.65,6.65]){
-    for(let x=-18.2;x<=20.2;x+=1.8){
-      box(plant,[x,6.14,z],[.055,.035,6.9],M.concrete,false);
-    }
-  }
-  // translucent ridge skylight strip
-  box(plant,[1,6.52,3],[40.5,.10,.75],M.glass,false);
+  // Two roofed end bays form a recognisable shed; the long central cutaway stays open for inspection.
   for(const roofX of [-17.2,19.2]){
-    for(let z=-3.0;z<=9.0;z+=1.5){
-      box(plant,[roofX,6.205,z],[4.1,.035,.045],M.concrete,false);
+    const roofNorth=box(plant,[roofX,6.05,-.62],[4.15,.15,7.35],M.white);
+    roofNorth.rotation.x=-.12;
+    const roofSouth=box(plant,[roofX,6.05,6.62],[4.15,.15,7.35],M.white);
+    roofSouth.rotation.x=.12;
+    for(const z of [-.65,6.65]){
+      for(let x=roofX-1.75;x<=roofX+1.75;x+=.5){
+        box(plant,[x,6.14,z],[.035,.03,6.7],M.concrete,false);
+      }
     }
   }
+  // Light roof ridge beams and end fascias frame the open inspection bay.
+  box(plant,[1,6.48,3],[32.5,.12,.16],M.steel,false);
   // Keep the open roof and machine bays visually clean; detailed cable trays and benches are omitted.
   // Cutaway internals exposed through translucent shells in the gas conditioning area.
   const treatment=components.find(c=>c.id==='treatment');
