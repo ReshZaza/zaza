@@ -2364,20 +2364,38 @@ function updateTourHighlights(time){
 }
 function showTourCard(step,phase,part=null){
   const card=$('process-tour-card');if(!card)return;
+  const guide=step.guide||TOUR_GUIDES[step.component?.id]||{};
   card.classList.remove('hidden');card.dataset.phase=phase;
   $('tourPhaseLabel').textContent=phase;
-  $('tourStepCount').textContent='STEP '+String(processTour.index+1).padStart(2,'0')+' / '+String(processTour.steps.length).padStart(2,'0');
+  $('tourStepCount').textContent='STEP '+String((processTour?.index??0)+1).padStart(2,'0')+' / '+String(processTour?.steps?.length||8).padStart(2,'0');
   $('tourTitle').textContent=step.title;
   $('tourDescription').textContent=step.description||step.component?.summary||'';
+  $('tourMachineName').textContent=guide.machine||step.component?.title||'ระบบผลิตพลังงาน';
+  $('tourMachineType').textContent=guide.type||step.component?.tag||'PROCESS EQUIPMENT';
+  $('tourMachineIndex').textContent=String((processTour?.index??0)+1).padStart(2,'0');
+  $('tourMachineWhat').textContent=guide.what||step.description||'อุปกรณ์ในกระบวนการผลิตพลังงาน';
+  $('tourMachineRole').textContent=guide.role||step.detail||step.component?.fn||'ทำหน้าที่สนับสนุนกระบวนการผลิตพลังงาน';
+  $('tourMachineInput').textContent=guide.input||'วัตถุดิบหรือพลังงานจากขั้นตอนก่อนหน้า';
+  $('tourMachineOutput').textContent=guide.output||'ส่งต่อไปยังขั้นตอนถัดไป';
+  $('tourMachineRoute').textContent=guide.route||step.detail||'ทำงานเชื่อมต่อกับอุปกรณ์ในระบบ';
+  $('tourMachineNote').textContent=guide.note||'รายละเอียดในโมเดลใช้เพื่อสาธิตหลักการทำงาน ไม่ใช่แบบก่อสร้าง';
+
   if(part){
     const partIndex=step.component.parts.indexOf(part)+1;
-    $('tourPartLabel').textContent='ชิ้นส่วน '+partIndex+' / '+step.component.parts.length;
+    const partInfo=TOUR_PART_GUIDES[step.component.id+':'+part.id]||{};
+    $('tourPartLabel').textContent='ชิ้นส่วน '+partIndex+' / '+step.component.parts.length+' · '+(guide.type||'EQUIPMENT PART');
     $('tourPartTitle').textContent=part.title;
     $('tourPartDescription').textContent=part.description;
+    $('tourPartWhat').textContent=partInfo.what||part.title+' เป็นชิ้นส่วนหนึ่งของ'+(guide.machine||step.component.title);
+    $('tourPartRole').textContent=partInfo.role||part.description;
+    $('tourPartLook').textContent=partInfo.look||'สังเกตตำแหน่งที่ชิ้นส่วนนี้เชื่อมต่อกับอุปกรณ์ข้างเคียง';
   }else{
-    $('tourPartLabel').textContent=step.kind==='waste'?'จุดรับขยะ':'หลักการทำงาน';
-    $('tourPartTitle').textContent=step.kind==='waste'?'การเทขยะและจุดพักรับขยะ':'ภาพรวมการทำงานของอุปกรณ์';
-    $('tourPartDescription').textContent=step.detail||step.component?.fn||'ระบบจะพาไปดูชิ้นส่วนสำคัญทีละส่วน';
+    $('tourPartLabel').textContent=step.kind==='waste'?'ขั้นตอนรับขยะ / WASTE RECEIVING':'ภาพรวมเครื่องจักร / SYSTEM OVERVIEW';
+    $('tourPartTitle').textContent=step.kind==='waste'?'การรับขยะ เทขยะ และเตรียมฝังกลบ':(guide.machine||'หลักการทำงานของอุปกรณ์');
+    $('tourPartDescription').textContent=guide.principle||step.detail||step.component?.fn||'ระบบจะเน้นชิ้นส่วนที่กำลังอธิบายให้เห็นชัดเจน';
+    $('tourPartWhat').textContent=guide.what||step.description||'ภาพรวมของอุปกรณ์และระบบ';
+    $('tourPartRole').textContent=guide.role||step.detail||'ทำหน้าที่เชื่อมต่อกระบวนการตามลำดับ';
+    $('tourPartLook').textContent=guide.route||'สังเกตทิศทางการไหลและจุดเชื่อมต่อกับอุปกรณ์ถัดไป';
   }
 }
 function beginTourStep(index){
@@ -2393,6 +2411,18 @@ function beginTourStep(index){
     $('tourTitle').textContent='การเปลี่ยนก๊าซหลุมฝังกลบเป็นพลังงานไฟฟ้า';
     $('tourDescription').textContent='ผ่านจุดรับขยะ การรวบรวมก๊าซ การปรับปรุงคุณภาพ การผลิตไฟฟ้า และการส่งจ่ายพลังงานครบแล้ว';
     $('tourPartLabel').textContent='PROCESS COMPLETE';$('tourPartTitle').textContent='ครบทุกขั้นตอน';$('tourPartDescription').textContent='กำลังถอยกล้องกลับสู่ภาพรวมของโรงงาน';
+    $('tourMachineName').textContent='โรงงานผลิตพลังงานจากก๊าซหลุมฝังกลบ';
+    $('tourMachineType').textContent='LANDFILL GAS TO ENERGY · COMPLETE PROCESS';
+    $('tourMachineIndex').textContent='08';
+    $('tourMachineWhat').textContent='ระบบนำก๊าซชีวภาพจากหลุมฝังกลบมาปรับปรุงคุณภาพ เผาไหม้ในเครื่องยนต์ และผลิตไฟฟ้าผ่าน Generator';
+    $('tourMachineRole').textContent='แสดงความเชื่อมโยงของงานรับขยะ การเก็บก๊าซ การปรับสภาพ การผลิตไฟฟ้า และการส่งจ่าย';
+    $('tourMachineInput').textContent='ขยะอินทรีย์และระบบช่วยเดินเครื่อง';
+    $('tourMachineOutput').textContent='พลังงานไฟฟ้า ความร้อน และไอเสียที่ต้องจัดการ';
+    $('tourMachineRoute').textContent='Landfill → Gas Header → Blower → Gas Treatment → Gas Engine → Alternator → Transformer';
+    $('tourMachineNote').textContent='Flare เป็นทางแยกเพื่อเผาก๊าซส่วนเกิน/ก๊าซที่ไม่สามารถป้อนเข้าเครื่องยนต์ได้ ไม่ใช่ทางผ่านหลักของก๊าซทุกส่วน';
+    $('tourPartWhat').textContent='อุปกรณ์ทุกชุดทำงานเชื่อมต่อกันตามทิศทางการไหลของก๊าซและพลังงาน';
+    $('tourPartRole').textContent='ใช้ก๊าซชีวภาพเป็นเชื้อเพลิงเพื่อลดการปล่อยมีเทนโดยตรงและผลิตพลังงานไฟฟ้า';
+    $('tourPartLook').textContent='ลองเลือกอุปกรณ์ในแถบรายการเพื่อกลับไปดูรายละเอียดเฉพาะส่วน';
     return;
   }
   const step=s.steps[index];s.index=index;s.step=step;s.partIndex=0;
@@ -2460,15 +2490,18 @@ function updateProcessTour(dt){
   if(raw<1)return;
   if(s.phase==='move'){
     if(s.step.kind==='waste'){
-      s.phase='hold';s.elapsed=0;s.duration=3.1;
+      s.phase='hold';s.elapsed=0;s.duration=5.5;
       showTourCard(s.step,'สาธิตการรับและเทขยะ',null);
     }else{
-      setExplodedPartTargets(s.step.component,1.08);
-      s.phase='explode';s.elapsed=0;s.duration=1.15;
-      showTourCard(s.step,'กำลังแยกชิ้นส่วนเครื่องจักร',null);
+      s.phase='overview';s.elapsed=0;s.duration=4.8;
+      showTourCard(s.step,'อธิบายภาพรวมเครื่องจักร',null);
     }
+  }else if(s.phase==='overview'){
+    setExplodedPartTargets(s.step.component,1.08);
+    s.phase='explode';s.elapsed=0;s.duration=1.15;
+    showTourCard(s.step,'กำลังแยกชิ้นส่วนเครื่องจักร',null);
   }else if(s.phase==='explode'){
-    s.phase='inspect';s.elapsed=0;s.duration=2.7;s.partIndex=0;
+    s.phase='inspect';s.elapsed=0;s.duration=4.8;s.partIndex=0;
     const part=s.step.component.parts[0]||null;setTourPartHighlight(part);
     showTourCard(s.step,'อธิบายชิ้นส่วน 1 / '+s.step.component.parts.length,part);
   }else if(s.phase==='inspect'){
@@ -2476,7 +2509,7 @@ function updateProcessTour(dt){
     // and its explanation; do not start zooming out until the final part has finished.
     s.partIndex++;
     if(s.partIndex<s.step.component.parts.length){
-      s.elapsed=0;s.duration=2.7;
+      s.elapsed=0;s.duration=4.8;
       const part=s.step.component.parts[s.partIndex];setTourPartHighlight(part);
       showTourCard(s.step,'อธิบายชิ้นส่วน '+(s.partIndex+1)+' / '+s.step.component.parts.length,part);
     }else{
