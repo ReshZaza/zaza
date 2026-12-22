@@ -2254,17 +2254,22 @@ function updateMetrics(){
   const pressure=Number($('pressureInput').value);
   const efficiency=Number($('efficiencyInput').value);
   const flareShare=Number($('flareInput').value);
+  const auxiliaryPower=Number($('auxPowerInput').value);
   const engineGas=flow*(1-flareShare/100);
   const flareGas=flow*flareShare/100;
   const power=engineGas*(methane/100)*9.94*(efficiency/100);
+  const netPower=Math.max(0,power-auxiliaryPower);
   $('flowValue').textContent=flow.toLocaleString('en-US');
   $('methaneValue').textContent=methane;
   $('pressureValue').textContent=pressure.toFixed(1);
   $('efficiencyValue').textContent=efficiency;
   $('flareValue').textContent=flareShare;
+  $('auxPowerValue').textContent=auxiliaryPower;
   $('flowNumber').value=flow;$('methaneNumber').value=methane;$('pressureNumber').value=pressure.toFixed(1);
-  $('efficiencyNumber').value=efficiency;$('flareNumber').value=flareShare;
+  $('efficiencyNumber').value=efficiency;$('flareNumber').value=flareShare;$('auxPowerNumber').value=auxiliaryPower;
   $('powerOutput').textContent=Math.round(power).toLocaleString('en-US');
+  $('netPowerOutput').textContent=Math.round(netPower).toLocaleString('en-US');
+  $('auxPowerOutput').textContent=Math.round(auxiliaryPower).toLocaleString('en-US');
   $('engineGasOutput').textContent=Math.round(engineGas).toLocaleString('en-US');
   $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
   particles.forEach((p,i)=>{
@@ -2276,7 +2281,7 @@ function updateMetrics(){
   const flareUnit=components.find(c=>c.id==='flare');
   if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
   if(selected)updateComponentPanel(selected);
-  $('processLabel').textContent='จำลอง: '+Math.round(power).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
+  $('processLabel').textContent='Gross '+Math.round(power).toLocaleString('en-US')+' / Net '+Math.round(netPower).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
 }
 function bindInput(id,min,max,step){
   const slider=$(id+'Input'),number=$(id+'Number');
@@ -2293,8 +2298,9 @@ bindInput('methane',30,70,1);
 bindInput('pressure',1,15,.1);
 bindInput('efficiency',25,45,1);
 bindInput('flare',0,50,1);
+bindInput('auxPower',0,150,1);
 function resetSimulation(){
-  $('flowInput').value=250;$('methaneInput').value=52;$('pressureInput').value=4.5;$('efficiencyInput').value=38;$('flareInput').value=5;
+  $('flowInput').value=250;$('methaneInput').value=52;$('pressureInput').value=4.5;$('efficiencyInput').value=38;$('flareInput').value=5;$('auxPowerInput').value=35;
   updateMetrics();
 }
 
@@ -2307,16 +2313,16 @@ function updateComponentPanel(c){
   $('detailEquipment').innerHTML=c?c.parts.map(p=>'<li>'+p.title+'</li>').join(''):'<li>ระบบรวบรวมก๊าซ</li><li>ระบบปรับปรุงคุณภาพก๊าซ</li><li>ระบบผลิตและส่งจ่ายไฟฟ้า</li>';
   $('panelIndex').textContent=c?String(components.indexOf(c)+1).padStart(2,'0')+' / 07':'00 / 07';
   document.querySelectorAll('.component-item').forEach(b=>b.classList.toggle('active',!!c&&b.dataset.component===c.id));
-  const flow=Number($('flowInput').value),methane=Number($('methaneInput').value),pressure=Number($('pressureInput').value),eff=Number($('efficiencyInput').value),flare=Number($('flareInput').value);
-  const engineGas=flow*(1-flare/100),flareGas=flow*flare/100,power=engineGas*methane/100*9.94*eff/100;
+  const flow=Number($('flowInput').value),methane=Number($('methaneInput').value),pressure=Number($('pressureInput').value),eff=Number($('efficiencyInput').value),flare=Number($('flareInput').value),auxiliaryPower=Number($('auxPowerInput').value);
+  const engineGas=flow*(1-flare/100),flareGas=flow*flare/100,power=engineGas*methane/100*9.94*eff/100,netPower=Math.max(0,power-auxiliaryPower);
   let a='—',b='—',la='ค่าจำลอง',lb='ค่าจำลอง',ua='—',ub='—';
   if(c){
     if(c.id==='landfill'){a=flow.toFixed(0);b=methane.toFixed(0);la='อัตราการไหล';lb='มีเทน';ua='Nm³/h';ub='%';}
     if(c.id==='pipe'||c.id==='blower'){a=flow.toFixed(0);b=pressure.toFixed(1);la='อัตราการไหล';lb='ความดัน';ua='Nm³/h';ub='kPa';}
     if(c.id==='treatment'){a=engineGas.toFixed(0);b='−10';la='ก๊าซหลังแยก';lb='จุดน้ำค้างตัวอย่าง';ua='Nm³/h';ub='°C';}
     if(c.id==='flare'){a=flareGas.toFixed(0);b='900';la='ก๊าซเข้า Flare';lb='อุณหภูมิเปลวไฟ';ua='Nm³/h';ub='°C';}
-    if(c.id==='engine'){a=Math.round(power).toLocaleString('en-US');b=eff.toFixed(0);la='กำลังไฟฟ้า';lb='ประสิทธิภาพ';ua='kW';ub='%';}
-    if(c.id==='transformer'){a='0.4';b=Math.round(power).toLocaleString('en-US');la='แรงดันด้านออก';lb='กำลังไฟฟ้าคำนวณ';ua='kV*';ub='kW';}
+    if(c.id==='engine'){a=Math.round(power).toLocaleString('en-US');b=Math.round(netPower).toLocaleString('en-US');la='กำลังไฟฟ้ารวม';lb='กำลังไฟฟ้าสุทธิ';ua='kW';ub='kW';}
+    if(c.id==='transformer'){a='0.4';b=Math.round(netPower).toLocaleString('en-US');la='แรงดันด้านออก';lb='กำลังสุทธิจำลอง';ua='kV*';ub='kW';}
   }
   $('detailMetric1').textContent=a;$('detailMetric2').textContent=b;
   $('detailMetric1Label').textContent=la;$('detailMetric2Label').textContent=lb;
