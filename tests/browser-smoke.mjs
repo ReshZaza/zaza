@@ -122,9 +122,10 @@ try {
   await page.locator('[data-tab="instrumentation"]').click();
   assert.match(await page.locator('#instrumentSystemState').textContent(), /CRITICAL/,
     'Critical instrument readings must raise the plant alarm state');
-  assert.equal(await page.locator('#instrumentAlarmCount').textContent(), '4',
-    'Pressure, gas temperature, condensate level and coolant temperature must raise four alarms');
+  assert.equal(await page.locator('#instrumentAlarmCount').textContent(), '5',
+    'Low gas flow plus pressure, gas temperature, condensate level and coolant temperature must raise five alarms');
   assert.match(await page.locator('#alarmList').textContent(), /PT-101/);
+  assert.match(await page.locator('#alarmList').textContent(), /FT-101/);
   assert.match(await page.locator('#alarmList').textContent(), /TT-101/);
   assert.match(await page.locator('#alarmList').textContent(), /LT-101/);
   assert.match(await page.locator('#alarmList').textContent(), /TT-201/);
