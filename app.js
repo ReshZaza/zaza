@@ -2575,6 +2575,31 @@ function updateTourHighlights(time){
   if(tourLight)tourLight.intensity=1.65+1.15*pulse;
   if(tourHalo)tourHalo.material.opacity=.22+.18*pulse;
 }
+function toggleTourCard(){
+  const card=$('process-tour-card');
+  if(!card||card.classList.contains('hidden'))return;
+  const collapsed=card.classList.toggle('is-collapsed');
+  const button=card.querySelector('[data-tour-toggle]');
+  if(button){
+    button.setAttribute('aria-expanded',String(!collapsed));
+    button.setAttribute('aria-label',collapsed?'ขยายคำอธิบาย':'พับคำอธิบาย');
+    button.textContent=collapsed?'＋ เปิดคำอธิบาย':'－ พับคำอธิบาย';
+  }
+  card.dataset.collapsed=String(collapsed);
+}
+function resetTourCard(){
+  const card=$('process-tour-card');
+  if(!card)return;
+  card.classList.remove('is-collapsed');
+  card.dataset.collapsed='false';
+  const button=card.querySelector('[data-tour-toggle]');
+  if(button){
+    button.setAttribute('aria-expanded','true');
+    button.setAttribute('aria-label','พับคำอธิบาย');
+    button.textContent='－ พับคำอธิบาย';
+  }
+}
+
 function showTourCard(step,phase,part=null){
   const card=$('process-tour-card');if(!card)return;
   const guide=step.guide||TOUR_GUIDES[step.component?.id]||{};
@@ -2582,6 +2607,7 @@ function showTourCard(step,phase,part=null){
   $('tourPhaseLabel').textContent=phase;
   $('tourStepCount').textContent='STEP '+String((processTour?.index??0)+1).padStart(2,'0')+' / '+String(processTour?.steps?.length||8).padStart(2,'0');
   $('tourTitle').textContent=step.title;
+  $('tourCompactTitle').textContent=step.title;
   $('tourDescription').textContent=step.description||step.component?.summary||'';
   $('tourMachineName').textContent=guide.machine||step.component?.title||'ระบบผลิตพลังงาน';
   $('tourMachineType').textContent=guide.type||step.component?.tag||'PROCESS EQUIPMENT';
@@ -2661,6 +2687,7 @@ function startProcessTour(){
   if(walkMode)exitWalkMode();if(exploded)exitExploded(true);
   if(processTour)stopProcessTour(false);
   playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
+  resetTourCard();
   processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,
     initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),
     initialDamping:controls.enableDamping,initialEnabled:controls.enabled,
@@ -2673,7 +2700,7 @@ function stopProcessTour(restoreCamera=false){
   const s=processTour;processTour=null;
   s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
   restoreSceneFadeImmediately();clearTourHighlight();
-  $('process-tour-card')?.classList.add('hidden');
+  $('process-tour-card')?.classList.add('hidden');resetTourCard();
   controls.enableDamping=s.initialDamping;controls.enabled=s.initialEnabled;
   controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
   if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
@@ -2743,7 +2770,7 @@ function updateProcessTour(dt){
     restoreSceneFadeImmediately();clearTourHighlight();
     s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
     processTour=null;setTourButton();
-    $('process-tour-card').classList.add('hidden');
+    $('process-tour-card').classList.add('hidden');resetTourCard();
     $('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';
     $('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();
   }
@@ -2758,6 +2785,8 @@ function rotateSelectedPart(axis){
 document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotateSelectedPart(b.dataset.rotate)));
 
 document.addEventListener('click',(e)=>{
+  const tourToggle=e.target.closest('[data-tour-toggle]');
+  if(tourToggle){toggleTourCard();return;}
   const explodedNav=e.target.closest('[data-exploded-nav]');
   if(explodedNav){
     const action=explodedNav.dataset.explodedNav;
