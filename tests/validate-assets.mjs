@@ -123,4 +123,4 @@ if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
 if (!app.includes("const campusRoadPoints=[") || !app.includes("[-51,-43.5],[-58.5,-36],[-58.5,36],[-51,43.5]") || !app.includes("function addAccessSpur(") || !app.includes("Dedicated west-side access to the waste receiving bay.")) throw new Error('Rounded perimeter road and separate access spurs are missing.');
 if (!app.includes("truck.root.position.set(x,.035,19.6);truck.root.rotation.y=Math.PI/2;")) throw new Error('Landfill dump truck must approach from the west-side service road.');
 if (!app.includes("Two roofed end bays form a recognisable shed; the long central cutaway stays open for inspection.")) throw new Error('Main hall must keep a cutaway roof while retaining industrial roof detail.');
-if (!css.includes("color-scheme:light") || !css.includes("--bg:#eaf2f2") || !css.includes("Bright, airy industrial presentation theme")) throw new Error('Bright dashboard theme is missing.');
+if (!css.includes("color-scheme:light") || !css.includes("--bg:#eaf2f2") || !css.includes("bright, airy industrial presentation theme")) throw new Error('Bright dashboard theme is missing.');
