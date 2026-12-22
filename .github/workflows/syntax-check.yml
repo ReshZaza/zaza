@@ -16,3 +16,22 @@ jobs:
         run: node --input-type=module --check < app.js
       - name: Validate UI links and bundled GLB models
         run: node tests/validate-assets.mjs
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start static site and run browser smoke test
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/zaza-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          sleep 2
+          node tests/browser-smoke.mjs
