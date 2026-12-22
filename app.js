@@ -82,6 +82,24 @@ const gltfLoader=new GLTFLoader();
 const loadedWorldAssets=[];
 const environmentHitTargets=[];
 let loadedWorldAssetCount=0;
+let coreWorldAssetsPending=0,coreWorldAssetsTotal=0,coreWorldAssetsDone=0;
+function beginCoreWorldAsset(){
+  coreWorldAssetsTotal++;coreWorldAssetsPending++;
+  const loading=$('loading');
+  if(loading){
+    loading.classList.remove('hidden');
+    loading.textContent='กำลังโหลดโมเดลหลัก '+coreWorldAssetsDone+'/'+coreWorldAssetsTotal+'…';
+  }
+}
+function finishCoreWorldAsset(){
+  coreWorldAssetsDone=Math.min(coreWorldAssetsTotal,coreWorldAssetsDone+1);
+  coreWorldAssetsPending=Math.max(0,coreWorldAssetsPending-1);
+  const loading=$('loading');
+  if(loading){
+    loading.textContent='กำลังโหลดโมเดลหลัก '+coreWorldAssetsDone+'/'+coreWorldAssetsTotal+'…';
+    if(coreWorldAssetsPending===0)loading.classList.add('hidden');
+  }
+}
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
@@ -382,7 +400,27 @@ function fitGLTFModel(model,targetFootprint){
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return model;
 }
+function addLocalWorldFallback(assetName,position){
+  const [x,,z]=position;
+  if(assetName==='arvores_mata'){
+    for(let i=0;i<9;i++){
+      const a=i*2.399,r=1.2+(i%3)*1.1;
+      addTree(env,x+Math.cos(a)*r,z+Math.sin(a)*r,.72+(i%4)*.08);
+    }
+  }else if(assetName==='estacao_gas'){
+    addFactoryFallback(env,x,z,.52);
+  }else if(assetName==='subestacao'){
+    addFactoryFallback(env,x,z,.48);
+  }else if(assetName==='parque_linear'){
+    for(let i=0;i<7;i++)addTree(env,x-9+i*3,z,.65);
+    addParkBench(env,x-3,z+3,Math.PI);
+    addParkBench(env,x+5,z+3,Math.PI);
+  }
+}
 function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedComponentId=null){
+  beginCoreWorldAsset();
+  let settled=false;
+  const settle=()=>{if(settled)return;settled=true;finishCoreWorldAsset();};
   gltfLoader.load('./assets/3d/'+assetName+'.glb',gltf=>{
     const model=fitGLTFModel(gltf.scene,targetFootprint);
     model.position.add(v(...position));
@@ -399,22 +437,34 @@ function loadWorldModel(assetName,position,targetFootprint,rotationY=0,linkedCom
     }
     loadedWorldAssetCount++;
     $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
+    settle();
   },undefined,error=>{
     console.warn('GLB asset could not be loaded:',assetName,error);
-    $('sceneStatus').textContent='SOME 3D ASSETS UNAVAILABLE';
+    addLocalWorldFallback(assetName,position);
+    $('sceneStatus').textContent='LOCAL 3D FALLBACK · '+assetName;
+    settle();
   });
 }
-function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFailure=null){
-  gltfLoader.load(url,gltf=>{
+async function loadRemoteWorldModel(url,name,position,targetFootprint,rotationY=0,onFailure=null){
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
+  try{
+    const response=await fetch(url,{signal:controller.signal,mode:'cors'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const buffer=await response.arrayBuffer();
+    const basePath=url.slice(0,url.lastIndexOf('/')+1);
+    const gltf=await gltfLoader.parseAsync(buffer,basePath);
     const model=fitGLTFModel(gltf.scene,targetFootprint);
     model.position.add(v(...position));model.rotation.y=rotationY;env.add(model);
     loadedWorldAssets.push(model);if(exploded)trackFadeRoot(model);loadedWorldAssetCount++;
     $('sceneStatus').textContent='3D ASSETS LOADED · '+loadedWorldAssetCount;
-  },undefined,error=>{
-    console.warn('Remote GLB unavailable:',name,error);
+  }catch(error){
+    console.warn('Remote GLB unavailable; using local fallback:',name,error);
     if(onFailure)onFailure();
     $('sceneStatus').textContent='3D ASSET FALLBACK · '+name;
-  });
+  }finally{
+    window.clearTimeout(timeout);
+  }
 }
 function loadWorldAssets(){
   loadWorldModel('estacao_gas',[-27,-.65,18],9.0,0);
@@ -423,8 +473,8 @@ function loadWorldAssets(){
   loadWorldModel('arvores_mata',[-78,-.65,0],13.0,0);
   loadWorldModel('arvores_mata',[78,-.65,0],13.0,Math.PI);
   loadWorldModel('arvores_mata',[0,-.65,-73],13.0,Math.PI/2);
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[78,-.65,-17],14,0,()=>addFactoryFallback(env,62,-17,.90));
-  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[78,-.65,17],13,0,()=>addFactoryFallback(env,62,17,.78));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321','factory-building',[78,-.65,-17],14,0,()=>addFactoryFallback(env,78,-17,.90));
+  loadRemoteWorldModel('https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41','warehouse',[78,-.65,17],13,0,()=>addFactoryFallback(env,78,17,.78));
   for(const [x,z] of [[23,-24],[34,-24]]){
     loadRemoteWorldModel('https://mint.gg/examples/library-imports/cooling-tower.glb','cooling-tower',[x,-.65,z],6,0,()=>addCoolingTowerFallback(env,x,z,1));
   }
@@ -433,10 +483,17 @@ function loadWorldAssets(){
   }
   carActors.forEach(actor=>{
     const file=actor.assetKind==='truck'?'caminhao_lixo':'carro';
+    beginCoreWorldAsset();
+    let vehicleSettled=false;
+    const settleVehicle=()=>{if(vehicleSettled)return;vehicleSettled=true;finishCoreWorldAsset();};
     gltfLoader.load('./assets/3d/'+file+'.glb',gltf=>{
       const model=fitGLTFModel(gltf.scene,actor.assetKind==='truck'?4.4:3.35);
       actor.group.clear();actor.group.add(model);actor.modelLoaded=true;if(exploded)trackFadeRoot(model);
-    },undefined,error=>console.warn('Vehicle model fallback:',file,error));
+      settleVehicle();
+    },undefined,error=>{
+      console.warn('Vehicle model fallback:',file,error);
+      settleVehicle();
+    });
   });
 }
 
@@ -2984,6 +3041,6 @@ function animate(){
   frames++;const now=performance.now();
   if(now-lastFps>1000){$('fps').textContent=String(Math.min(60,Math.round(frames*1000/(now-lastFps))));frames=0;lastFps=now;}
 }
-$('loading').classList.add('hidden');
+if(coreWorldAssetsPending===0)$('loading').classList.add('hidden');
 animate();
 
