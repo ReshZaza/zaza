@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07131d">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css?v=20261222-33">
+<link rel="stylesheet" href="./style.css?v=20261222-34">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -14,7 +14,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 37 · FUEL ENERGY BALANCE</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 38 · INSTRUMENTATION + ALARMS</span></div>
   <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span><button class="walk-launch" data-action="walk">เข้าโหมดสำรวจ <small>FIRST / THIRD PERSON</small></button></div>
 </header>
 
@@ -108,6 +108,7 @@
       <button class="panel-tab active" data-tab="components">อุปกรณ์</button>
       <button class="panel-tab" data-tab="simulator">ทดลองค่า</button>
       <button class="panel-tab" data-tab="guide">คู่มือ</button>
+      <button class="panel-tab" data-tab="instrumentation">I&amp;C</button>
     </div>
 
     <section id="tab-components" class="panel-page active">
@@ -145,6 +146,9 @@
         <label class="sim-control"><span>ประสิทธิภาพเครื่องยนต์ <b id="efficiencyValue">38</b></span><small>%</small><input id="efficiencyInput" type="range" min="25" max="45" step="1" value="38"><div class="range-bounds"><span>25%</span><span>45%</span></div><input id="efficiencyNumber" class="number-input" type="number" min="25" max="45" step="1" value="38"></label>
         <label class="sim-control"><span>สัดส่วนก๊าซส่งเข้า Flare <b id="flareValue">5</b></span><small>% ของก๊าซ</small><input id="flareInput" type="range" min="0" max="50" step="1" value="5"><div class="range-bounds"><span>0%</span><span>50%</span></div><input id="flareNumber" class="number-input" type="number" min="0" max="50" step="1" value="5"></label>
         <label class="sim-control"><span>กำลังไฟฟ้าที่ใช้ภายในโรงงาน <b id="auxPowerValue">35</b></span><small>kW</small><input id="auxPowerInput" type="range" min="0" max="150" step="1" value="35"><div class="range-bounds"><span>0</span><span>150</span></div><input id="auxPowerNumber" class="number-input" type="number" min="0" max="150" step="1" value="35"></label>
+        <label class="sim-control"><span>อุณหภูมิก๊าซหลัง Cooler <b id="gasTempValue">25.0</b></span><small>°C</small><input id="gasTempInput" type="range" min="10" max="45" step="0.5" value="25"><div class="range-bounds"><span>10</span><span>45</span></div><input id="gasTempNumber" class="number-input" type="number" min="10" max="45" step="0.5" value="25"></label>
+        <label class="sim-control"><span>ระดับคอนเดนเสทในถัง <b id="condensateValue">34</b></span><small>%</small><input id="condensateInput" type="range" min="0" max="100" step="1" value="34"><div class="range-bounds"><span>0%</span><span>100%</span></div><input id="condensateNumber" class="number-input" type="number" min="0" max="100" step="1" value="34"></label>
+        <label class="sim-control"><span>อุณหภูมิน้ำหล่อเย็นเครื่องยนต์ <b id="coolantTempValue">88.0</b></span><small>°C</small><input id="coolantTempInput" type="range" min="70" max="110" step="0.5" value="88"><div class="range-bounds"><span>70</span><span>110</span></div><input id="coolantTempNumber" class="number-input" type="number" min="70" max="110" step="0.5" value="88"></label>
       </div>
       <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
       <div class="result-grid">
@@ -186,6 +190,31 @@
       <p class="simulation-note">Fuel input = ก๊าซเข้าเครื่องยนต์ × สัดส่วนมีเทน × LHV 9.94 kWh/Nm³; Gross = Fuel input × ประสิทธิภาพไฟฟ้า; Net = Gross − Auxiliary (แต่ไม่ต่ำกว่า 0) ส่วนพลังงานที่ไม่แสดงเป็นไฟฟ้าเป็นเพียงส่วนต่างจากประสิทธิภาพที่กำหนด ไม่ใช่การจำลองไอเสีย ระบบหล่อเย็น หรือการสูญเสียรายอุปกรณ์ ค่า LHV และ Auxiliary เป็นสมมติฐานเพื่อการเรียนรู้ ไม่ใช่ข้อมูลรับรองของเครื่องจักรจริง</p>
     </section>
 
+    <section id="tab-instrumentation" class="panel-page">
+      <div class="section-intro"><div class="selected-type">INSTRUMENTATION &amp; CONTROL</div><h2>เครื่องมือวัดและระบบเตือน</h2><p class="detail-summary">เลือก Tag เพื่อโฟกัสตำแหน่งบนโมเดล ตรวจค่าปัจจุบัน และดูสถานะเตือนของอุปกรณ์</p></div>
+      <div class="instrument-system-summary">
+        <div><small>สถานะระบบ</small><b id="instrumentSystemState" data-severity="normal">ALL INSTRUMENTS NORMAL</b></div>
+        <div class="instrument-alarm-counter"><b id="instrumentAlarmCount">0</b><small>ACTIVE ALARMS</small></div>
+      </div>
+      <div class="instrument-section-title"><b>รายการ Instrument Tag</b><small>LIVE READINGS</small></div>
+      <div id="instrumentList" class="instrument-list"></div>
+      <div class="instrument-detail">
+        <div class="instrument-detail-top"><small id="instrumentDetailTag">PT-101 · PRESSURE TRANSMITTER</small><span id="instrumentDetailStatus" data-severity="normal">NORMAL</span></div>
+        <b id="instrumentDetailTitle">เลือกเครื่องมือวัด</b>
+        <div id="instrumentDetailValue" class="instrument-detail-value">—</div>
+        <div class="instrument-detail-grid">
+          <div><small>ช่วงปกติของแบบจำลอง</small><b id="instrumentDetailNormal">—</b></div>
+          <div><small>ตำแหน่งติดตั้ง</small><b id="instrumentDetailLocation">—</b></div>
+        </div>
+        <p><strong>วัตถุประสงค์:</strong> <span id="instrumentDetailPurpose">—</span></p>
+        <p id="instrumentDetailDescription">รายละเอียดเครื่องมือวัด</p>
+        <p class="instrument-action-note"><strong>แนวทางตรวจสอบ:</strong> <span id="instrumentDetailAction">—</span></p>
+      </div>
+      <div class="instrument-section-title"><b>Alarm Summary</b><small>PRIORITY MONITORING</small></div>
+      <div id="alarmList" class="alarm-list"><div class="alarm-empty">กำลังอ่านค่าสัญญาณจากอุปกรณ์</div></div>
+      <p class="instrument-caution">ค่า PT / FT / TT / LT และตำแหน่ง CV ในหน้านี้เป็นสัญญาณจำลองที่ผูกกับตัวแปรทดลอง ไม่ใช่ข้อมูลจาก PLC หรือเครื่องมือภาคสนามจริง ช่วง Alarm เป็นเกณฑ์ตัวอย่างสำหรับสาธิตเท่านั้น</p>
+    </section>
+
     <section id="tab-guide" class="panel-page">
       <div class="section-intro"><div class="selected-type">PROCESS WALKTHROUGH</div><h2>ลำดับการทำงาน</h2><p class="detail-summary">กดแต่ละขั้นตอนเพื่อโฟกัสอุปกรณ์และอ่านคำอธิบายประกอบ</p></div>
       <div id="guideList" class="guide-list"></div>
@@ -200,6 +229,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261222-39"></script>
+<script type="module" src="./app.js?v=20261222-40"></script>
 </body>
 </html>
