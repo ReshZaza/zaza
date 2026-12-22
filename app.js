@@ -2796,9 +2796,13 @@ function setLabels(on){
   labelsOn=on;
   labelObjects.forEach(o=>{
     const alwaysShow=instrumentTagObjects.includes(o);
-    const visible=on||alwaysShow;
-    o.visible=visible;
-    o.element.style.display=visible?'':'none';
+    if(alwaysShow){
+      o.visible=true;
+      o.element.style.display='';
+    }else{
+      o.visible=on;
+      o.element.style.display=on?'':'none';
+    }
   });
   document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));
 }
