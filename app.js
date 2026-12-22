@@ -1848,6 +1848,19 @@ function pipePortGap(a,b){
   const asVector=point=>point?.isVector3?point:v(...point);
   return asVector(a).distanceTo(asVector(b));
 }
+const equipmentPortAudit=[];
+function verifyEquipmentPortBounds(name,componentId,partId,localPoint,tolerance=.28){
+  const component=components.find(c=>c.id===componentId);
+  const assembly=component?.parts.find(p=>p.id===partId);
+  if(!component||!assembly)throw new Error('Missing equipment port assembly: '+componentId+'/'+partId);
+  component.group.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(assembly.group).expandByScalar(tolerance);
+  const worldPoint=new THREE.Vector3(...worldPartPort(componentId,partId,localPoint));
+  const inside=bounds.containsPoint(worldPoint);
+  equipmentPortAudit.push({name,componentId,partId,inside});
+  if(!inside)console.warn('PIPE PORT OUTSIDE EQUIPMENT BOUNDS · '+name+' · '+componentId+'/'+partId);
+  return inside;
+}
 const pipeJointAudit=[];
 function verifyPipeJoint(name,a,b,tolerance=.025){
   const gap=pipePortGap(a,b);
@@ -1875,6 +1888,35 @@ const gensetGasInletPort=worldPartPort('engine','gas-manifold',[-1.35,1.75,.65])
 const flareGasInletPort=worldPartPort('flare','gasline',[-3,0,0]);
 const alternatorOutputPort=worldPartPort('engine','alternator',[.94,.55,0]);
 const transformerCablePort=worldPartPort('transformer','cabinet',[0,.02,.305]);
+
+// Confirm that every declared world-space connector lies on or immediately beside its owning equipment geometry.
+[
+  ['Landfill Header outlet','landfill','header',[8.5,4.1,-3.6]],
+  ['Gas main inlet','pipe','main',[-2,.9,0]],
+  ['Gas main outlet','pipe','main',[2.1,.9,0]],
+  ['Gas main condensate tap','pipe','main',[.95,.76,0]],
+  ['Gas main drain pot inlet','pipe','drain',[0,1.04,0]],
+  ['Blower suction','blower','casing',[-1.35,.55,0]],
+  ['Blower discharge','blower','casing',[1.35,.55,0]],
+  ['Knockout inlet','treatment','knockout',[-1.15,.90,0]],
+  ['Knockout outlet','treatment','knockout',[1.15,.90,0]],
+  ['Filter inlet','treatment','filter',[-.85,.95,0]],
+  ['Filter outlet','treatment','filter',[1.05,.95,0]],
+  ['Cooler inlet','treatment','cooler',[-.95,1.10,0]],
+  ['Cooler outlet','treatment','cooler',[1.0,1.10,0]],
+  ['Engine gas inlet','engine','gas-manifold',[-1.35,1.75,.65]],
+  ['Flare gas inlet','flare','gasline',[-3,0,0]],
+  ['Alternator output','engine','alternator',[.94,.55,0]],
+  ['Transformer cable gland','transformer','cabinet',[0,.02,.305]],
+  ['Knockout condensate outlet','treatment','knockout',[0,-.45,0]],
+  ['Filter condensate outlet','treatment','filter',[0,-.35,0]],
+  ['Cooler condensate outlet','treatment','cooler',[0,-.35,0]],
+  ['Condensate pot knockout inlet','treatment','drain',[-.55,.4,0]],
+  ['Condensate pot filter inlet','treatment','drain',[0,.4,.55]],
+  ['Condensate pot cooler inlet','treatment','drain',[.55,.4,0]]
+].forEach(([name,componentId,partId,localPoint])=>verifyEquipmentPortBounds(name,componentId,partId,localPoint));
+
+console.info('EQUIPMENT PORT BOUNDS · '+equipmentPortAudit.filter(p=>p.inside).length+'/'+equipmentPortAudit.length+' within host equipment bounds');
 
 // Two direct equipment joints are built flange-to-flange; verify their transformed ports coincide.
 verifyPipeJoint('Knockout → gas filter',knockoutOutletPort,filterInletPort);
