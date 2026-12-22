@@ -59,7 +59,7 @@ if (!app.includes("const flareGasInletPort=worldPartPort('flare','gasline',[-3,0
 if (!app.includes("function verifyPipeJoint(name,a,b,tolerance=.025)") || !app.includes("pipeJointAudit.length") || !app.includes("PIPE CONNECTION AUDIT PASSED")) throw new Error('Automatic pipe-joint gap audit is missing.');
 if ((app.match(/verifyPipeJoint\('/g)||[]).length < 20) throw new Error('Pipe-joint audit must cover all major process and drain connections.');
 if (!app.includes("pipe(hdr.group,[8.5,4.1,-3.6],[8.5,4.1,.9],.14,M.gas)")) throw new Error('Two landfill header laterals must be tied together at their outlet.');
-if (!app.includes("[-.1,.8,0]") || !app.includes("[.15,.85,0]")) throw new Error('Gas-main valve and pipe supports must align to the pipe centreline.');
+if (!app.includes("[-.1,.8,0]") || !app.includes("[.15,0,0]") || !app.includes("[x,.71,0],[.16,1.42,.16]") || !app.includes("[x,1.49,0],[.54,.14,.46]")) throw new Error('Gas-main valve and floor-mounted pipe supports must align to the pipe centreline.');
 if (!app.includes("addPipeRack(env,22,44,-6.0,3.5);addPipeRack(env,22,44,3.7,3.5)")) throw new Error('Tank-farm rack headers must align with the tank rows.');
 
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
@@ -128,7 +128,7 @@ if (!app.includes("const wasteBagMats=") || !app.includes("for(let i=0;i<88;i++)
 if (!app.includes("const pitRings=14,pitSegments=64,pitRx=10.2,pitRz=8.0,pitDepth=1.75") || !app.includes("pitGeometry.setIndex(pitIndices)") || !app.includes("const surfaceY=-1.75*(1-radius)*(1-radius)")) throw new Error('Landfill must be modeled as an excavated pit with exposed waste.');
 
 if (!app.includes("const isHuman=!!options.human;") || !app.includes("if(isHuman){") || !app.includes("options.hardHat")) throw new Error('Human NPC faces, clothing and safety equipment are missing.');
-if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));")) throw new Error('High-DPI viewport rendering setting is missing.');
+if (!app.includes("renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));") || !app.includes("sun.shadow.mapSize.set(1024,1024)") || !app.includes("function shouldCastShadow(geometry)")) throw new Error('Optimized high-DPI viewport and selective shadow settings are missing.');
 
 if (!app.includes("const campusRoadPoints=[") || !app.includes("[-51,-43.5],[-58.5,-36],[-58.5,36],[-51,43.5]") || !app.includes("function addAccessSpur(") || !app.includes("Dedicated west-side access to the waste receiving bay.")) throw new Error('Rounded perimeter road and separate access spurs are missing.');
 if (!app.includes("truck.root.position.set(x,.035,19.6);truck.root.rotation.y=Math.PI/2;")) throw new Error('Landfill dump truck must approach from the west-side service road.');
@@ -147,3 +147,14 @@ if (!css.includes(".process-tour-card.is-collapsed") || !css.includes(".tour-tog
 if (!app.includes("s.phase='overview';s.elapsed=0;s.duration=4.8;") || !app.includes("s.duration=4.8")) throw new Error('Machine overview and part explanation reading duration are missing.');
 if (!app.includes("function addEquipmentMicroDetails()") || !app.includes("Screen slots on the vertical gas wells") || !app.includes("coupling-guard") || !app.includes("access-platform") || !app.includes("air-intake") || !app.includes("earthing")) throw new Error('Additional engineering details for each equipment family are missing.');
 if (!css.includes(".tour-machine-card") || !css.includes(".tour-io-grid") || !css.includes(".tour-part-explain")) throw new Error('Expanded process tour layout styling is missing.');
+
+if (!app.includes("applyMatrix4(assembly.group.matrixWorld)")) throw new Error('Equipment pipe ports must use full world matrices, including rotation and nested transforms.');
+if (!app.includes("CylinderGeometry(.58,.58,1.55,40,1,true,.62,5.04)") || !app.includes("CylinderGeometry(.51,.51,1.7,40,1,true,.62,5.04)")) throw new Error('Knockout and filter vessels must expose a real cutaway opening.');
+for (const required of ["'separator-internals'","'mist-drain'","'filter-cartridge'"]) if (!app.includes(required)) throw new Error('Missing selectable serviceable internals: '+required);
+if (!app.includes("new THREE.TorusGeometry(.31,.018,4,24)") || !app.includes("new THREE.BoxGeometry") && !app.includes("inletBaffle")) throw new Error('Knockout demister and inlet baffle details are missing.');
+if (!app.includes("const gasMainDrainRoute=tube(flowGroup,[") || !app.includes("gasMainDrainTapPort") || !app.includes("gasMainDrainPotPort")) throw new Error('Gas main low-point condensate branch must connect to the drain pot.');
+if (!app.includes("function beginCoreWorldAsset()") || !app.includes("function finishCoreWorldAsset()") || !app.includes("coreWorldAssetsPending===0")) throw new Error('Loading UI must track completion of the core local 3D assets.');
+if (!app.includes("new AbortController()") || !app.includes("controller.abort(),12000") || !app.includes("gltfLoader.parseAsync(buffer,basePath)")) throw new Error('Remote GLB loading must have a bounded timeout and a parsed fallback path.');
+if (!app.includes("addFactoryFallback(env,78,-17,.90)") || !app.includes("addFactoryFallback(env,78,17,.78)")) throw new Error('Remote factory fallbacks must stay at the same positions as their intended GLB assets.');
+if (!app.includes("function addLocalWorldFallback(") || !app.includes("addLocalWorldFallback(assetName,position)")) throw new Error('Local environment GLB assets must have a procedural fallback.');
+if (!app.includes("p.group.traverse(o=>{") || !app.includes("o.userData.partRef=p;")) throw new Error('Every nested mesh must inherit its owning selectable part metadata.');
