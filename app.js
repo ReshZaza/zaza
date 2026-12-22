@@ -13,7 +13,7 @@ scene.background = new THREE.Color('#b7d0da');
 scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
-camera.position.set(76, 70, 82);
+camera.position.set(74, 102, 74);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
@@ -35,7 +35,7 @@ controls.enableDamping=true;
 controls.dampingFactor=.055;
 controls.target.set(0,0.5,0);
 controls.minDistance=7;
-controls.maxDistance=140;
+controls.maxDistance=190;
 controls.maxPolarAngle=Math.PI*.47;
 
 scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
@@ -721,11 +721,30 @@ function buildLandfill(){
     'บ่อก๊าซแนวดิ่งเชื่อมต่อกับท่อสาขาเพื่อดูดรวบรวมก๊าซเข้าสู่ท่อ Header โดยมีชั้นคลุมหลุมและระบบควบคุมการรั่วซึม',
     {a:'250',b:'52'},[-39,0,0]);
   const cap=part(c,'cover','ชั้นคลุมหลุมและมวลขยะ','ชั้นคลุมดิน/วัสดุคลุมและมวลขยะภายในหลุม เป็นบริเวณที่เกิดการย่อยสลายแบบไม่ใช้ออกซิเจน',[-.8,.25,0]);
-  const mound=mesh(cap.group,new THREE.SphereGeometry(1,48,28,0,Math.PI*2,0,Math.PI/2),M.soil,[-.5,1.4,0]);mound.scale.set(10.2,3.2,8.0);
-  // Keep a smaller patch of cover soil/grass on the crown so most of the slope reads as exposed waste.
-  const grassCap=mesh(cap.group,new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI/2),M.grass2,[-.5,1.62,0]);grassCap.scale.set(5.55,2.25,4.35);
-  for(let i=0;i<3;i++){
-    box(cap.group,[-.5,.58+i*.34,4.18],[6.8,.22,.22],i===0?M.soil:(i===1?M.dark:M.grass2));
+  const pitGeometry=new THREE.BufferGeometry();
+  const pitVertices=[],pitIndices=[];
+  const pitRings=14,pitSegments=64,pitRx=10.2,pitRz=8.0,pitDepth=1.75;
+  for(let ring=0;ring<=pitRings;ring++){
+    const t=ring/pitRings;
+    for(let seg=0;seg<=pitSegments;seg++){
+      const a=seg/pitSegments*Math.PI*2;
+      pitVertices.push(Math.cos(a)*pitRx*t,-pitDepth*(1-t)*(1-t),Math.sin(a)*pitRz*t);
+      if(ring<pitRings&&seg<pitSegments){
+        const k=ring*(pitSegments+1)+seg;
+        pitIndices.push(k,k+pitSegments+1,k+1,k+1,k+pitSegments+1,k+pitSegments+2);
+      }
+    }
+  }
+  pitGeometry.setAttribute('position',new THREE.Float32BufferAttribute(pitVertices,3));
+  pitGeometry.setIndex(pitIndices);pitGeometry.computeVertexNormals();
+  mesh(cap.group,pitGeometry,M.soil,[-.5,.22,0]);
+  const pitRim=mesh(cap.group,new THREE.TorusGeometry(1,.22,8,64),M.grass2,[-.5,.24,0]);
+  pitRim.rotation.x=Math.PI/2;pitRim.scale.set(10.45,1,8.25);
+  // Low berms define a real excavated landfill cell rather than a tall mound.
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,x=-.5+Math.cos(a)*10.35,z=Math.sin(a)*8.15;
+    const bank=mesh(cap.group,new THREE.DodecahedronGeometry(1,0),i%2?M.grass2:M.soil,[x,.42,z]);
+    bank.scale.set(1.9,.55,1.45);
   }
 
   // Mixed municipal solid waste is scattered over the exposed landfill slope.
@@ -733,12 +752,12 @@ function buildLandfill(){
   const cardboardMat=mat('#9a7550',0,.96),paperMat=mat('#c2b69b',0,.98);
   const plasticMat=mat('#4e8691',.05,.48),scrapMat=mat('#717b7a',.58,.72);
   const bagPositions=[];
-  for(let i=0;i<64;i++){
+  for(let i=0;i<88;i++){
     const angle=(i*2.3999632297)+.22;
-    const radius=.68+(i%5)*.052;
+    const radius=.12+(i%7)*.115;
     const nx=Math.cos(angle)*radius,nz=Math.sin(angle)*radius;
-    const x=-.5+nx*10.2,z=nz*8.0;
-    const surfaceY=1.4+3.2*Math.sqrt(Math.max(.025,1-radius*radius));
+    const x=-.5+nx*10.0,z=nz*7.8;
+    const surfaceY=-1.75+1.75*radius*radius;
     bagPositions.push({x,y:surfaceY,z,angle,index:i});
   }
   bagPositions.forEach(({x,y,z,angle,index:i})=>{
@@ -774,7 +793,7 @@ function buildLandfill(){
   });
   // A loose windrow of bags, broken packaging and paper at the toe of the slope.
   for(let i=0;i<26;i++){
-    const x=-4.2+(i%9)*1.02,z=4.35+Math.floor(i/9)*.58;
+    const x=-4.5+(i%10)*.96,z=2.8+Math.floor(i/10)*.58;
     const item=new THREE.Group();item.position.set(x,.06+(i%3)*.025,z);item.rotation.y=i*.81;
     if(i%3===0){
       const color=wasteBagMats[i%wasteBagMats.length];
@@ -890,27 +909,27 @@ function buildFlare(){
   cyl(foundation.group,[0,.27,0],1.55,1.55,.62,M.concrete,40);
   cyl(foundation.group,[0,.60,0],1.02,1.02,.16,M.steelDark,32);
   for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*1.18,z=Math.sin(a)*1.18;cyl(foundation.group,[x,.69,z],.11,.11,.18,M.steel,12);}
-  const stack=part(c,'stack','ปล่อง Flare สูงและปลอกทนความร้อน','ปล่องเหล็กอุตสาหกรรมยกก๊าซขึ้นไปเผาไหม้ในระดับสูง พร้อมปลอกและขอบเสริมความแข็งแรง',[0,6.15,0]);
-  cyl(stack.group,[0,0,0],.36,.43,11.7,M.steel,32);
-  cyl(stack.group,[0,-5.78,0],.49,.49,.32,M.steelDark,32);
+  const stack=part(c,'stack','ปล่อง Flare สูงและปลอกทนความร้อน','ปล่องเหล็กอุตสาหกรรมยกก๊าซขึ้นไปเผาไหม้ในระดับสูง พร้อมปลอกและขอบเสริมความแข็งแรง',[0,9.3,0]);
+  cyl(stack.group,[0,0,0],.36,.43,18.0,M.steel,32);
+  cyl(stack.group,[0,-8.95,0],.49,.49,.32,M.steelDark,32);
   cyl(stack.group,[0,0,0],.47,.47,.12,M.steelDark,32);
-  for(const y of [-4.5,-1.5,1.5,4.5]){const ring=cyl(stack.group,[0,y,0],.405,.405,.10,M.steelDark,32);}
-  const ladder=part(c,'ladder','บันไดตรวจสอบปล่อง','บันไดแนวดิ่งและห่วงป้องกันตกสำหรับงานตรวจสอบและบำรุงรักษา',[.48,6.0,0]);
-  for(const x of [-.22,.22])pipe(ladder.group,[x,-5.7,0],[x,5.6,0],.035,M.yellow);
-  for(let y=-5.4;y<=5.2;y+=.48)pipe(ladder.group,[-.22,y,0],[.22,y,0],.024,M.steelDark);
-  const burner=part(c,'burner','หัวเผาและ Pilot Burner','ชุดหัวเผาก๊าซและหัวจุด Pilot ขนาดอุตสาหกรรม พร้อมปลายหัวเผาและอุปกรณ์จุดติดไฟ',[0,12.15,0]);
+  for(const y of [-7.5,-3.75,0,3.75,7.5]){const ring=cyl(stack.group,[0,y,0],.405,.405,.10,M.steelDark,32);}
+  const ladder=part(c,'ladder','บันไดตรวจสอบปล่อง','บันไดแนวดิ่งและห่วงป้องกันตกสำหรับงานตรวจสอบและบำรุงรักษา',[.48,9.15,0]);
+  for(const x of [-.22,.22])pipe(ladder.group,[x,-8.85,0],[x,8.85,0],.035,M.yellow);
+  for(let y=-8.55;y<=8.55;y+=.48)pipe(ladder.group,[-.22,y,0],[.22,y,0],.024,M.steelDark);
+  const burner=part(c,'burner','หัวเผาและ Pilot Burner','ชุดหัวเผาก๊าซและหัวจุด Pilot ขนาดอุตสาหกรรม พร้อมปลายหัวเผาและอุปกรณ์จุดติดไฟ',[0,18.3,0]);
   cyl(burner.group,[0,0,0],.56,.43,.55,M.steelDark,32);
   cyl(burner.group,[0,.30,0],.34,.30,.22,M.steel,24);
   for(let i=0;i<4;i++){const a=i*Math.PI/2;pipe(burner.group,[Math.cos(a)*.38,-.10,Math.sin(a)*.38],[Math.cos(a)*.38,.50,Math.sin(a)*.38],.045,M.yellow);}
   const flame=sphere(burner.group,[0,1.0,0],[.43,1.75,.43],mat('#ff8e3b',.05,.28,'#ff5a18'),24);
   const flame2=sphere(burner.group,[0,.86,.025],[.22,1.18,.22],mat('#ffdc7a',0,.2,'#ffb52c'),20);
   c.flame=flame;c.flameInner=flame2;
-  const guys=part(c,'guys','ลวดสลิงยึดโยงหลายทิศทาง','ลวดสลิงเหล็กหลายแนวช่วยรับแรงลมและรักษาเสถียรภาพของปล่องสูง โดยยึดกับสมอรอบฐาน',[0,6.0,0]);
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;pipe(guys.group,[0,5.7,0],[Math.cos(a)*3.8,-5.65,Math.sin(a)*3.8],.035,M.white);}
+  const guys=part(c,'guys','ลวดสลิงยึดโยงหลายทิศทาง','ลวดสลิงเหล็กหลายแนวช่วยรับแรงลมและรักษาเสถียรภาพของปล่องสูง โดยยึดกับสมอรอบฐาน',[0,9.15,0]);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;pipe(guys.group,[0,8.85,0],[Math.cos(a)*4.5,-8.85,Math.sin(a)*4.5],.035,M.white);}
   const gasline=part(c,'gasline','ท่อป้อนก๊าซและวาล์วนิรภัย','ท่อป้อนก๊าซขนาดใหญ่พร้อมวาล์วตัดฉุกเฉินและอุปกรณ์ตรวจวัดก่อนส่งเข้าหัวเผา',[0,.9,1.25]);
   pipe(gasline.group,[-3,0,0],[-.35,0,0],.13,M.pipe);
   cyl(gasline.group,[-1.55,.20,0],.30,.30,.42,M.red,24);
-  finishComponent(c,'05  GAS FLARE',[0,15.0,0]);return c;
+  finishComponent(c,'05  GAS FLARE',[0,21.0,0]);return c;
 }
 function buildEngine(){
   const c=makeComponent('engine','เครื่องยนต์ก๊าซและเครื่องกำเนิดไฟฟ้า','POWER GENERATION',
