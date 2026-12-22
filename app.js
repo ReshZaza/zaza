@@ -1524,7 +1524,8 @@ function worldPartPort(componentId,partId,localPoint){
   return point.toArray();
 }
 function pipePortGap(a,b){
-  return v(...a).distanceTo(v(...b));
+  const asVector=point=>point?.isVector3?point:v(...point);
+  return asVector(a).distanceTo(asVector(b));
 }
 const pipeJointAudit=[];
 function verifyPipeJoint(name,a,b,tolerance=.025){
