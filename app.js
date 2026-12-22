@@ -776,6 +776,214 @@ function addEquipmentMicroDetails(){
     for(let i=0;i<4;i++)sphere(cabinet.group,[-.18+i*.12,1.10,.23],[.035,.035,.035],i===0?M.green:(i===1?M.yellow:M.red),10);
     addWarningPlate(cabinet.group,[0,.30,.24],.48,.22);
   }
+  // Additional visual engineering details: well screens, flange bolts, machine guards, cooling fans and earthing.
+  {
+    const landfill=components.find(c=>c.id==='landfill');
+    const wells=landfill?.parts.find(p=>p.id==='wells');
+    if(wells){
+      for(let i=0;i<7;i++){
+        const x=-7.2+(i%4)*4.35,z=-3.6+Math.floor(i/4)*4.5;
+        // Screen slots on the vertical gas wells indicate the perforated collection section below the surface.
+        for(let y=.85;y<=3.35;y+=.42){
+          for(let k=0;k<8;k++){
+            const a=k*Math.PI/4;
+            const slot=box(wells.group,[x+Math.cos(a)*.108,y,z+Math.sin(a)*.108],[.018,.075,.018],M.dark,false);
+            slot.rotation.y=-a;
+          }
+        }
+        for(const y of [.55,1.9,3.25]){
+          const collar=mesh(wells.group,new THREE.TorusGeometry(.132,.018,6,20),M.steelDark,[x,y,z]);
+          collar.rotation.x=Math.PI/2;
+        }
+      }
+    }
+    const header=landfill?.parts.find(p=>p.id==='header');
+    if(header){
+      for(const [x,z] of [[-8.5,-3.6],[-8.5,.9],[8.5,-3.6],[8.5,.9]]){
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4;
+          const bolt=cyl(header.group,[x,4.1+Math.cos(a)*.20,z+Math.sin(a)*.20],.028,.028,.08,M.yellow,8);
+          bolt.rotation.z=Math.PI/2;
+        }
+      }
+      for(const [x,z] of [[-7.2,-3.6],[-2.85,-3.6],[1.5,-3.6],[5.85,-3.6],[-7.2,.9],[-2.85,.9],[1.5,.9]]){
+        const saddle=mesh(header.group,new THREE.TorusGeometry(.16,.025,6,18),M.steel,[x,4.1,z]);
+        saddle.rotation.x=Math.PI/2;
+      }
+    }
+  }
+  {
+    const pipework=components.find(c=>c.id==='pipe');
+    const main=pipework?.parts.find(p=>p.id==='main');
+    if(main){
+      for(const x of [-2,2.1]){
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4;
+          const bolt=cyl(main.group,[x,.9+Math.cos(a)*.19,Math.sin(a)*.19],.03,.03,.08,M.yellow,8);
+          bolt.rotation.z=Math.PI/2;
+        }
+      }
+      addDialGauge(main.group,[.2,1.30,.12],.16,-.55);
+    }
+    const valve=pipework?.parts.find(p=>p.id==='valve');
+    if(valve){
+      const hub=cyl(valve.group,[0,1.88,0],.10,.10,.12,M.steelDark,16);
+      for(let k=0;k<4;k++){
+        const a=k*Math.PI/2;
+        const spoke=box(valve.group,[Math.cos(a)*.135,1.88,Math.sin(a)*.135],[.29,.045,.045],M.steel);
+        spoke.rotation.y=a;
+      }
+      for(const x of [-.32,.32]){
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4;
+          const bolt=cyl(valve.group,[x,.9+Math.cos(a)*.20,Math.sin(a)*.20],.025,.025,.07,M.yellow,8);
+          bolt.rotation.z=Math.PI/2;
+        }
+      }
+    }
+    const drain=pipework?.parts.find(p=>p.id==='drain');
+    if(drain){
+      addDialGauge(drain.group,[.28,.76,.30],.12,-.25);
+      const level=box(drain.group,[.285,.38,.306],[.035,.42,.025],M.blue,false);
+    }
+    const support=pipework?.parts.find(p=>p.id==='support');
+    if(support){
+      for(const x of [-1.2,0,1.2]){
+        const clamp=mesh(support.group,new THREE.TorusGeometry(.18,.025,6,20),M.yellow,[x,.78,0]);
+        clamp.rotation.x=Math.PI/2;
+      }
+    }
+  }
+  {
+    const blower=components.find(c=>c.id==='blower');
+    const casing=blower?.parts.find(p=>p.id==='casing');
+    if(casing){
+      for(const x of [-1.35,1.35]){
+        for(let k=0;k<10;k++){
+          const a=k*Math.PI/5;
+          const bolt=cyl(casing.group,[x,.55+Math.cos(a)*.16,Math.sin(a)*.16],.027,.027,.075,M.yellow,8);
+          bolt.rotation.z=Math.PI/2;
+        }
+      }
+    }
+    const motor=blower?.parts.find(p=>p.id==='motor');
+    if(motor){
+      box(motor.group,[.12,1.08,.32],[.48,.28,.48],M.steelDark);
+      box(motor.group,[.12,1.09,.57],[.34,.16,.025],M.yellow,false);
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        const rib=box(motor.group,[-.82,.45,Math.cos(a)*.42],[.04,.48,.045],M.steelDark);
+        rib.rotation.x=a;
+      }
+    }
+    // A separate guard makes the motor-to-blower shaft and coupling location readable.
+    const guard=part(blower,'coupling-guard','ฝาครอบเพลาและคัปปลิง','โครงครอบป้องกันบริเวณเพลาหมุนระหว่างมอเตอร์กับ Blower ลดความเสี่ยงจากการสัมผัสชิ้นส่วนหมุน',[ -.22,.92,0]);
+    box(guard.group,[0,.42,0],[.88,.42,.72],M.steelDark);
+    box(guard.group,[0,.66,0],[.92,.055,.76],M.steel);
+    for(let k=0;k<7;k++)box(guard.group,[-.34+k*.113,.69,.39],[.035,.22,.025],M.yellow,false);
+    for(const x of [-.32,.32])cyl(guard.group,[x,.18,.38],.045,.045,.06,M.yellow,10);
+  }
+  {
+    const treatment=components.find(c=>c.id==='treatment');
+    const cooler=treatment?.parts.find(p=>p.id==='cooler');
+    if(cooler){
+      // Fan and protective grille on the gas cooler.
+      const fanRing=mesh(cooler.group,new THREE.TorusGeometry(.39,.035,8,28),M.steelDark,[0,1.48,-.2]);
+      fanRing.rotation.x=Math.PI/2;
+      cyl(cooler.group,[0,1.49,-.2],.12,.12,.16,M.steelDark,20);
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        const blade=box(cooler.group,[Math.cos(a)*.20,1.50,-.2+Math.sin(a)*.20],[.28,.045,.095],M.blue,false);
+        blade.rotation.y=-a-.45;
+      }
+      for(let k=0;k<12;k++){
+        const a=k*Math.PI/6;
+        const spoke=box(cooler.group,[Math.cos(a)*.36,1.53,-.2+Math.sin(a)*.36],[.035,.035,.035],M.steelDark,false);
+      }
+    }
+    const vessel=treatment?.parts.find(p=>p.id==='knockout');
+    if(vessel){
+      // Internals shown as a cutaway insert: inlet baffle and mesh demister layers.
+      for(let y of [1.12,1.22,1.32]){
+        const demister=mesh(vessel.group,new THREE.TorusGeometry(.31,.018,4,24),M.blue,[0,y,0]);
+        demister.rotation.x=Math.PI/2;
+      }
+      box(vessel.group,[.25,.95,.28],[.08,.75,.42],M.steelDark);
+    }
+  }
+  {
+    const flare=components.find(c=>c.id==='flare');
+    if(flare){
+      const platform=part(flare,'access-platform','แท่นตรวจสอบและราวกันตกบนปล่อง','แท่นเหล็กสำหรับตรวจสอบหัวเผาและอุปกรณ์บนปล่อง พร้อมราวกันตกโดยรอบ',[0,16.7,0]);
+      const deck=mesh(platform.group,new THREE.TorusGeometry(1.12,.10,8,36),M.steelDark,[0,0,0]);deck.rotation.x=Math.PI/2;
+      const rail=mesh(platform.group,new THREE.TorusGeometry(1.18,.035,8,36),M.yellow,[0,.88,0]);rail.rotation.x=Math.PI/2;
+      for(let k=0;k<12;k++){
+        const a=k*Math.PI/6,x=Math.cos(a)*1.18,z=Math.sin(a)*1.18;
+        pipe(platform.group,[x,.08,z],[x,.88,z],.035,M.steel);
+      }
+      const pilot=part(flare,'pilot-ignition','ชุด Pilot และระบบจุดติดไฟ','หัวจุด Pilot และอุปกรณ์จุดประกายไฟที่ช่วยเริ่มและรักษาเปลวไฟที่หัวเผา',[0,18.0,.72]);
+      box(pilot.group,[0,.15,.55],[.48,.35,.34],M.steelDark);
+      box(pilot.group,[0,.38,.55],[.35,.08,.20],M.yellow,false);
+      pipe(pilot.group,[0,.05,.34],[0,.05,-.40],.045,M.pipe);
+      pipe(pilot.group,[.17,.28,.46],[.17,.72,.12],.025,M.power);
+      for(const side of [-1,1]){
+        box(pilot.group,[side*.36,.17,.55],[.08,.38,.08],M.steel);
+      }
+      const guys=flare.parts.find(p=>p.id==='guys');
+      if(guys){
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4,x=Math.cos(a)*4.5,z=Math.sin(a)*4.5;
+          box(guys.group,[x,-8.72,z],[.48,.14,.48],M.steelDark);
+          cyl(guys.group,[x,-8.60,z],.08,.08,.18,M.yellow,10);
+        }
+      }
+    }
+  }
+  {
+    const engine=components.find(c=>c.id==='engine');
+    const alternator=engine?.parts.find(p=>p.id==='alternator');
+    if(alternator){
+      // Terminal box and cooling slots on the alternator casing.
+      box(alternator.group,[.10,1.15,.70],[.75,.38,.56],M.steelDark);
+      box(alternator.group,[.10,1.18,.99],[.58,.22,.025],M.yellow,false);
+      for(let k=0;k<8;k++)box(alternator.group,[-.60+k*.17,.55,.81],[.035,.65,.025],M.steel,false);
+    }
+    const airIntake=part(engine,'air-intake','ชุดกรองอากาศและท่อไอดี','กรองฝุ่นจากอากาศเผาไหม้และนำอากาศเข้าสู่ท่อร่วมไอดีของเครื่องยนต์',[ -.8,2.45,-1.0]);
+    cyl(airIntake.group,[0,.30,0],.35,.35,.70,M.white,24);
+    cyl(airIntake.group,[0,.68,0],.40,.40,.12,M.steelDark,24);
+    for(let y=.12;y<.62;y+=.09){
+      const ring=mesh(airIntake.group,new THREE.TorusGeometry(.35,.018,6,24),M.blue,[0,y,0]);
+      ring.rotation.x=Math.PI/2;
+    }
+    pipe(airIntake.group,[0,.25,.34],[0,.25,.78],.09,M.pipe);
+    box(airIntake.group,[0,.22,.84],[.38,.32,.18],M.steel);
+  }
+  {
+    const transformer=components.find(c=>c.id==='transformer');
+    const bushings=transformer?.parts.find(p=>p.id==='bushings');
+    if(bushings){
+      for(let i=0;i<3;i++){
+        const x=-.65+i*.65;
+        for(let k=0;k<5;k++){
+          const rib=cyl(bushings.group,[x,.07+k*.105,0],.205-k*.012,.205-k*.012,.045,M.white,18);
+        }
+        const terminal=cyl(bushings.group,[x,.72,0],.085,.085,.18,M.steelDark,16);
+      }
+    }
+    const radiators=transformer?.parts.find(p=>p.id==='radiators');
+    if(radiators){
+      for(let i=0;i<8;i++){
+        for(let y=.12;y<1.05;y+=.15){
+          box(radiators.group,[.14,y,-.8+i*.22],[.07,.035,.12],M.steelDark,false);
+        }
+      }
+    }
+    const earth=part(transformer,'earthing','สายดินและจุดต่อลงดิน','ตัวนำต่อโครงถังหม้อแปลงเข้าระบบสายดิน เพื่อระบายกระแสผิดปกติและช่วยลดความเสี่ยงไฟฟ้าดูด',[1.48,.32,1.15]);
+    box(earth.group,[0,.12,0],[.32,.18,.30],M.steelDark);
+    pipe(earth.group,[0,.10,0],[0,-.30,0],.045,M.yellow);
+    pipe(earth.group,[0,-.30,0],[.55,-.30,.10],.035,M.yellow);
+    const lug=cyl(earth.group,[0,.16,0],.10,.10,.08,M.steel,12);lug.rotation.z=Math.PI/2;
+  }
   for(const [x,z] of [[-14,-5],[-7,8],[2,-7],[9,8],[16,-5]])addFloorGrate(plant,x,z,.68);
   for(const [x,z] of [[-18,-9],[-12,-9],[-2,-9],[6,-9],[15,-9],[19,8]])addWarningPlate(plant,[x,.22,z],.75,.38);
   for(const x of [-17,-8,1,10,18]){
