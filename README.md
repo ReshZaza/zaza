@@ -171,3 +171,14 @@ node tests/browser-smoke.mjs
 ```
 
 The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, and the process-tour explanation can be folded and reopened while the tour advances.
+
+
+## REV 37 — Fuel energy balance and electrical allocation
+
+- แสดงพลังงานเคมีของก๊าซที่เข้าเครื่องยนต์ (kWth) จากปริมาณก๊าซเครื่องยนต์ × สัดส่วนมีเทน × ค่า LHV สมมติฐาน
+- แยกกำลังไฟฟ้ารวม (Gross), กำลังไฟฟ้าที่ใช้ภายใน (Auxiliary) และกำลังไฟฟ้าสุทธิ (Net)
+- เพิ่มส่วนต่างพลังงานที่ไม่ได้แสดงเป็นไฟฟ้าตามประสิทธิภาพที่ผู้ใช้กำหนด พร้อมแถบสัดส่วน Fuel → Gross
+- เพิ่มแถบแสดงสัดส่วน Gross ที่ถูกใช้ภายในและส่วนที่เหลือจ่ายออก
+- เพิ่มกรณีตรวจสอบเมื่อโหลดช่วยเดินเครื่องสูงกว่ากำลังผลิตรวม โดยแสดง Net = 0 และแจ้งกำลังไฟฟ้าที่ขาด
+- ขยาย Browser Smoke Test ให้ตรวจสมการพลังงานและกรณี Auxiliary มากกว่ากำลังผลิต
+- คำอธิบายกำกับชัดเจนว่าเป็นแบบจำลองเพื่อการเรียนรู้ ไม่ใช่การจำลองความร้อนรายอุปกรณ์หรือข้อมูลรับรองเครื่องจักรจริง
