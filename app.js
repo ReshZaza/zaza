@@ -1244,9 +1244,9 @@ function buildPipeNetwork(){
   drainWheel.rotation.x=Math.PI/2;
   const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,0]);
   for(const x of [-1.2,0,1.2]){
-    box(support.group,[x,.62,0],[.16,1.24,.16],M.steel);
+    box(support.group,[x,.71,0],[.16,1.42,.16],M.steel);
     box(support.group,[x,.04,0],[.48,.08,.42],M.steelDark);
-    box(support.group,[x,1.31,0],[.54,.14,.46],M.steel);
+    box(support.group,[x,1.49,0],[.54,.14,.46],M.steel);
     for(const dx of [-.16,.16])for(const dz of [-.13,.13])
       cyl(support.group,[x+dx,.012,dz],.035,.035,.035,M.yellow,8);
     const saddle=mesh(support.group,new THREE.TorusGeometry(.17,.025,6,20),M.yellow,[x,1.68,0],false);
