@@ -15,7 +15,7 @@ scene.fog = new THREE.Fog('#b7d0da', 120, 230);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
 camera.position.set(82, 92, 88);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -42,8 +42,11 @@ scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
 const sun=new THREE.DirectionalLight('#fff4df',3.0);
 sun.position.set(-28,48,22);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;
+sun.shadow.camera.near=.5;sun.shadow.camera.far=150;
+sun.shadow.normalBias=.035;
+sun.shadow.bias=-.00008;
 scene.add(sun);
 const fill=new THREE.DirectionalLight('#b7e0ee',1.15);fill.position.set(36,18,-28);scene.add(fill);
 const ambient=new THREE.AmbientLight('#d2e2e6',.55);scene.add(ambient);
@@ -94,12 +97,34 @@ let landfillDumpSystem=null,processTour=null;
 let tourComponentHelper=null,tourPartHelper=null,tourLight=null,tourHalo=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
-function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
-  const o=new THREE.Mesh(geometry,material);o.position.set(...pos);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;
+function shouldCastShadow(geometry){
+  const p=geometry.parameters||{};
+  let largest=Infinity;
+  if(geometry.type==='BoxGeometry'||geometry.type==='PlaneGeometry')largest=Math.max(p.width||0,p.height||0,p.depth||0);
+  else if(geometry.type==='CylinderGeometry')largest=Math.max(p.radiusTop||0,p.radiusBottom||0,p.height||0);
+  else if(geometry.type==='SphereGeometry')largest=p.radius||0;
+  else if(geometry.type==='TorusGeometry')largest=(p.radius||0)+(p.tube||0);
+  else if(geometry.type==='CircleGeometry')largest=p.radius||0;
+  else if(geometry.type==='DodecahedronGeometry'||geometry.type==='IcosahedronGeometry'||geometry.type==='OctahedronGeometry')largest=p.radius||0;
+  return largest===Infinity||largest>=.34;
 }
-function box(parent,pos,size,material,cast=true){return mesh(parent,new THREE.BoxGeometry(...size),material,pos,cast);}
-function cyl(parent,pos,rTop,rBottom,height,material,segments=28){return mesh(parent,new THREE.CylinderGeometry(rTop,rBottom,height,segments),material,pos);}
-function sphere(parent,pos,scale,material,segments=24){const o=mesh(parent,new THREE.SphereGeometry(1,segments,Math.max(12,Math.floor(segments*.6))),material,pos);o.scale.set(...scale);return o;}
+function mesh(parent,geometry,material,pos=[0,0,0],cast=true){
+  const o=new THREE.Mesh(geometry,material);o.position.set(...pos);
+  o.castShadow=cast&&shouldCastShadow(geometry);o.receiveShadow=true;parent.add(o);return o;
+}
+function box(parent,pos,size,material,cast=true){
+  const geometry=new THREE.BoxGeometry(...size);
+  return mesh(parent,geometry,material,pos,cast&&Math.max(...size)>=.34);
+}
+function cyl(parent,pos,rTop,rBottom,height,material,segments=28){
+  const geometry=new THREE.CylinderGeometry(rTop,rBottom,height,segments);
+  return mesh(parent,geometry,material,pos,Math.max(rTop,rBottom,height)>=.34);
+}
+function sphere(parent,pos,scale,material,segments=24){
+  const geometry=new THREE.SphereGeometry(1,segments,Math.max(12,Math.floor(segments*.6)));
+  const o=mesh(parent,geometry,material,pos,Math.max(...scale)>=.55);
+  o.scale.set(...scale);return o;
+}
 function pipe(parent,a,b,r,material=M.pipe){
   const A=v(...a),B=v(...b),d=new THREE.Vector3().subVectors(B,A);
   const o=cyl(parent,[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2],r,r,d.length(),material,16);
