@@ -51,6 +51,7 @@ try {
   assert.ok(portAuditMessage, 'Runtime equipment-port bounds audit must execute');
   assert.deepEqual(portWarnings, [], 'No pipe endpoint may be outside its host equipment bounds');
 
+  await page.locator('[data-tab="simulator"]').click();
   const grossBefore = Number((await page.locator('#powerOutput').textContent())?.replaceAll(',', ''));
   const netBefore = Number((await page.locator('#netPowerOutput').textContent())?.replaceAll(',', ''));
   const fuelBefore = Number((await page.locator('#fuelEnergyOutput').textContent())?.replaceAll(',', ''));
