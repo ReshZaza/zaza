@@ -522,3 +522,98 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .process-tour-card{background:rgba(255,255,255,.97)}
   .walk-hud .walk-hint{background:rgba(255,255,255,.96)}
 }
+
+/* REV 32 — expanded Thai process lesson card: equipment identity, input/output and part glossary */
+.process-tour-card{
+  width:min(660px,calc(100% - 56px));
+  max-height:62%;
+  overflow:auto;
+  padding:16px 18px 15px;
+  background:linear-gradient(145deg,rgba(255,255,255,.985),rgba(239,249,244,.985));
+  border:1px solid #bcded0;
+  border-left:5px solid #159b78;
+  box-shadow:0 16px 38px rgba(28,74,66,.20),0 2px 8px rgba(28,74,66,.08);
+  backdrop-filter:blur(14px);
+  scrollbar-color:#b6d7c8 transparent;
+}
+.process-tour-card h2{font-size:18px;color:#17474a;margin:7px 0 5px}
+.process-tour-card>p{color:#4f6f74;font-size:11px;line-height:1.72}
+.tour-machine-card{
+  margin-top:10px;padding:10px 12px 9px;
+  border:1px solid #cfe5da;border-radius:8px;
+  background:linear-gradient(120deg,#f0faf4,#f4f9fb);
+}
+.tour-machine-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding-bottom:7px;border-bottom:1px solid #dcebe4;
+}
+.tour-machine-head>div{display:grid;gap:3px}
+.tour-machine-head small{
+  color:#168568;font-size:8px;font-weight:800;letter-spacing:.7px;
+}
+.tour-machine-head b{color:#17494b;font-size:14px;line-height:1.45}
+.tour-machine-head span:not(.tour-machine-index){
+  color:#789197;font:700 8px Inter,'IBM Plex Sans Thai',sans-serif;letter-spacing:.8px;
+}
+.tour-machine-index{
+  display:grid;place-items:center;flex:0 0 32px;height:32px;
+  border-radius:9px;background:#dff4e9;color:#168567;
+  font:800 13px Inter,sans-serif;
+}
+#tourMachineWhat{margin:8px 0 5px;color:#365c62;font-size:10px;line-height:1.68}
+.tour-machine-role{margin:0;color:#4c6d72;font-size:10px;line-height:1.68}
+.tour-machine-role strong,.tour-route-line strong{color:#1a6554}
+.tour-io-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;
+}
+.tour-io-grid>div{
+  min-width:0;padding:7px 9px;border-radius:6px;
+  background:#fff;border:1px solid #deebe5;
+}
+.tour-io-grid small{
+  display:block;margin-bottom:3px;color:#168568;font-size:8px;font-weight:800;
+}
+.tour-io-grid b{display:block;color:#345b60;font-size:9px;font-weight:600;line-height:1.55}
+.tour-route-line{margin:8px 0 0;color:#567579;font-size:9px;line-height:1.65}
+.tour-part-focus{
+  margin-top:9px;padding:10px 12px;
+  background:linear-gradient(120deg,#fff8e8,#f4fbf6);
+  border:1px solid #ebdfbd;border-left:3px solid #e4a83d;
+  border-radius:8px;
+}
+.tour-part-focus small{color:#a36d16;font-size:8px}
+.tour-part-focus b{color:#674a1b;font-size:13px;line-height:1.5}
+.tour-part-focus>p{color:#586e70;font-size:10px;line-height:1.62}
+.tour-part-explain{
+  display:grid;gap:5px;margin-top:8px;padding-top:8px;
+  border-top:1px solid #eadfca;
+}
+.tour-part-explain p{margin:0;color:#4c686b;font-size:9px;line-height:1.65}
+.tour-part-explain strong{color:#98691d}
+.tour-machine-note{
+  margin:8px 0 0!important;padding:7px 9px;
+  border-radius:6px;background:#fff4e9;color:#8b633b!important;
+  font-size:9px!important;line-height:1.6!important;
+}
+@media(max-width:1050px){
+  .process-tour-card{width:min(610px,calc(100% - 30px));max-height:58%}
+}
+@media(max-width:760px){
+  .process-tour-card{
+    left:8px;right:8px;bottom:76px;width:auto;max-height:50%;
+    padding:10px 11px;border-left-width:4px;
+  }
+  .process-tour-card h2{font-size:14px}
+  .process-tour-card>p{font-size:9px}
+  .tour-machine-card{padding:8px 9px;margin-top:7px}
+  .tour-machine-head b{font-size:12px}
+  #tourMachineWhat,.tour-machine-role{font-size:9px}
+  .tour-io-grid{gap:5px;margin-top:7px}
+  .tour-io-grid>div{padding:6px}
+  .tour-io-grid b{font-size:8px}
+  .tour-route-line{font-size:8px}
+  .tour-part-focus{padding:8px 9px;margin-top:7px}
+  .tour-part-focus b{font-size:11px}
+  .tour-part-focus>p,.tour-part-explain p{font-size:8px}
+  .tour-machine-note{font-size:8px!important}
+}
