@@ -139,3 +139,35 @@ HTML · CSS · JavaScript ES modules · Three.js · OrbitControls · GLTFLoader 
 - ย้ายโรงงาน/โกดัง GLB ไปอยู่นอก Tank Farm เพื่อไม่ให้ทับถังและชุดปั๊ม
 - ปรับโทนหลังคาโถงผลิตให้สว่างขึ้น และเพิ่มมุมกล้อง FIT ให้เห็นผังพื้นที่ได้ดีขึ้น
 - ปุ่มป้ายชื่อยังเปิดกลับมาได้เมื่อผู้ใช้ต้องการ
+
+
+## REV 36 — Engineering QA, serviceable cutaways and net power
+
+- เพิ่มช่องเปิดแบบ Cutaway ที่ Knockout Drum และ Gas Filter เพื่อให้เห็นชุด Demister, Inlet Baffle และ Filter Cartridge ภายใน
+- แยก Demister/Baffle, วาล์วระบายใต้ Knockout และไส้กรอง Cartridge ให้เลือกและแยกชิ้นส่วนได้
+- ปรับฐานรองรับท่อเมนให้มีเสารองรับลงถึงพื้น Base Plate, Anchor Bolt และ Saddle ที่ระดับแนวท่อ
+- เพิ่มท่อระบายคอนเดนเสทจากจุดต่ำของท่อเมนไปยัง Drain Pot และวาล์วแยกระบาย
+- เปลี่ยนการคำนวณตำแหน่ง Port ให้ใช้ Matrix World ของชิ้นส่วนจริง แทนการบวกตำแหน่งและคูณสเกลแบบง่าย
+- เพิ่ม Runtime Audit ตรวจตำแหน่ง Port ของระบบก๊าซ, Drain, Flare และสายไฟเทียบกับขอบเขต Mesh ของอุปกรณ์เจ้าของจุดต่อ
+- ลดงานเงาของชิ้นส่วนขนาดเล็ก ปรับ Shadow Map เป็น 1024 และจำกัด Pixel Ratio สูงสุดที่ 1.6
+- เพิ่ม Timeout 12 วินาทีให้ Remote GLB พร้อม Procedural Fallback ที่ตำแหน่งเดียวกับ Asset เป้าหมาย และแสดงสถานะโหลด Asset หลัก
+- เพิ่มการคำนวณกำลังไฟฟ้ารวม (Gross) และกำลังไฟฟ้าสุทธิ (Net) โดยให้ปรับโหลดไฟฟ้าช่วยเดินเครื่อง (Auxiliary Power) ได้
+- เพิ่ม Browser Smoke Test ด้วย Chromium สำหรับตรวจ Canvas 3D, Runtime Error, Equipment Port Audit, การปรับ Gross/Net และปุ่มพับ/เปิด Process Tour
+
+## Quality checks
+
+Source checks:
+```bash
+node --input-type=module --check < app.js
+node tests/validate-assets.mjs
+```
+
+Browser smoke test (requires Node.js, Playwright and Chromium):
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+python -m http.server 4173 >/tmp/zaza-http.log 2>&1 &
+node tests/browser-smoke.mjs
+```
+
+The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, and the process-tour explanation can be folded and reopened while the tour advances.
