@@ -144,15 +144,18 @@
         <label class="sim-control"><span>ความดันก๊าซ <b id="pressureValue">4.5</b></span><small>kPa</small><input id="pressureInput" type="range" min="1" max="15" step="0.1" value="4.5"><div class="range-bounds"><span>1</span><span>15</span></div><input id="pressureNumber" class="number-input" type="number" min="1" max="15" step="0.1" value="4.5"></label>
         <label class="sim-control"><span>ประสิทธิภาพเครื่องยนต์ <b id="efficiencyValue">38</b></span><small>%</small><input id="efficiencyInput" type="range" min="25" max="45" step="1" value="38"><div class="range-bounds"><span>25%</span><span>45%</span></div><input id="efficiencyNumber" class="number-input" type="number" min="25" max="45" step="1" value="38"></label>
         <label class="sim-control"><span>สัดส่วนก๊าซส่งเข้า Flare <b id="flareValue">5</b></span><small>% ของก๊าซ</small><input id="flareInput" type="range" min="0" max="50" step="1" value="5"><div class="range-bounds"><span>0%</span><span>50%</span></div><input id="flareNumber" class="number-input" type="number" min="0" max="50" step="1" value="5"></label>
+        <label class="sim-control"><span>กำลังไฟฟ้าที่ใช้ภายในโรงงาน <b id="auxPowerValue">35</b></span><small>kW</small><input id="auxPowerInput" type="range" min="0" max="150" step="1" value="35"><div class="range-bounds"><span>0</span><span>150</span></div><input id="auxPowerNumber" class="number-input" type="number" min="0" max="150" step="1" value="35"></label>
       </div>
       <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
       <div class="result-grid">
-        <div class="result-card featured"><small>กำลังไฟฟ้าประมาณ</small><b id="powerOutput">464</b><span>kW</span></div>
+        <div class="result-card"><small>กำลังไฟฟ้ารวม (Gross)</small><b id="powerOutput">466</b><span>kW</span></div>
+        <div class="result-card featured"><small>กำลังไฟฟ้าสุทธิ (Net)</small><b id="netPowerOutput">431</b><span>kW</span></div>
         <div class="result-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
         <div class="result-card"><small>ก๊าซไป Flare</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>ไฟฟ้าที่ใช้ภายใน</small><b id="auxPowerOutput">35</b><span>kW</span></div>
       </div>
       <button class="reset-sim" data-action="reset-sim">คืนค่าเริ่มต้น</button>
-      <p class="simulation-note">สมการใช้ค่า LHV มีเทนประมาณ 9.94 kWh/Nm³ และประสิทธิภาพตามค่าที่ป้อน เป็นแบบจำลองเพื่อการเรียนรู้ ไม่ใช่การออกแบบหรือรับรองสมรรถนะโรงงานจริง</p>
+      <p class="simulation-note">กำลังรวมคำนวณจากอัตราการไหลก๊าซเข้าเครื่องยนต์ × สัดส่วนมีเทน × LHV 9.94 kWh/Nm³ × ประสิทธิภาพไฟฟ้า จากนั้นหักกำลังไฟฟ้าช่วยเดินเครื่องเพื่อแสดงกำลังสุทธิ ค่า Aux เป็นค่าประมาณที่ผู้ใช้ปรับเองได้ ไม่ใช่ข้อมูลจากเครื่องจักรจริง</p>
     </section>
 
     <section id="tab-guide" class="panel-page">
