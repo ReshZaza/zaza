@@ -51,7 +51,16 @@ if (!app.includes("spinPart?.group.rotateX(dt*1.7)") || !app.includes("spinPart?
 if (!app.includes("const endCap=cyl(alternator.group,[.88,.55,0]") || !app.includes("const rib=box(alternator.group,[0,.55+Math.cos(a)*.77,Math.sin(a)*.77]")) throw new Error('Generator end-cap and radial housing fins must align with its shaft axis.');
 
 if (!app.includes("addGround();addRoadsAndCity();createTraffic();addPlantFoundation();")) throw new Error('Roads, landscaping and traffic must be present in the site scene.');
-if (!app.includes("const gasRoute=tube(flowGroup,[[-34,3.25,.2]")) throw new Error('Gas header route must start at the outdoor landfill connection.');
+if (!app.includes("const gasCollectionRoute=tube(flowGroup,[") || !app.includes("function worldPartPort(componentId,partId,localPoint)") || !app.includes("const landfillHeaderPort=worldPartPort('landfill','header',[8.5,4.1,-3.6])")) throw new Error('World-space gas piping must start at the actual landfill header outlet.');
+if (!app.includes("const blowerSuctionPort=worldPartPort('blower','casing',[-1.35,.55,0])") || !app.includes("const blowerDischargePort=worldPartPort('blower','casing',[1.35,.55,0])")) throw new Error('Blower suction and discharge nozzles must be modeled.');
+if (!app.includes("const knockoutInletPort=worldPartPort('treatment','knockout',[-1.15,.90,0])") || !app.includes("const gensetGasInletPort=worldPartPort('engine','gas-manifold',[-1.35,1.75,.65])")) throw new Error('Treatment and engine gas ports must be connected to the process route.');
+if (!app.includes("const flareGasInletPort=worldPartPort('flare','gasline',[-3,0,0])") || !app.includes("const alternatorOutputPort=worldPartPort('engine','alternator',[.94,.55,0])") || !app.includes("const transformerCablePort=worldPartPort('transformer','cabinet',[0,.02,.305])")) throw new Error('Flare and generator electrical endpoints must use real equipment ports.');
+if (!app.includes("function verifyPipeJoint(name,a,b,tolerance=.025)") || !app.includes("pipeJointAudit.length") || !app.includes("PIPE CONNECTION AUDIT PASSED")) throw new Error('Automatic pipe-joint gap audit is missing.');
+if ((app.match(/verifyPipeJoint\('/g)||[]).length < 20) throw new Error('Pipe-joint audit must cover all major process and drain connections.');
+if (!app.includes("pipe(hdr.group,[8.5,4.1,-3.6],[8.5,4.1,.9],.14,M.gas)")) throw new Error('Two landfill header laterals must be tied together at their outlet.');
+if (!app.includes("[-.1,.8,0]") || !app.includes("[.15,.85,0]")) throw new Error('Gas-main valve and pipe supports must align to the pipe centreline.');
+if (!app.includes("addPipeRack(env,22,44,-6.0,3.5);addPipeRack(env,22,44,3.7,3.5)")) throw new Error('Tank-farm rack headers must align with the tank rows.');
+
 if (!app.includes("[-39,0,0]")) throw new Error('Landfill component must be placed outside the main hall.');
 if (!app.includes("addFacilityHall();addIndustrialYard();addEquipmentMicroDetails();addWorkerNPCs();addRoamingPeople();loadWorldAssets();")) throw new Error('Industrial tank farm, visual-detail pass, roaming staff and GLB environment models must load.');
 if (!app.includes("o.visible=on;")) throw new Error('CSS2D labels must be hidden using object visibility.');
