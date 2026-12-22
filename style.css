@@ -659,3 +659,45 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .process-tour-card.is-collapsed>.tour-card-topline #tourStepCount{font-size:7px}
   .tour-toggle{min-height:27px;padding:5px 7px;font-size:8px}
 }
+
+
+/* REV 37 — fuel-to-electricity energy balance */
+.energy-balance{
+  display:grid;gap:13px;margin:14px 0 12px;padding:13px 14px;
+  border:1px solid #d5e6df;border-radius:10px;background:#f7fbf9;
+}
+.energy-balance-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  color:#24534f;font-size:12px;font-weight:800;
+}
+.energy-balance-heading small{
+  color:#7a9691;font:800 8px Inter,'IBM Plex Sans Thai',sans-serif;letter-spacing:.75px;
+}
+.energy-balance-row{display:grid;gap:7px;min-width:0}
+.energy-balance-label{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  color:#536f70;font-size:10px;line-height:1.55;
+}
+.energy-balance-label b{color:#244f4b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.energy-balance-track{
+  display:flex;width:100%;height:13px;overflow:hidden;border-radius:999px;
+  background:#e4ece8;box-shadow:inset 0 1px 2px rgba(28,66,58,.08);
+}
+.energy-segment{display:block;height:100%;min-width:0;transition:width .22s ease}
+.energy-gross{background:#1f9b79}
+.energy-other{background:#b9c9c4}
+.energy-net{background:#2b9dca}
+.energy-aux{background:#e2ae55}
+.energy-balance-caption{
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:#738b89;font-size:9px;
+}
+.energy-balance-caption b{color:#365e5a;font-variant-numeric:tabular-nums}
+.energy-balance-note{
+  margin:0;padding:8px 10px;border-radius:7px;
+  background:#edf5f1;color:#526f69!important;font-size:9px;line-height:1.6;
+}
+@media(max-width:760px){
+  .energy-balance{padding:11px 10px}
+  .energy-balance-label{font-size:9px}
+}
