@@ -928,13 +928,7 @@ function addEquipmentMicroDetails(){
       addDialGauge(drain.group,[.28,.76,.30],.12,-.25);
       const level=box(drain.group,[.285,.38,.306],[.035,.42,.025],M.blue,false);
     }
-    const support=pipework?.parts.find(p=>p.id==='support');
-    if(support){
-      for(const x of [-1.2,0,1.2]){
-        const clamp=mesh(support.group,new THREE.TorusGeometry(.18,.025,6,20),M.yellow,[x,.78,0]);
-        clamp.rotation.x=Math.PI/2;
-      }
-    }
+    // Support saddle clamps are integrated with the floor-mounted frame in buildPipeNetwork().
   }
   {
     const blower=components.find(c=>c.id==='blower');
