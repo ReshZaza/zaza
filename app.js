@@ -2257,8 +2257,14 @@ function updateMetrics(){
   const auxiliaryPower=Number($('auxPowerInput').value);
   const engineGas=flow*(1-flareShare/100);
   const flareGas=flow*flareShare/100;
-  const power=engineGas*(methane/100)*9.94*(efficiency/100);
+  const fuelEnergy=engineGas*(methane/100)*9.94;
+  const power=fuelEnergy*(efficiency/100);
   const netPower=Math.max(0,power-auxiliaryPower);
+  const unconvertedEnergy=Math.max(0,fuelEnergy-power);
+  const auxiliaryUsed=Math.min(auxiliaryPower,power);
+  const powerDeficit=Math.max(0,auxiliaryPower-power);
+  const netShare=power>0?netPower/power*100:0;
+  const auxiliaryShare=power>0?auxiliaryUsed/power*100:0;
   $('flowValue').textContent=flow.toLocaleString('en-US');
   $('methaneValue').textContent=methane;
   $('pressureValue').textContent=pressure.toFixed(1);
@@ -2267,9 +2273,24 @@ function updateMetrics(){
   $('auxPowerValue').textContent=auxiliaryPower;
   $('flowNumber').value=flow;$('methaneNumber').value=methane;$('pressureNumber').value=pressure.toFixed(1);
   $('efficiencyNumber').value=efficiency;$('flareNumber').value=flareShare;$('auxPowerNumber').value=auxiliaryPower;
+  $('fuelEnergyOutput').textContent=Math.round(fuelEnergy).toLocaleString('en-US');
+  $('energyFuelLabel').textContent=Math.round(fuelEnergy).toLocaleString('en-US');
+  $('conversionLossOutput').textContent=Math.round(unconvertedEnergy).toLocaleString('en-US');
   $('powerOutput').textContent=Math.round(power).toLocaleString('en-US');
   $('netPowerOutput').textContent=Math.round(netPower).toLocaleString('en-US');
   $('auxPowerOutput').textContent=Math.round(auxiliaryPower).toLocaleString('en-US');
+  $('energyGrossPowerLabel').textContent=Math.round(power).toLocaleString('en-US');
+  $('energyEfficiencyLabel').textContent=efficiency+'%';
+  $('energyUnconvertedLabel').textContent=(100-efficiency)+'%';
+  $('energyNetShare').textContent=netShare.toFixed(1)+'%';
+  $('energyAuxShare').textContent=auxiliaryShare.toFixed(1)+'%';
+  $('energyGrossSegment').style.width=efficiency+'%';
+  $('energyOtherSegment').style.width=(100-efficiency)+'%';
+  $('energyNetSegment').style.width=netShare+'%';
+  $('energyAuxSegment').style.width=auxiliaryShare+'%';
+  $('energyBalanceNote').textContent=powerDeficit>0
+    ? 'โหลดไฟฟ้าช่วยเดินเครื่องสูงกว่ากำลังผลิตรวม '+Math.round(powerDeficit).toLocaleString('en-US')+' kW จึงไม่มีกำลังไฟฟ้าสุทธิจ่ายออก'
+    : 'สมดุลไฟฟ้า: Gross '+Math.round(power).toLocaleString('en-US')+' = ใช้ภายใน '+Math.round(auxiliaryUsed).toLocaleString('en-US')+' + จ่ายสุทธิ '+Math.round(netPower).toLocaleString('en-US')+' kW';
   $('engineGasOutput').textContent=Math.round(engineGas).toLocaleString('en-US');
   $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
   particles.forEach((p,i)=>{
