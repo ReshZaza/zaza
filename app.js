@@ -903,6 +903,9 @@ function buildLandfill(){
   const hdr=part(c,'header','ท่อ Header รวบรวมก๊าซ','ท่อ Header เชื่อมบ่อรวบรวมหลายจุดเข้าด้วยกัน ก่อนส่งก๊าซเข้าสู่ระบบดูดและปรับสภาพ',[-.2,0,0]);
   pipe(hdr.group,[-8.5,4.1,-3.6],[8.5,4.1,-3.6],.14,M.gas);
   pipe(hdr.group,[-8.5,4.1,.9],[8.5,4.1,.9],.14,M.gas);
+  // Merge the two well-field collector laterals at the same header outlet.
+  pipe(hdr.group,[8.5,4.1,-3.6],[8.5,4.1,.9],.14,M.gas);
+  const farLateralFlange=cyl(hdr.group,[8.5,4.1,.9],.22,.22,.14,M.steel,20);farLateralFlange.rotation.x=Math.PI/2;
   // The vertical gas wells rise to the exact header centreline; saddle tees are centred on every crossing.
   for(let x=-7.2;x<=6.0;x+=4.35){
     for(const z of [-3.6,.9]){
@@ -924,7 +927,7 @@ function buildPipeNetwork(){
     const flange=cyl(main.group,[x,.9,0],x===-2.0||x===2.1?.23:.2,x===-2.0||x===2.1?.23:.2,.12,M.steel,20);
     flange.rotation.z=Math.PI/2;
   }
-  const valve=part(c,'valve','วาล์วควบคุมและหน้าแปลน','วาล์วใช้แยกส่วนหรือปรับการไหล ข้อต่อหน้าแปลนช่วยให้ถอดอุปกรณ์เพื่อซ่อมบำรุงได้',[-.1,0,0]);
+  const valve=part(c,'valve','วาล์วควบคุมและหน้าแปลน','วาล์วใช้แยกส่วนหรือปรับการไหล ข้อต่อหน้าแปลนช่วยให้ถอดอุปกรณ์เพื่อซ่อมบำรุงได้',[-.1,.8,0]);
   cyl(valve.group,[0,.9,0],.28,.28,.42,M.red,20).rotation.z=Math.PI/2;
   pipe(valve.group,[0,1.1,0],[0,1.75,0],.07,M.steel);
   const wheel=mesh(valve.group,new THREE.TorusGeometry(.28,.045,8,24),M.yellow,[0,1.88,0]);wheel.rotation.x=Math.PI/2;
@@ -934,7 +937,7 @@ function buildPipeNetwork(){
   cyl(drain.group,[0,1.04,0],.18,.18,.12,M.steel);
   pipe(drain.group,[0,.1,0],[0,-.25,0],.055,M.blue);
   cyl(drain.group,[0,-.25,0],.085,.085,.10,M.steelDark,14);
-  const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,0,-.8]);
+  const support=part(c,'support','ฐานรองรับท่อ','โครงเหล็กและ Saddle รองรับท่อ ลดการแอ่นตัวและแรงที่กระทำกับข้อต่อ',[.15,.85,0]);
   for(const x of [-1.2,0,1.2]){box(support.group,[x,.34,0],[.16,.68,.16],M.steel);box(support.group,[x,.7,0],[.54,.12,.46],M.steel);}
   finishComponent(c,'02  GAS PIPEWORK',[0,2.6,0]);return c;
 }
@@ -1053,6 +1056,7 @@ function buildFlare(){
   for(let i=0;i<8;i++){const a=i*Math.PI/4;pipe(guys.group,[0,8.85,0],[Math.cos(a)*4.5,-8.85,Math.sin(a)*4.5],.035,M.white);}
   const gasline=part(c,'gasline','ท่อป้อนก๊าซและวาล์วนิรภัย','ท่อป้อนก๊าซขนาดใหญ่พร้อมวาล์วตัดฉุกเฉินและอุปกรณ์ตรวจวัดก่อนส่งเข้าหัวเผา',[0,.9,1.25]);
   pipe(gasline.group,[-3,0,0],[-.35,0,0],.13,M.pipe);
+  const flareInletFlange=cyl(gasline.group,[-3,0,0],.21,.21,.14,M.steel,20);flareInletFlange.rotation.z=Math.PI/2;
   cyl(gasline.group,[-1.55,.20,0],.30,.30,.42,M.red,24);
   finishComponent(c,'05  GAS FLARE',[0,21.0,0]);return c;
 }
@@ -1518,6 +1522,7 @@ const gasMainInletPort=worldPartPort('pipe','main',[-2,.9,0]);
 const gasMainOutletPort=worldPartPort('pipe','main',[2.1,.9,0]);
 const blowerSuctionPort=worldPartPort('blower','casing',[-1.35,.55,0]);
 const blowerDischargePort=worldPartPort('blower','casing',[1.35,.55,0]);
+const blowerDischargeTee=sphere(flowGroup,blowerDischargePort,[.16,.16,.16],M.steelDark,18);
 const knockoutInletPort=worldPartPort('treatment','knockout',[-1.15,.90,0]);
 const knockoutOutletPort=worldPartPort('treatment','knockout',[1.15,.90,0]);
 const filterInletPort=worldPartPort('treatment','filter',[-.85,.95,0]);
@@ -1579,7 +1584,8 @@ const coolerDrainRoute=tube(flowGroup,[
 ],.04,M.blue);
 
 // Explicitly audit every external connection, plus the two direct flange joints above.
-verifyPipeJoint('Landfill Header → gas main',landfillHeaderPort,gasCollectionRoute.getPointAt(0));
+verifyPipeJoint('Landfill Header outlet',landfillHeaderPort,gasCollectionRoute.getPointAt(0));
+verifyPipeJoint('Gas collection line → main inlet',gasMainInletPort,gasCollectionRoute.getPointAt(1));
 verifyPipeJoint('Gas main → blower suction',gasMainOutletPort,blowerSuctionRoute.getPointAt(0));
 verifyPipeJoint('Blower suction nozzle',blowerSuctionPort,blowerSuctionRoute.getPointAt(1));
 verifyPipeJoint('Blower discharge nozzle',blowerDischargePort,blowerDischargeRoute.getPointAt(0));
@@ -1590,6 +1596,9 @@ verifyPipeJoint('Blower tee → Flare',blowerDischargePort,flareRoute.getPointAt
 verifyPipeJoint('Flare gas inlet',flareGasInletPort,flareRoute.getPointAt(1));
 verifyPipeJoint('Alternator → transformer cable',alternatorOutputPort,powerRoute.getPointAt(0));
 verifyPipeJoint('Transformer cable gland',transformerCablePort,powerRoute.getPointAt(1));
+verifyPipeJoint('Knockout drain drop',knockoutDrainPort,knockoutDrainRoute.getPointAt(0));
+verifyPipeJoint('Filter drain drop',filterDrainPort,filterDrainRoute.getPointAt(0));
+verifyPipeJoint('Cooler drain drop',coolerDrainPort,coolerDrainRoute.getPointAt(0));
 verifyPipeJoint('Knockout drain → collection vessel',drainKnockoutInletPort,knockoutDrainRoute.getPointAt(1));
 verifyPipeJoint('Filter drain → collection vessel',drainFilterInletPort,filterDrainRoute.getPointAt(1));
 verifyPipeJoint('Cooler drain → collection vessel',drainCoolerInletPort,coolerDrainRoute.getPointAt(1));
