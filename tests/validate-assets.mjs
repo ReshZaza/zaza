@@ -149,9 +149,11 @@ if (!app.includes("function addEquipmentMicroDetails()") || !app.includes("Scree
 if (!css.includes(".tour-machine-card") || !css.includes(".tour-io-grid") || !css.includes(".tour-part-explain")) throw new Error('Expanded process tour layout styling is missing.');
 
 if (!app.includes("applyMatrix4(assembly.group.matrixWorld)")) throw new Error('Equipment pipe ports must use full world matrices, including rotation and nested transforms.');
+if (!app.includes("function verifyEquipmentPortBounds(") || !app.includes("equipmentPortAudit.filter(p=>p.inside).length") || (app.match(/verifyEquipmentPortBounds\('/g)||[]).length < 20) throw new Error('Equipment connector endpoints must be audited against their owning equipment geometry.');
+if (app.includes("support.group,new THREE.TorusGeometry(.18,.025,6,20),M.yellow,[x,.78,0]")) throw new Error('Legacy support clamps must not remain floating midway up the floor-mounted support.');
 if (!app.includes("CylinderGeometry(.58,.58,1.55,40,1,true,.62,5.04)") || !app.includes("CylinderGeometry(.51,.51,1.7,40,1,true,.62,5.04)")) throw new Error('Knockout and filter vessels must expose a real cutaway opening.');
 for (const required of ["'separator-internals'","'mist-drain'","'filter-cartridge'"]) if (!app.includes(required)) throw new Error('Missing selectable serviceable internals: '+required);
-if (!app.includes("new THREE.TorusGeometry(.31,.018,4,24)") || !app.includes("new THREE.BoxGeometry") && !app.includes("inletBaffle")) throw new Error('Knockout demister and inlet baffle details are missing.');
+if (!app.includes("new THREE.TorusGeometry(.31,.018,4,24)") || !app.includes("inletBaffle")) throw new Error('Knockout demister and inlet baffle details are missing.');
 if (!app.includes("const gasMainDrainRoute=tube(flowGroup,[") || !app.includes("gasMainDrainTapPort") || !app.includes("gasMainDrainPotPort")) throw new Error('Gas main low-point condensate branch must connect to the drain pot.');
 if (!app.includes("function beginCoreWorldAsset()") || !app.includes("function finishCoreWorldAsset()") || !app.includes("coreWorldAssetsPending===0")) throw new Error('Loading UI must track completion of the core local 3D assets.');
 if (!app.includes("new AbortController()") || !app.includes("controller.abort(),12000") || !app.includes("gltfLoader.parseAsync(buffer,basePath)")) throw new Error('Remote GLB loading must have a bounded timeout and a parsed fallback path.');
