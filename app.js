@@ -640,7 +640,17 @@ function addIndustrialYard(){
   box(env,[33,.015,1],[22.4,.08,21.4],M.curb,false);
   const tankSpecs=[[25,-6,1.75,5.0,0],[31,-6,1.75,5.4,1],[37,-6,1.75,4.6,2],[25,3.7,1.75,4.8,1],[31,3.7,1.75,5.1,2],[37,3.7,1.75,4.7,0]];
   tankSpecs.forEach(t=>addStorageTank(env,t[0],t[1],t[2],t[3],t[4]));
-  addPipeRack(env,22,44,-1.0,3.5);addPipeRack(env,22,44,8.2,3.0);
+  addPipeRack(env,22,44,-6.0,3.5);addPipeRack(env,22,44,3.7,3.5);
+  for(const [x,z,radius] of tankSpecs.map(t=>[t[0],t[1],t[2]])){
+    const rightX=x+radius+1.0,leftX=x-radius-1.1;
+    // Right-side gas outlet rises to the central header at z=row centre.
+    pipe(env,[rightX,-.10,z],[rightX,3.64,z],.065,M.gas);
+    const topFlange=cyl(env,[rightX,3.64,z],.12,.12,.12,M.steel,18);topFlange.rotation.x=Math.PI/2;
+    // Left-side service / return nozzle rises to the adjacent rack lane.
+    pipe(env,[leftX,.20,z],[leftX,3.64,z],.055,M.pipe);
+    pipe(env,[leftX,3.64,z],[leftX,3.64,z-.72],.055,M.pipe);
+    const returnFlange=cyl(env,[leftX,3.64,z-.72],.11,.11,.11,M.steel,18);returnFlange.rotation.x=Math.PI/2;
+  }
   for(const x of [23.5,29.5,35.5,41.5]){
     box(env,[x,-.15,11.0],[2.2,.9,1.5],M.steelDark);
     box(env,[x,.42,11.0],[1.35,.22,.95],M.blue);
@@ -877,15 +887,22 @@ function buildLandfill(){
   const wells=part(c,'wells','บ่อรวบรวมก๊าซแนวดิ่ง','ท่อบ่อก๊าซเจาะลงในมวลขยะ มีช่องรับก๊าซและท่อแนวดิ่งต่อขึ้นสู่ Header',[-.2,0,0]);
   for(let i=0;i<7;i++){
     const x=-7.2+(i%4)*4.35,z=-3.6+Math.floor(i/4)*4.5;
-    pipe(wells.group,[x,.3,z],[x,4.1-(i%3)*.3,z],.105,M.gas);
-    cyl(wells.group,[x,4.15-(i%3)*.3,z],.18,.18,.22,M.yellow,16);
-    pipe(wells.group,[x,1.7,z],[x+.55,1.9,z],.065,M.gas);
+    pipe(wells.group,[x,.3,z],[x,4.1,z],.105,M.gas);
+    cyl(wells.group,[x,4.12,z],.18,.18,.14,M.yellow,16);
+    const tee=cyl(wells.group,[x,4.02,z],.16,.16,.18,M.steelDark,16);tee.rotation.z=Math.PI/2;
     cyl(wells.group,[x,.35,z],.19,.19,.14,M.steel);
   }
-  const hdr=part(c,'header','ท่อ Header รวบรวมก๊าซ','ท่อ Header เชื่อมบ่อรวบรวมหลายจุดเข้าด้วยกัน ก่อนส่งก๊าซเข้าสู่ระบบดูดและปรับสภาพ',[-.3,0,0]);
-  pipe(hdr.group,[-8.5,3.8,-3.6],[8.5,3.8,-3.6],.14,M.gas);
-  pipe(hdr.group,[-8.5,3.8,.9],[8.5,3.8,.9],.14,M.gas);
-  for(let x=-7.2;x<=6.0;x+=4.35){pipe(hdr.group,[x,2.7,-3.6],[x,3.8,-3.6],.07,M.gas);pipe(hdr.group,[x,2.7,.9],[x,3.8,.9],.07,M.gas);}
+  const hdr=part(c,'header','ท่อ Header รวบรวมก๊าซ','ท่อ Header เชื่อมบ่อรวบรวมหลายจุดเข้าด้วยกัน ก่อนส่งก๊าซเข้าสู่ระบบดูดและปรับสภาพ',[-.2,0,0]);
+  pipe(hdr.group,[-8.5,4.1,-3.6],[8.5,4.1,-3.6],.14,M.gas);
+  pipe(hdr.group,[-8.5,4.1,.9],[8.5,4.1,.9],.14,M.gas);
+  // The vertical gas wells rise to the exact header centreline; saddle tees are centred on every crossing.
+  for(let x=-7.2;x<=6.0;x+=4.35){
+    for(const z of [-3.6,.9]){
+      const saddle=cyl(hdr.group,[x,4.1,z],.205,.205,.18,M.steelDark,18);saddle.rotation.z=Math.PI/2;
+    }
+  }
+  // Header outlet flange sits on the west-to-east collection main at its exact end point.
+  const outletFlange=cyl(hdr.group,[8.5,4.1,-3.6],.23,.23,.16,M.steel,24);outletFlange.rotation.z=Math.PI/2;
   finishComponent(c,'01  LANDFILL GAS',[0,7.4,0]);return c;
 }
 function buildPipeNetwork(){
@@ -924,6 +941,12 @@ function buildBlower(){
   const casing=part(c,'casing','ตัวเรือน Blower','ตัวเรือนและหน้าแปลนจัดแนวร่วมแกนกับมอเตอร์ เพื่อครอบชุดโรเตอร์และนำก๊าซผ่านช่องดูด/จ่าย',[.55,.95,0]);
   cyl(casing.group,[0,.55,0],.82,.82,1.05,M.tank,40).rotation.z=Math.PI/2;
   const face=cyl(casing.group,[-.53,.55,0],.61,.61,.10,M.steelDark,36);face.rotation.z=Math.PI/2;
+  // Suction and discharge nozzles share the blower shaft elevation and have visible end flanges.
+  pipe(casing.group,[-1.35,.55,0],[-.525,.55,0],.11,M.gas);
+  pipe(casing.group,[.525,.55,0],[1.35,.55,0],.11,M.gas);
+  for(const x of [-1.35,1.35]){
+    const flange=cyl(casing.group,[x,.55,0],.19,.19,.14,M.steel,20);flange.rotation.z=Math.PI/2;
+  }
   const impeller=part(c,'impeller','โรเตอร์และใบพัด','โรเตอร์วางร่วมแกนกับเพลามอเตอร์ หมุนภายในตัวเรือนเพื่อเพิ่มแรงดันและส่งก๊าซไปยังท่อจ่าย',[.55,.95,0]);
   const rotor=cyl(impeller.group,[0,.55,0],.34,.34,.20,M.yellow,28);rotor.rotation.z=Math.PI/2;
   const fanHub=cyl(impeller.group,[.14,.55,0],.13,.13,.12,M.steelDark,24);fanHub.rotation.z=Math.PI/2;
@@ -945,24 +968,41 @@ function buildTreatment(){
   sphere(knockout.group,[0,.08,0],[.58,.3,.58],M.tank);
   cyl(knockout.group,[0,2.0,0],.12,.12,.28,M.steel);
   pipe(knockout.group,[0,0,0],[0,-.45,0],.07,M.blue);
+  pipe(knockout.group,[-1.15,.90,0],[-.58,.90,0],.075,M.gas);
+  pipe(knockout.group,[.58,.90,0],[1.15,.90,0],.075,M.gas);
+  for(const x of [-1.15,1.15]){
+    const flange=cyl(knockout.group,[x,.90,0],.145,.145,.12,M.steel,18);flange.rotation.z=Math.PI/2;
+  }
   const filter=part(c,'filter','ถังกรองก๊าซ','ไส้กรองและชั้นกรองช่วยลดฝุ่นหรือสารปนเปื้อนตามข้อกำหนดของเครื่องยนต์',[0,1.0,0]);
   cyl(filter.group,[0,.9,0],.51,.51,1.7,M.white,36);
   cyl(filter.group,[0,1.82,0],.58,.58,.16,M.steel);
   cyl(filter.group,[0,.04,0],.58,.58,.16,M.steel);
   for(let i=0;i<4;i++)box(filter.group,[0,.38+i*.31,.49],[.36,.08,.04],M.blue);
+  pipe(filter.group,[-.85,.95,0],[-.51,.95,0],.075,M.gas);
+  pipe(filter.group,[.51,.95,0],[1.05,.95,0],.075,M.gas);
+  for(const x of [-.85,1.05]){
+    const flange=cyl(filter.group,[x,.95,0],.14,.14,.12,M.steel,18);flange.rotation.z=Math.PI/2;
+  }
+  pipe(filter.group,[0,-.04,0],[0,-.35,0],.045,M.blue);
   const cooler=part(c,'cooler','ชุดทำความเย็นก๊าซ','ลดอุณหภูมิก๊าซเพื่อช่วยควบแน่นความชื้น มีคอยล์หรืออุปกรณ์แลกเปลี่ยนความร้อน',[2.0,.85,0]);
   box(cooler.group,[0,.65,0],[1.05,1.35,1.1],M.green);
   for(let i=0;i<6;i++)box(cooler.group,[-.42+i*.17,.65,.58],[.055,1.05,.05],M.steel);
   cyl(cooler.group,[0,1.45,-.2],.32,.32,.16,M.steel,24);
+  pipe(cooler.group,[-.95,1.10,0],[-.525,1.10,0],.065,M.gas);
+  pipe(cooler.group,[.525,1.10,0],[1.0,1.10,0],.065,M.gas);
+  for(const x of [-.95,1.0]){
+    const flange=cyl(cooler.group,[x,1.10,0],.13,.13,.11,M.steel,18);flange.rotation.z=Math.PI/2;
+  }
+  pipe(cooler.group,[0,-.025,0],[0,-.35,0],.045,M.blue);
   const drain=part(c,'drain','ชุดระบายคอนเดนเสท','รวบรวมและระบายของเหลวจากถัง Knockout และชุดทำความเย็นอย่างปลอดภัย',[.1,.1,1.25]);
   cyl(drain.group,[0,.4,0],.28,.28,.72,M.blue,24);
   cyl(drain.group,[0,.8,0],.19,.19,.12,M.steel);
+  pipe(drain.group,[0,.8,0],[0,1.12,0],.055,M.blue);
   pipe(drain.group,[0,.1,0],[0,-.2,0],.045,M.pipe);
-  const manifold=part(c,'manifold','ท่อ Manifold และวาล์ว','ท่อเชื่อมอุปกรณ์แต่ละขั้น พร้อมวาล์วแยกส่วนและจุดเก็บตัวอย่างก๊าซ',[.1,1.7,-.8]);
-  pipe(manifold.group,[-2,0,0],[2,0,0],.07,M.pipe);
-  pipe(manifold.group,[-2,0,0],[-2,-.65,0],.07,M.pipe);
-  pipe(manifold.group,[0,0,0],[0,-.45,0],.07,M.pipe);
-  pipe(manifold.group,[2,0,0],[2,-.65,0],.07,M.pipe);
+  const manifold=part(c,'manifold','จุดเก็บตัวอย่างและวาล์วระบายอากาศ','ท่อ Sampling ต่อจากส่วนบนของถังกรอง พร้อมวาล์วและปลายปิดสำหรับตรวจสอบคุณภาพก๊าซ',[0,1.0,0]);
+  pipe(manifold.group,[0,1.82,0],[0,2.48,0],.055,M.pipe);
+  const sampleValve=cyl(manifold.group,[0,2.10,0],.12,.12,.18,M.red,18);sampleValve.rotation.z=Math.PI/2;
+  const sampleCap=cyl(manifold.group,[0,2.49,0],.095,.095,.10,M.steelDark,18);sampleCap.rotation.z=Math.PI/2;
   finishComponent(c,'04  GAS TREATMENT',[0,3.0,0]);return c;
 }
 function buildFlare(){
@@ -1048,6 +1088,7 @@ function buildTransformer(){
   const cabinet=part(c,'cabinet','ตู้ควบคุมและอุปกรณ์ป้องกัน','รวมอุปกรณ์ตรวจวัด ป้องกัน และตัดแยกวงจรไฟฟ้าตามระบบที่เชื่อมต่อ',[-1.75,.8,1]);
   box(cabinet.group,[0,.7,0],[.6,1.35,.45],M.steelDark);
   box(cabinet.group,[0,.95,.24],[.38,.3,.025],M.glass,false);
+  const cableGland=cyl(cabinet.group,[0,.02,.225],.10,.10,.16,M.steel,16);cableGland.rotation.x=Math.PI/2;
   finishComponent(c,'07  TRANSFORMER',[0,3.1,0]);return c;
 }
 
@@ -1430,19 +1471,56 @@ for(const x of [-17,-10,-3,4,11,18]){
 // No decorative tree row around the process hall; keep the engineering equipment unobstructed.
 
 // Process flow pipes and particle streams
-// Continuous process interconnects: landfill header → gas main → blower → treatment → genset.
-const gasRoute=tube(flowGroup,[[-34,3.25,.2],[-30,3.25,.2],[-26,3.0,.5],[-22,2.35,.9],[-18,1.75,1.2],[-15,1.65,2.4],[-11,1.65,3.4],[-8.4,1.7,3.4],[-6.2,1.7,3.4],[-4.3,1.7,3.4],[-3.4,1.55,3.1],[-2.2,1.55,3.1],[.45,1.55,3.1],[1.5,1.65,2.55],[3.0,1.9,2.4],[4.0,1.7,2.4],[6.0,1.7,2.4],[8.7,2.75,4.65],[10.1,2.75,4.65]],.105,M.gas);
-// A branch from the gas header feeds the safety flare when gas cannot be used by the genset.
-const flareRoute=tube(flowGroup,[[.15,1.7,3.1],[.75,2.5,1.7],[2.5,2.8,-1.4],[5.0,2.8,-4.0],[8.1,1.9,-6.4],[10.0,.8,-7.0]],.075,M.red);
-// Generator output cable tray connects physically to the transformer bay.
-const powerRoute=tube(flowGroup,[[13.8,1.65,4.0],[15.0,1.65,4.0],[15.0,3.25,4.0],[18.0,3.25,4.0],[19.0,2.0,4.0]],.07,M.power);
+// Every connector starts and ends at a modeled nozzle or header endpoint.
+// A: landfill header outlet → gas-main inlet.
+const gasCollectionRoute=tube(flowGroup,[
+  [-30.7,4.1,-3.6],[-28.5,3.7,-3.1],[-25.0,2.8,-1.8],
+  [-20.0,2.0,.2],[-15.0,1.7,2.3],[-11.5,1.7,3.4],[-8.4,1.7,3.4]
+],.09,M.gas);
+// B: gas-main outlet → blower suction nozzle.
+const blowerSuctionRoute=tube(flowGroup,[
+  [-4.3,1.7,3.4],[-3.7,1.65,3.28],[-3.0,1.55,3.12],[-2.3,1.5,3.0]
+],.085,M.gas);
+// C: blower discharge nozzle → knockout-drum inlet nozzle.
+const blowerDischargeRoute=tube(flowGroup,[
+  [.4,1.5,3.0],[.52,1.62,3.06],[.68,1.82,3.13],[.85,1.95,3.2]
+],.08,M.gas);
+// D: cooler outlet → engine gas-manifold inlet flange.
+const gensetGasRoute=tube(flowGroup,[
+  [7.0,1.95,3.2],[7.45,2.08,3.55],[7.95,2.34,4.02],[8.75,2.75,4.65]
+],.08,M.gas);
+// E: blower discharge tee → flare safety gas inlet.
+const flareRoute=tube(flowGroup,[
+  [.4,1.5,3.0],[1.45,1.50,1.25],[2.7,1.35,-1.0],
+  [4.4,1.15,-3.4],[6.2,.98,-5.3],[7.8,.9,-6.2],[9.0,.9,-6.75]
+],.075,M.red);
+// F: Alternator output end cap → transformer cabinet cable gland.
+const powerRoute=tube(flowGroup,[
+  [14.09,1.6,4.0],[14.75,1.55,4.15],[15.35,1.25,4.72],
+  [15.9,.92,5.12],[16.25,.82,5.225]
+],.07,M.power);
+
+// Condensate drains: all three low-point drains converge on the treatment drain vessel.
+const knockoutDrainRoute=tube(flowGroup,[
+  [2.0,.6,3.2],[2.45,.48,3.55],[3.15,.38,3.95],[4.1,.9,4.45]
+],.045,M.blue);
+const filterDrainRoute=tube(flowGroup,[
+  [4.0,.65,3.2],[4.0,.45,3.62],[4.1,.9,4.45]
+],.04,M.blue);
+const coolerDrainRoute=tube(flowGroup,[
+  [6.0,.5,3.2],[5.55,.36,3.65],[4.85,.48,4.15],[4.1,.9,4.45]
+],.04,M.blue);
+
 function particle(curve,color,speed,offset,r=.085){
   const p=sphere(flowGroup,[0,0,0],[r,r,r],mat(color,.15,.25,color),12);
   particles.push({mesh:p,curve,speed,offset});
 }
-for(let i=0;i<24;i++)particle(gasRoute,'#f6ca76',.045,i/24,.095);
-for(let i=0;i<10;i++)particle(flareRoute,'#ff9864',.035,i/10,.085);
-for(let i=0;i<12;i++)particle(powerRoute,'#78c8ff',.055,i/12,.075);
+for(let i=0;i<18;i++)particle(gasCollectionRoute,'#f6ca76',.045,i/18,.08);
+for(let i=0;i<7;i++)particle(blowerSuctionRoute,'#f6ca76',.04,i/7,.075);
+for(let i=0;i<7;i++)particle(blowerDischargeRoute,'#f6ca76',.04,i/7,.075);
+for(let i=0;i<9;i++)particle(gensetGasRoute,'#f6ca76',.045,i/9,.075);
+for(let i=0;i<8;i++)particle(flareRoute,'#ff9864',.035,i/8,.07);
+for(let i=0;i<10;i++)particle(powerRoute,'#78c8ff',.055,i/10,.065);
 
 // Attach metadata and initial transforms to all selectable equipment parts
 for(const c of components){
@@ -1693,9 +1771,10 @@ function updateMetrics(){
   $('engineGasOutput').textContent=Math.round(engineGas).toLocaleString('en-US');
   $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
   particles.forEach((p,i)=>{
-    if(i<24){p.speed=.045*Math.max(.35,flow/250)*(.75+pressure/18);p.mesh.visible=true;}
-    else if(i<34){p.speed=.035*Math.max(.15,flareGas/13);p.mesh.visible=flareGas>.1;}
-    else{p.speed=.055*Math.max(.2,power/465);p.mesh.visible=power>1;}
+    if(i<41){p.speed=.045*Math.max(.35,flow/250)*(.75+pressure/18);p.mesh.visible=true;}
+    else if(i<49){p.speed=.035*Math.max(.15,flareGas/13);p.mesh.visible=flareGas>.1;}
+    else if(i<59){p.speed=.055*Math.max(.2,power/465);p.mesh.visible=power>1;}
+    else{p.speed=.02;p.mesh.visible=true;}
   });
   const flareUnit=components.find(c=>c.id==='flare');
   if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
