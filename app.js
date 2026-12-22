@@ -74,6 +74,8 @@ const env=new THREE.Group();world.add(env);
 const plant=new THREE.Group();world.add(plant);
 const flowGroup=new THREE.Group();world.add(flowGroup);
 const components=[];
+const instruments=[];
+const instrumentTagObjects=[];
 const particles=[];
 const pathCurves=[];
 const carActors=[];
@@ -101,6 +103,7 @@ function finishCoreWorldAsset(){
   }
 }
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
+let selectedInstrument=null,instrumentHelper=null,alarmBeacon=null,currentAlarmSeverity='normal',currentAlarmCount=0;
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 const walkKeys=new Set();
@@ -157,6 +160,251 @@ function label(parent,text,position){
   const el=document.createElement('div');el.className='model-label';el.textContent=text;
   const obj=new CSS2DObject(el);obj.position.set(...position);parent.add(obj);labelObjects.push(obj);return obj;
 }
+
+function addInstrument(parent,component,partRef,spec){
+  const root=new THREE.Group();
+  root.name=spec.tag;
+  root.position.set(...spec.position);
+  parent.add(root);
+  const ins={...spec,root,component,part:partRef,value:0,valueText:'—',alarm:null,needle:null,levelFill:null,positionIndicator:null};
+  if(spec.kind==='dial'){
+    pipe(root,[0,-.25,0],[0,-.105,0],.026,M.steelDark);
+    const bezel=cyl(root,[0,0,0],.225,.225,.105,M.steelDark,32);bezel.rotation.x=Math.PI/2;
+    const face=cyl(root,[0,0,.062],.191,.191,.025,M.white,32);face.rotation.x=Math.PI/2;
+    const ring=mesh(root,new THREE.TorusGeometry(.197,.012,6,36),M.yellow,[0,0,.081]);
+    for(let i=0;i<=10;i++){
+      const a=THREE.MathUtils.lerp(-2.18,2.18,i/10);
+      const tick=box(root,[Math.sin(a)*.151,Math.cos(a)*.151,.083],[.018,.035,.014],M.steelDark,false);
+      tick.rotation.z=-a;
+    }
+    const pivot=new THREE.Group();pivot.position.set(0,0,.094);root.add(pivot);
+    box(pivot,[0,.052,0],[.014,.118,.012],M.red,false);
+    sphere(pivot,[0,0,.004],[.027,.027,.018],M.steelDark,12);
+    ins.needle=pivot;
+    sphere(root,[0,-.145,.088],[.035,.035,.018],M.steelDark,12);
+  }else if(spec.kind==='level'){
+    pipe(root,[0,-.34,-.01],[0,-.16,-.01],.028,M.steelDark);
+    box(root,[0,0,0],[.27,.62,.14],M.steelDark);
+    box(root,[0,0,.078],[.16,.49,.018],M.glass,false);
+    box(root,[0,0,.091],[.105,.43,.012],M.dark,false);
+    const fill=box(root,[0,-.20,.101],[.078,.04,.014],M.blue,false);
+    ins.levelFill=fill;
+    for(const y of [-.16,-.04,.08,.20]){
+      box(root,[.105,y,.101],[.025,.012,.014],M.yellow,false);
+    }
+  }else if(spec.kind==='controlValve'){
+    pipe(root,[0,-.19,0],[0,-.06,0],.035,M.steelDark);
+    box(root,[0,.015,0],[.34,.22,.30],M.steelDark);
+    box(root,[0,.03,.158],[.24,.12,.018],M.glass,false);
+    const indicator=new THREE.Group();indicator.position.set(0,.03,.173);root.add(indicator);
+    box(indicator,[0,.035,0],[.018,.085,.012],M.yellow,false);
+    ins.positionIndicator=indicator;
+    sphere(root,[.145,-.07,.14],[.035,.035,.018],M.green,10);
+  }else{
+    pipe(root,[0,-.25,0],[0,-.10,0],.026,M.steelDark);
+    box(root,[0,0,0],[.36,.27,.16],M.steelDark);
+    box(root,[0,.015,.091],[.245,.125,.018],M.glass,false);
+    box(root,[0,-.095,.092],[.12,.018,.018],M.green,false);
+    sphere(root,[-.145,-.095,.09],[.028,.028,.018],M.green,10);
+    for(const x of [-.12,.12])box(root,[x,-.16,.02],[.025,.055,.025],M.steel);
+  }
+  root.traverse(o=>{
+    if(o.isMesh){
+      o.userData.componentRef=component;
+      o.userData.partRef=partRef;
+      o.userData.instrumentRef=ins;
+    }
+  });
+  root.userData.componentRef=component;
+  root.userData.partRef=partRef;
+  root.userData.instrumentRef=ins;
+  const tag=label(root,spec.tag,[0,.36,.015]);
+  tag.element.classList.add('instrument-label');
+  instrumentTagObjects.push(tag);
+  ins.tagObject=tag;
+  instruments.push(ins);
+  return ins;
+}
+function addAlarmBeacon(panelPart){
+  const root=new THREE.Group();
+  root.position.set(0,1.52,.05);
+  panelPart.group.add(root);
+  cyl(root,[0,.02,0],.085,.085,.10,M.steelDark,16);
+  const greenMaterial=mat('#279b63',.08,.22,'#22d77f');
+  const amberMaterial=mat('#c88a26',.08,.22,'#f2a62c');
+  const redMaterial=mat('#b83c38',.08,.22,'#ff4037');
+  const green=sphere(root,[0,.16,0],[.072,.09,.072],greenMaterial,14);
+  const amber=sphere(root,[0,.31,0],[.072,.09,.072],amberMaterial,14);
+  const red=sphere(root,[0,.46,0],[.072,.09,.072],redMaterial,14);
+  for(const light of [green,amber,red]){
+    light.userData.componentRef=panelPart.component;
+    light.userData.partRef=panelPart;
+  }
+  alarmBeacon={root,green,amber,red};
+}
+function addPlantInstrumentation(){
+  const findPart=(componentId,partId)=>{
+    const component=components.find(c=>c.id===componentId);
+    const partRef=component?.parts.find(p=>p.id===partId);
+    if(!component||!partRef)throw new Error('Instrumentation mount missing: '+componentId+'/'+partId);
+    return {component,partRef};
+  };
+  const mount=(componentId,partId,spec)=>{
+    const {component,partRef}=findPart(componentId,partId);
+    return addInstrument(partRef.group,component,partRef,spec);
+  };
+  mount('pipe','main',{
+    tag:'PT-101',title:'Pressure Transmitter · แรงดันก๊าซขาเข้า',
+    type:'PRESSURE TRANSMITTER',kind:'dial',position:[0,1.40,.18],
+    unit:'kPa',decimals:1,min:0,max:15,normal:'2.0–8.0 kPa',
+    location:'ท่อเมนก๊าซก่อนเข้า Blower',purpose:'ติดตามแรงดัน/แรงดูดของระบบรวบรวมก๊าซก่อนเข้าสู่ชุดเพิ่มความดัน',
+    description:'ตัวส่งสัญญาณแรงดันรับค่าจากจุด Tap บนท่อก๊าซ แล้วส่งค่าจำลองไปยังแผงตรวจวัดเพื่อใช้เฝ้าระวังแรงดันต่ำหรือสูงผิดปกติ',
+    action:'ตรวจสอบแนวท่อ จุดอุดตัน การรั่ว และการทำงานของ Blower ตามขั้นตอนปฏิบัติงาน',
+    limits:{lowCritical:1.2,low:2.0,high:8.0,highCritical:12.0},
+    read:s=>s.pressure
+  });
+  mount('blower','casing',{
+    tag:'FT-101',title:'Flow Transmitter · อัตราการไหลก๊าซดิบ',
+    type:'GAS FLOW TRANSMITTER',kind:'transmitter',position:[0,1.38,.80],
+    unit:'Nm³/h',decimals:0,min:0,max:1200,normal:'80–900 Nm³/h',
+    location:'ชุดจ่ายก๊าซหลัง Blower',purpose:'ติดตามอัตราการไหลก๊าซดิบที่ผ่านชุด Blower เพื่อดูแนวโน้มปริมาณก๊าซที่ระบบรวบรวมได้',
+    description:'เครื่องมือวัดอัตราการไหลแสดงค่าปริมาณก๊าซเชิงปริมาตรต่อชั่วโมงในหน่วย Nm³/h ค่าจำลองผูกกับตัวเลื่อนอัตราการไหลก๊าซในหน้า ทดลองค่า',
+    action:'เปรียบเทียบกับแรงดันและสถานะเครื่องจักร ตรวจสัญญาณเครื่องมือและแนวโน้มการไหล',
+    limits:{lowCritical:50,low:80,high:900,highCritical:1100},
+    read:s=>s.flow
+  });
+  mount('treatment','cooler',{
+    tag:'TT-101',title:'Temperature Transmitter · อุณหภูมิก๊าซหลัง Cooler',
+    type:'GAS TEMPERATURE TRANSMITTER',kind:'transmitter',position:[.38,1.48,.66],
+    unit:'°C',decimals:1,min:10,max:45,normal:'12–35 °C',
+    location:'ทางออก Gas Cooler',purpose:'ติดตามอุณหภูมิก๊าซหลังการทำความเย็นก่อนส่งไปยังเครื่องยนต์',
+    description:'ค่าตัวส่งสัญญาณอุณหภูมิใช้แสดงอุณหภูมิก๊าซหลัง Cooler เพื่อประกอบการพิจารณาการควบแน่นของความชื้นและข้อกำหนดก๊าซเชื้อเพลิงของเครื่องยนต์',
+    action:'ตรวจชุดทำความเย็น พัดลม/วงจรหล่อเย็น และตรวจสอบค่าจริงเทียบกับเครื่องมืออ้างอิง',
+    limits:{lowCritical:9,low:12,high:35,highCritical:42},
+    read:s=>s.gasTemperature
+  });
+  mount('treatment','drain',{
+    tag:'LT-101',title:'Level Transmitter · ระดับคอนเดนเสท',
+    type:'CONDENSATE LEVEL TRANSMITTER',kind:'level',position:[0,.52,.36],
+    unit:'%',decimals:0,min:0,max:100,normal:'0–80 %',
+    location:'ถังรวบรวมคอนเดนเสท',purpose:'ติดตามระดับของเหลวที่รวบรวมจาก Knockout Drum, Filter และ Cooler',
+    description:'ระดับของเหลวที่สูงเกินไปอาจทำให้ความสามารถในการรองรับคอนเดนเสทลดลง จึงควรมีการแจ้งเตือนก่อนถึงระดับสูงมาก',
+    action:'ตรวจวาล์วระบาย แนวท่อระบาย ภาชนะรองรับ และการจัดการน้ำเสียอย่างปลอดภัย',
+    limits:{high:80,highCritical:92},
+    read:s=>s.condensateLevel
+  });
+  mount('engine','radiator',{
+    tag:'TT-201',title:'Temperature Transmitter · อุณหภูมิน้ำหล่อเย็น',
+    type:'ENGINE COOLANT TEMPERATURE',kind:'transmitter',position:[0,1.48,.34],
+    unit:'°C',decimals:1,min:70,max:110,normal:'78–96 °C',
+    location:'ทางออกระบบหล่อเย็นเครื่องยนต์',purpose:'ติดตามอุณหภูมิน้ำหล่อเย็นเพื่อเฝ้าระวังภาวะเครื่องยนต์ร้อนเกิน',
+    description:'ค่าจำลองอุณหภูมิน้ำหล่อเย็นสัมพันธ์กับตัวแปร TT-201 ในหน้าทดลองค่า ใช้สาธิตแนวคิดการเตือนอุณหภูมิต่ำ/สูง',
+    action:'ตรวจระดับน้ำหล่อเย็น ปั๊ม หม้อน้ำ พัดลม และการอุดตันตามคู่มือผู้ผลิต',
+    limits:{lowCritical:70,low:78,high:96,highCritical:103},
+    read:s=>s.coolantTemperature
+  });
+  mount('flare','gasline',{
+    tag:'CV-101',title:'Control Valve · วาล์วควบคุมก๊าซไป Flare',
+    type:'MODULATING CONTROL VALVE',kind:'controlValve',position:[-1.55,.72,.16],
+    unit:'%',decimals:0,min:0,max:100,normal:'0–100 % travel',
+    location:'ท่อสาขาก๊าซเข้าสู่ระบบ Flare',purpose:'สาธิตการควบคุมสัดส่วนก๊าซที่แบ่งไปยัง Flare',
+    description:'ตำแหน่งวาล์วจำลองเชื่อมกับตัวเลื่อนสัดส่วนก๊าซส่งเข้า Flare โดย 0% หมายถึงปิดตามโมเดล และ 100% หมายถึงเปิดเต็มช่วงการเคลื่อนที่ที่กำหนด',
+    action:'ตรวจสอบคำสั่งเปิด/ปิด ตำแหน่งก้านวาล์ว และสัญญาณ Position Feedback โดยยึดลำดับความปลอดภัยของระบบจริง',
+    limits:null,
+    read:s=>s.flareShare*2
+  });
+  const enginePanel=components.find(c=>c.id==='engine')?.parts.find(p=>p.id==='control');
+  if(enginePanel)addAlarmBeacon(enginePanel);
+  renderInstrumentationPanel();
+}
+function evaluateInstrumentAlarm(ins,value){
+  const limits=ins.limits;
+  if(!limits)return {code:'NORMAL',label:ins.kind==='controlValve'?'AUTO':'NORMAL',severity:'normal',message:'อยู่ในสถานะพร้อมใช้งาน'};
+  if(limits.lowCritical!==undefined&&value<=limits.lowCritical)return {code:'LOLO',label:'LOLO',severity:'critical',message:'ค่าต่ำกว่าขีดจำกัดต่ำมาก'};
+  if(limits.low!==undefined&&value<limits.low)return {code:'LO',label:'LO',severity:'warning',message:'ค่าต่ำกว่าช่วงปกติ'};
+  if(limits.highCritical!==undefined&&value>=limits.highCritical)return {code:'HH',label:'HH',severity:'critical',message:'ค่าสูงเกินขีดจำกัดสูงมาก'};
+  if(limits.high!==undefined&&value>limits.high)return {code:'HI',label:'HI',severity:'warning',message:'ค่าสูงกว่าช่วงปกติ'};
+  return {code:'NORMAL',label:'NORMAL',severity:'normal',message:'อยู่ในช่วงปกติของแบบจำลอง'};
+}
+function formatInstrumentValue(ins,value){
+  return Number(value).toLocaleString('en-US',{minimumFractionDigits:ins.decimals,maximumFractionDigits:ins.decimals});
+}
+function updateInstrumentationReadings(state){
+  instruments.forEach(ins=>{
+    ins.value=Number(ins.read(state));
+    ins.valueText=formatInstrumentValue(ins,ins.value);
+    ins.alarm=evaluateInstrumentAlarm(ins,ins.value);
+    const n=THREE.MathUtils.clamp((ins.value-ins.min)/Math.max(.0001,ins.max-ins.min),0,1);
+    if(ins.needle)ins.needle.rotation.z=THREE.MathUtils.lerp(-2.18,2.18,n);
+    if(ins.levelFill){
+      ins.levelFill.scale.y=Math.max(.035,n);
+      ins.levelFill.position.y=-.205+(n*.215);
+    }
+    if(ins.positionIndicator)ins.positionIndicator.rotation.z=THREE.MathUtils.lerp(-.9,.9,n);
+  });
+  const active=instruments.filter(ins=>ins.alarm?.severity!=='normal');
+  currentAlarmCount=active.length;
+  currentAlarmSeverity=active.some(ins=>ins.alarm.severity==='critical')?'critical':active.length?'warning':'normal';
+  renderInstrumentationPanel();
+}
+function renderInstrumentationPanel(){
+  if(!$('instrumentList'))return;
+  const active=instruments.filter(ins=>ins.alarm&&ins.alarm.severity!=='normal');
+  $('instrumentSystemState').textContent=currentAlarmSeverity==='critical'?'ALARM · CRITICAL':currentAlarmSeverity==='warning'?'ALARM · WARNING':'ALL INSTRUMENTS NORMAL';
+  $('instrumentSystemState').dataset.severity=currentAlarmSeverity;
+  $('instrumentAlarmCount').textContent=String(currentAlarmCount);
+  $('instrumentList').innerHTML=instruments.map(ins=>
+    '<button type="button" class="instrument-card '+(selectedInstrument===ins?'active':'')+'" data-instrument="'+ins.tag+'">'+
+      '<span class="instrument-card-tag">'+ins.tag+'</span>'+
+      '<b>'+ins.title+'</b>'+
+      '<span class="instrument-card-reading">'+ins.valueText+' <small>'+ins.unit+'</small></span>'+
+      '<span class="instrument-card-status" data-severity="'+ins.alarm.severity+'">'+ins.alarm.label+'</span>'+
+    '</button>'
+  ).join('');
+  $('alarmList').innerHTML=active.length?active.map(ins=>
+    '<div class="alarm-row" data-severity="'+ins.alarm.severity+'">'+
+      '<b>'+ins.alarm.label+'</b><span>'+ins.tag+' · '+ins.title+'</span>'+
+      '<small>'+ins.valueText+' '+ins.unit+' — '+ins.alarm.message+'</small>'+
+    '</div>'
+  ).join(''):'<div class="alarm-empty">ไม่มีสัญญาณเตือน · เครื่องมือวัดอยู่ในช่วงปกติของแบบจำลอง</div>';
+  const detail=selectedInstrument||instruments[0];
+  if(!detail)return;
+  $('instrumentDetailTag').textContent=detail.tag+' · '+detail.type;
+  $('instrumentDetailTitle').textContent=detail.title;
+  $('instrumentDetailValue').textContent=detail.valueText+' '+detail.unit;
+  $('instrumentDetailStatus').textContent=detail.alarm.label;
+  $('instrumentDetailStatus').dataset.severity=detail.alarm.severity;
+  $('instrumentDetailNormal').textContent=detail.normal;
+  $('instrumentDetailLocation').textContent=detail.location;
+  $('instrumentDetailPurpose').textContent=detail.purpose;
+  $('instrumentDetailDescription').textContent=detail.description;
+  $('instrumentDetailAction').textContent=detail.action;
+}
+function clearInstrumentHelper(){
+  if(instrumentHelper){scene.remove(instrumentHelper);instrumentHelper.geometry.dispose();instrumentHelper.material.dispose();instrumentHelper=null;}
+}
+function selectInstrument(ins){
+  if(!ins)return;
+  stopProcessTour(false);
+  if(walkMode)exitWalkMode();
+  if(exploded)exitExploded(true);
+  selectedInstrument=ins;
+  clearInstrumentHelper();
+  ins.root.updateMatrixWorld(true);
+  instrumentHelper=new THREE.BoxHelper(ins.root,new THREE.Color('#ffd276'));
+  instrumentHelper.material.depthTest=false;
+  instrumentHelper.material.transparent=true;
+  instrumentHelper.material.opacity=.95;
+  scene.add(instrumentHelper);
+  const target=ins.root.getWorldPosition(new THREE.Vector3());
+  controls.target.copy(target);
+  camera.position.copy(target.clone().add(v(3.2,2.25,4.2)));
+  controls.minDistance=1.8;controls.maxDistance=140;controls.update();
+  setTab('instrumentation');
+  renderInstrumentationPanel();
+  $('sceneStatus').textContent='INSTRUMENT SELECTED · '+ins.tag;
+}
+
 function makeComponent(id,title,tag,summary,fn,metrics,position){
   const group=new THREE.Group();group.position.set(...position);plant.add(group);
   const c={id,title,tag,summary,fn,metrics,group,parts:[],originalPosition:group.position.clone()};
@@ -2024,6 +2272,7 @@ for(const c of components){
   });
   c.group.traverse(o=>{if(o.isMesh&&!o.userData.componentRef)o.userData.componentRef=c;});
 }
+addPlantInstrumentation();
 
 // Dual first-person / third-person character exploration.
 function setWalkHint(message){const hint=$('walkHint');if(hint)hint.textContent=message;}
@@ -2255,6 +2504,9 @@ function updateMetrics(){
   const efficiency=Number($('efficiencyInput').value);
   const flareShare=Number($('flareInput').value);
   const auxiliaryPower=Number($('auxPowerInput').value);
+  const gasTemperature=Number($('gasTempInput').value);
+  const condensateLevel=Number($('condensateInput').value);
+  const coolantTemperature=Number($('coolantTempInput').value);
   const engineGas=flow*(1-flareShare/100);
   const flareGas=flow*flareShare/100;
   const fuelEnergy=engineGas*(methane/100)*9.94;
@@ -2271,8 +2523,12 @@ function updateMetrics(){
   $('efficiencyValue').textContent=efficiency;
   $('flareValue').textContent=flareShare;
   $('auxPowerValue').textContent=auxiliaryPower;
+  $('gasTempValue').textContent=gasTemperature.toFixed(1);
+  $('condensateValue').textContent=condensateLevel;
+  $('coolantTempValue').textContent=coolantTemperature.toFixed(1);
   $('flowNumber').value=flow;$('methaneNumber').value=methane;$('pressureNumber').value=pressure.toFixed(1);
   $('efficiencyNumber').value=efficiency;$('flareNumber').value=flareShare;$('auxPowerNumber').value=auxiliaryPower;
+  $('gasTempNumber').value=gasTemperature.toFixed(1);$('condensateNumber').value=condensateLevel;$('coolantTempNumber').value=coolantTemperature.toFixed(1);
   $('fuelEnergyOutput').textContent=Math.round(fuelEnergy).toLocaleString('en-US');
   $('energyFuelLabel').textContent=Math.round(fuelEnergy).toLocaleString('en-US');
   $('conversionLossOutput').textContent=Math.round(unconvertedEnergy).toLocaleString('en-US');
@@ -2301,6 +2557,7 @@ function updateMetrics(){
   });
   const flareUnit=components.find(c=>c.id==='flare');
   if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
+  updateInstrumentationReadings({flow,methane,pressure,efficiency,flareShare,auxiliaryPower,engineGas,flareGas,gasTemperature,condensateLevel,coolantTemperature});
   if(selected)updateComponentPanel(selected);
   $('processLabel').textContent='Gross '+Math.round(power).toLocaleString('en-US')+' / Net '+Math.round(netPower).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
 }
@@ -2320,8 +2577,12 @@ bindInput('pressure',1,15,.1);
 bindInput('efficiency',25,45,1);
 bindInput('flare',0,50,1);
 bindInput('auxPower',0,150,1);
+bindInput('gasTemp',10,45,.5);
+bindInput('condensate',0,100,1);
+bindInput('coolantTemp',70,110,.5);
 function resetSimulation(){
   $('flowInput').value=250;$('methaneInput').value=52;$('pressureInput').value=4.5;$('efficiencyInput').value=38;$('flareInput').value=5;$('auxPowerInput').value=35;
+  $('gasTempInput').value=25;$('condensateInput').value=34;$('coolantTempInput').value=88;
   updateMetrics();
 }
 
@@ -2388,6 +2649,7 @@ function focusPart(p){
 }
 function selectComponent(c){
   stopProcessTour(false);
+  clearInstrumentHelper();selectedInstrument=null;
   if(exploded)exitExploded();
   updateComponentPanel(c);if(!walkMode)focusComponent(c);
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
@@ -2534,8 +2796,10 @@ function exitExploded(instantFade=false){
 function setLabels(on){
   labelsOn=on;
   labelObjects.forEach(o=>{
-    o.visible=on;
-    o.element.style.display=on?'':'none';
+    const alwaysShow=instrumentTagObjects.includes(o);
+    const visible=on||alwaysShow;
+    o.visible=visible;
+    o.element.style.display=visible?'':'none';
   });
   document.querySelectorAll('[data-action="labels"]').forEach(b=>b.classList.toggle('active',on));
 }
@@ -2987,6 +3251,12 @@ document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click'
 document.addEventListener('click',(e)=>{
   const tourToggle=e.target.closest('[data-tour-toggle]');
   if(tourToggle){toggleTourCard();return;}
+  const instrumentButton=e.target.closest('[data-instrument]');
+  if(instrumentButton){
+    const instrument=instruments.find(ins=>ins.tag===instrumentButton.dataset.instrument);
+    if(instrument)selectInstrument(instrument);
+    return;
+  }
   const explodedNav=e.target.closest('[data-exploded-nav]');
   if(explodedNav){
     const action=explodedNav.dataset.explodedNav;
@@ -3009,11 +3279,11 @@ document.addEventListener('click',(e)=>{
   if(action==='walk-interact')inspectInFront();
   if(action==='view-first')setWalkView('first');
   if(action==='view-third')setWalkView('third');
-  if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();clearInstrumentHelper();selectedInstrument=null;updateComponentPanel(null);setView('fit');}
   if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
   if(action==='labels')setLabels(!labelsOn);
   if(action==='tour')toggleProcessTour();
-  if(action==='reset'){stopProcessTour(false);if(walkMode)exitWalkMode();exitExploded();updateComponentPanel(null);setView('fit');}
+  if(action==='reset'){stopProcessTour(false);if(walkMode)exitWalkMode();exitExploded();clearInstrumentHelper();selectedInstrument=null;updateComponentPanel(null);setView('fit');}
   if(action==='top'||action==='side')setView(action);
   if(action==='focus'){if(exploded&&selectedPart)focusPart(selectedPart);else focusComponent(selected);}
   if(action==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED';}
@@ -3040,7 +3310,14 @@ renderer.domElement.addEventListener('pointerup',e=>{
     }
   }else{
     const hits=raycaster.intersectObjects([...components.map(c=>c.group),...environmentHitTargets],true);
-    if(hits.length){const c=hits[0].object.userData.componentRef;if(c)selectComponent(c);}
+    if(hits.length){
+      const hit=hits[0].object;
+      let instrument=hit.userData.instrumentRef;
+      let node=hit;
+      while(!instrument&&node.parent){node=node.parent;instrument=node.userData.instrumentRef;}
+      if(instrument)selectInstrument(instrument);
+      else{const c=hit.userData.componentRef;if(c)selectComponent(c);}
+    }
   }
 });
 
@@ -3058,6 +3335,13 @@ setLabels(false);updateMetrics();updateComponentPanel(null);
 
 // Viewport sizing and animation
 const clock=new THREE.Clock();
+function updateAlarmBeacon(time){
+  if(!alarmBeacon)return;
+  const blink=.18+.82*(Math.sin(time*8)>0?1:0);
+  alarmBeacon.red.material.emissiveIntensity=currentAlarmSeverity==='critical'?blink:.05;
+  alarmBeacon.amber.material.emissiveIntensity=currentAlarmSeverity==='warning'?blink:currentAlarmSeverity==='critical'?.22:.04;
+  alarmBeacon.green.material.emissiveIntensity=currentAlarmSeverity==='normal'?.9:.04;
+}
 function resize(){
   const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);labelRenderer.setSize(w,h);
@@ -3099,6 +3383,8 @@ function animate(){
     if(p.group.userData.targetQuaternion)p.group.quaternion.slerp(p.group.userData.targetQuaternion,1-Math.pow(.002,dt));
   }));
   if(boxHelper&&selectedPart)boxHelper.update();
+  if(instrumentHelper)instrumentHelper.update();
+  updateAlarmBeacon(t);
   updateTourHighlights(t);
   renderer.render(scene,camera);labelRenderer.render(scene,camera);
   frames++;const now=performance.now();
