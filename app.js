@@ -1006,6 +1006,8 @@ function buildTreatment(){
   for(const x of [-1.15,1.08]){
     const flange=cyl(knockout.group,[x,.90,0],.145,.145,.12,M.steel,18);flange.rotation.z=Math.PI/2;
   }
+  // Dark gasket sits between the mating KO / filter flange faces.
+  const koFlangeGasket=cyl(knockout.group,[1.15,.90,0],.125,.125,.03,M.dark,20);koFlangeGasket.rotation.z=Math.PI/2;
   const filter=part(c,'filter','ถังกรองก๊าซ','ไส้กรองและชั้นกรองช่วยลดฝุ่นหรือสารปนเปื้อนตามข้อกำหนดของเครื่องยนต์',[0,1.0,0]);
   cyl(filter.group,[0,.9,0],.51,.51,1.7,M.white,36);
   cyl(filter.group,[0,1.82,0],.58,.58,.16,M.steel);
@@ -1016,6 +1018,8 @@ function buildTreatment(){
   for(const x of [-.78,.98]){
     const flange=cyl(filter.group,[x,.95,0],.14,.14,.12,M.steel,18);flange.rotation.z=Math.PI/2;
   }
+  // Matching gasket bridges the filter / cooler flange pair.
+  const filterCoolerGasket=cyl(filter.group,[1.05,.95,0],.12,.12,.03,M.dark,20);filterCoolerGasket.rotation.z=Math.PI/2;
   pipe(filter.group,[0,-.04,0],[0,-.35,0],.045,M.blue);
   const cooler=part(c,'cooler','ชุดทำความเย็นก๊าซ','ลดอุณหภูมิก๊าซเพื่อช่วยควบแน่นความชื้น มีคอยล์หรืออุปกรณ์แลกเปลี่ยนความร้อน',[2.0,.85,0]);
   box(cooler.group,[0,.65,0],[1.05,1.35,1.1],M.green);
