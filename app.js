@@ -104,6 +104,7 @@ function finishCoreWorldAsset(){
 }
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let selectedInstrument=null,instrumentHelper=null,alarmBeacon=null,currentAlarmSeverity='normal',currentAlarmCount=0;
+let engineControlState='stopped',engineSequenceIndex=0,engineSequenceElapsed=0,engineTripReason='',engineControlMessage='เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม';
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 const walkKeys=new Set();
@@ -345,6 +346,7 @@ function updateInstrumentationReadings(state){
   currentAlarmCount=active.length;
   currentAlarmSeverity=active.some(ins=>ins.alarm.severity==='critical')?'critical':active.length?'warning':'normal';
   renderInstrumentationPanel();
+  syncEngineInterlock();
 }
 function renderInstrumentationPanel(){
   if(!$('instrumentList'))return;
@@ -379,6 +381,147 @@ function renderInstrumentationPanel(){
   $('instrumentDetailDescription').textContent=detail.description;
   $('instrumentDetailAction').textContent=detail.action;
 }
+
+const ENGINE_START_STEPS=[
+  '1/4 ตรวจสอบ Start permissive และสถานะ Alarm',
+  '2/4 ตรวจสอบความพร้อมของระบบก๊าซและอุปกรณ์ปรับสภาพ',
+  '3/4 ตรวจสอบระบบหล่อเย็นและเงื่อนไขเครื่องยนต์',
+  '4/4 จำลองคำสั่ง Start และยืนยันสถานะเดินเครื่อง'
+];
+function getEnginePermissives(){
+  const valueOf=(tag)=>instruments.find(ins=>ins.tag===tag)?.value??Number.NaN;
+  const methane=Number($('methaneInput')?.value);
+  const checks=[
+    {tag:'PT-101',name:'แรงดันก๊าซ',value:valueOf('PT-101'),unit:'kPa',range:'2.0–8.0 kPa',min:2,max:8,decimals:1},
+    {tag:'FT-101',name:'อัตราการไหลก๊าซ',value:valueOf('FT-101'),unit:'Nm³/h',range:'80–900 Nm³/h',min:80,max:900,decimals:0},
+    {tag:'TT-101',name:'อุณหภูมิก๊าซหลัง Cooler',value:valueOf('TT-101'),unit:'°C',range:'12–35 °C',min:12,max:35,decimals:1},
+    {tag:'LT-101',name:'ระดับคอนเดนเสท',value:valueOf('LT-101'),unit:'%',range:'ไม่เกิน 80%',min:0,max:80,decimals:0},
+    {tag:'TT-201',name:'อุณหภูมิน้ำหล่อเย็น',value:valueOf('TT-201'),unit:'°C',range:'78–96 °C',min:78,max:96,decimals:1},
+    {tag:'CH₄',name:'สัดส่วนมีเทนในก๊าซ',value:methane,unit:'%',range:'อย่างน้อย 35%',min:35,max:70,decimals:0}
+  ];
+  checks.forEach(check=>{
+    check.ok=Number.isFinite(check.value)&&check.value>=check.min&&check.value<=check.max;
+    check.valueText=Number.isFinite(check.value)
+      ?check.value.toLocaleString('en-US',{minimumFractionDigits:check.decimals,maximumFractionDigits:check.decimals})
+      :'—';
+  });
+  return checks;
+}
+function getEngineCriticalTrips(){
+  return instruments.filter(ins=>ins.kind!=='controlValve'&&ins.alarm?.severity==='critical');
+}
+function updatePowerGenerationVisuals(){
+  const output=Number(($('powerOutput')?.textContent||'0').replaceAll(',',''));
+  const visible=engineControlState==='running'&&output>1;
+  particles.forEach((particle,index)=>{
+    if(index>=49&&index<59)particle.mesh.visible=visible;
+  });
+}
+function renderEngineInterlockPanel(){
+  const stateNode=$('engineControlState');
+  if(!stateNode)return;
+  const checks=getEnginePermissives();
+  const readyCount=checks.filter(check=>check.ok).length;
+  const allReady=readyCount===checks.length;
+  const currentCritical=getEngineCriticalTrips();
+  const labels={stopped:'STOPPED',starting:'STARTING',running:'RUNNING',tripped:'TRIPPED'};
+  stateNode.textContent=labels[engineControlState]||'UNKNOWN';
+  stateNode.dataset.state=engineControlState;
+  $('enginePermissiveSummary').textContent=readyCount+'/'+checks.length+(allReady?' READY':' · NOT READY');
+  $('enginePermissiveSummary').dataset.ready=String(allReady);
+  $('enginePermissiveList').innerHTML=checks.map(check=>
+    '<div class="engine-permissive-row" data-ready="'+String(check.ok)+'">'+
+      '<span class="engine-permissive-tag">'+check.tag+'</span>'+
+      '<span class="engine-permissive-name">'+check.name+'</span>'+
+      '<span class="engine-permissive-value">'+check.valueText+' '+check.unit+'</span>'+
+      '<span class="engine-permissive-status">'+(check.ok?'READY':'BLOCKED')+'</span>'+
+    '</div>'
+  ).join('');
+  const stepText=engineControlState==='starting'
+    ?ENGINE_START_STEPS[Math.min(engineSequenceIndex,ENGINE_START_STEPS.length-1)]
+    :engineControlState==='running'?'ลำดับเริ่มเดินเครื่องเสร็จสมบูรณ์ · เครื่องยนต์อยู่ในสถานะ RUNNING'
+    :engineControlState==='tripped'?'ตรวจพบเงื่อนไข Trip · ต้องแก้สาเหตุและกด Reset ด้วยตนเอง'
+    :'รอคำสั่งเริ่มเดินเครื่อง · ระบบจะแสดงเงื่อนไขที่ต้องผ่านก่อน Start';
+  $('engineSequenceStatus').textContent=stepText;
+  $('engineSequenceProgress').style.width=(engineControlState==='running'?100:engineControlState==='starting'?(engineSequenceIndex/ENGINE_START_STEPS.length)*100:0)+'%';
+  $('engineTripReason').textContent=engineControlState==='tripped'
+    ?'TRIP LATCHED · '+(engineTripReason||'ตรวจพบค่าเครื่องมือวัดผิดปกติ')
+    :engineControlState==='starting'?'ระบบกำลังดำเนินลำดับเริ่มเดินเครื่อง'
+    :engineControlState==='running'?'ไม่พบ Trip ที่กำลังค้างอยู่':'ไม่มี Trip ค้างอยู่';
+  $('engineControlMessage').textContent=engineControlMessage;
+  $('engineStartButton').disabled=engineControlState!=='stopped';
+  $('engineStopButton').disabled=engineControlState!=='starting'&&engineControlState!=='running';
+  $('engineTripResetButton').disabled=engineControlState!=='tripped'||currentCritical.length>0;
+  updatePowerGenerationVisuals();
+}
+function syncEngineInterlock(){
+  const critical=getEngineCriticalTrips();
+  if(engineControlState==='running'&&critical.length){
+    engineControlState='tripped';
+    engineSequenceIndex=0;engineSequenceElapsed=0;
+    engineTripReason=critical.map(ins=>ins.tag+' '+ins.valueText+' '+ins.unit).join(' · ');
+    engineControlMessage='TRIP LATCHED · จำลองการหยุดเครื่องยนต์จากสัญญาณ Critical: '+critical.map(ins=>ins.tag).join(', ');
+  }else if(engineControlState==='starting'&&!getEnginePermissives().every(check=>check.ok)){
+    const blocked=getEnginePermissives().filter(check=>!check.ok);
+    engineControlState='stopped';
+    engineSequenceIndex=0;engineSequenceElapsed=0;
+    engineControlMessage='START ABORTED · เงื่อนไขเริ่มเดินเครื่องไม่ครบ: '+blocked.map(check=>check.tag).join(', ');
+  }else if(engineControlState==='tripped'&&!critical.length&&engineControlMessage.startsWith('TRIP LATCHED')){
+    engineControlMessage='เงื่อนไข Critical ถูกแก้ไขแล้ว · Trip ยังค้าง ต้องกด Reset ด้วยตนเอง';
+  }
+  renderEngineInterlockPanel();
+}
+function requestEngineStart(){
+  if(engineControlState!=='stopped'){
+    engineControlMessage=engineControlState==='tripped'
+      ?'START INHIBIT · ต้องแก้สาเหตุและ Reset Trip ก่อน'
+      :'ไม่สามารถ Start ได้ · เครื่องยนต์ไม่ได้อยู่ในสถานะ STOPPED';
+    renderEngineInterlockPanel();return;
+  }
+  const blocked=getEnginePermissives().filter(check=>!check.ok);
+  if(blocked.length){
+    engineControlMessage='START INHIBIT · เงื่อนไขไม่ผ่าน: '+blocked.map(check=>check.tag+' ('+check.range+')').join(', ');
+    renderEngineInterlockPanel();return;
+  }
+  engineControlState='starting';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineControlMessage='เริ่มลำดับ Start แบบจำลอง · กำลังตรวจสอบเงื่อนไขทีละขั้น';
+  renderEngineInterlockPanel();
+}
+function requestEngineStop(){
+  if(engineControlState!=='starting'&&engineControlState!=='running')return;
+  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineControlMessage='ได้รับคำสั่ง Stop · เครื่องยนต์อยู่ในสถานะ STOPPED';
+  renderEngineInterlockPanel();
+}
+function resetEngineTrip(){
+  if(engineControlState!=='tripped')return;
+  const critical=getEngineCriticalTrips();
+  if(critical.length){
+    engineControlMessage='RESET INHIBIT · ยังมีสัญญาณ Critical: '+critical.map(ins=>ins.tag).join(', ');
+    renderEngineInterlockPanel();return;
+  }
+  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineTripReason='';
+  engineControlMessage='Reset Trip สำเร็จ · เครื่องยนต์ยังคง STOPPED และต้องสั่ง Start ใหม่';
+  renderEngineInterlockPanel();
+}
+function updateEngineControl(dt){
+  if(engineControlState!=='starting')return;
+  if(!getEnginePermissives().every(check=>check.ok)){
+    syncEngineInterlock();return;
+  }
+  engineSequenceElapsed+=dt;
+  if(engineSequenceElapsed>=.85){
+    engineSequenceElapsed-=.85;
+    engineSequenceIndex++;
+    if(engineSequenceIndex>=ENGINE_START_STEPS.length){
+      engineControlState='running';engineSequenceIndex=0;engineSequenceElapsed=0;
+      engineControlMessage='เครื่องยนต์ RUNNING · เงื่อนไขจำลองอยู่ในช่วงอนุญาตเดินเครื่อง';
+    }
+    renderEngineInterlockPanel();
+  }
+}
+
 function clearInstrumentHelper(){
   if(instrumentHelper){scene.remove(instrumentHelper);instrumentHelper.geometry.dispose();instrumentHelper.material.dispose();instrumentHelper=null;}
 }
@@ -3260,6 +3403,14 @@ document.addEventListener('click',(e)=>{
     if(instrument)selectInstrument(instrument);
     return;
   }
+  const engineControlButton=e.target.closest('[data-engine-control]');
+  if(engineControlButton){
+    const action=engineControlButton.dataset.engineControl;
+    if(action==='start')requestEngineStart();
+    else if(action==='stop')requestEngineStop();
+    else if(action==='reset')resetEngineTrip();
+    return;
+  }
   const explodedNav=e.target.closest('[data-exploded-nav]');
   if(explodedNav){
     const action=explodedNav.dataset.explodedNav;
@@ -3364,6 +3515,7 @@ function animate(){
   }
   if(walkMode&&!walkTransition)moveWalkPlayer(dt,t);
   npcActors.forEach(actor=>animateHumanoid(actor,t,dt));
+  updateEngineControl(dt);
   updateProcessTour(dt);
   if(playing){
     updateLandfillDumpTruck(t);
@@ -3378,7 +3530,7 @@ function animate(){
     });
     if(!exploded){
       components.find(c=>c.id==='blower')?.spinPart?.group.rotateX(dt*1.7);
-      components.find(c=>c.id==='engine')?.spinPart?.group.rotateX(dt*1.2);
+      if(engineControlState==='running')components.find(c=>c.id==='engine')?.spinPart?.group.rotateX(dt*1.2);
     }
   }
   components.forEach(c=>c.parts.forEach(p=>{
