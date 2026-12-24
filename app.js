@@ -104,7 +104,7 @@ function finishCoreWorldAsset(){
 }
 let selected=null,selectedPart=null,exploded=false,labelsOn=true,playing=true,tourIndex=0;
 let selectedInstrument=null,instrumentHelper=null,alarmBeacon=null,currentAlarmSeverity='normal',currentAlarmCount=0;
-let engineControlState='stopped',engineSequenceIndex=0,engineSequenceElapsed=0,engineTripReason='',engineControlMessage='เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม';
+let engineControlState='stopped',engineSequenceIndex=0,engineSequenceElapsed=0,engineSequenceLastTick=0,engineTripReason='',engineControlMessage='เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม';
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 const walkKeys=new Set();
@@ -460,13 +460,13 @@ function syncEngineInterlock(){
   const critical=getEngineCriticalTrips();
   if(engineControlState==='running'&&critical.length){
     engineControlState='tripped';
-    engineSequenceIndex=0;engineSequenceElapsed=0;
+    engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=0;
     engineTripReason=critical.map(ins=>ins.tag+' '+ins.valueText+' '+ins.unit).join(' · ');
     engineControlMessage='TRIP LATCHED · จำลองการหยุดเครื่องยนต์จากสัญญาณ Critical: '+critical.map(ins=>ins.tag).join(', ');
   }else if(engineControlState==='starting'&&!getEnginePermissives().every(check=>check.ok)){
     const blocked=getEnginePermissives().filter(check=>!check.ok);
     engineControlState='stopped';
-    engineSequenceIndex=0;engineSequenceElapsed=0;
+    engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=0;
     engineControlMessage='START ABORTED · เงื่อนไขเริ่มเดินเครื่องไม่ครบ: '+blocked.map(check=>check.tag).join(', ');
   }else if(engineControlState==='tripped'&&!critical.length&&engineControlMessage.startsWith('TRIP LATCHED')){
     engineControlMessage='เงื่อนไข Critical ถูกแก้ไขแล้ว · Trip ยังค้าง ต้องกด Reset ด้วยตนเอง';
@@ -485,13 +485,13 @@ function requestEngineStart(){
     engineControlMessage='START INHIBIT · เงื่อนไขไม่ผ่าน: '+blocked.map(check=>check.tag+' ('+check.range+')').join(', ');
     renderEngineInterlockPanel();return;
   }
-  engineControlState='starting';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineControlState='starting';engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=performance.now();
   engineControlMessage='เริ่มลำดับ Start แบบจำลอง · กำลังตรวจสอบเงื่อนไขทีละขั้น';
   renderEngineInterlockPanel();
 }
 function requestEngineStop(){
   if(engineControlState!=='starting'&&engineControlState!=='running')return;
-  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=0;
   engineControlMessage='ได้รับคำสั่ง Stop · เครื่องยนต์อยู่ในสถานะ STOPPED';
   renderEngineInterlockPanel();
 }
@@ -502,7 +502,7 @@ function resetEngineTrip(){
     engineControlMessage='RESET INHIBIT · ยังมีสัญญาณ Critical: '+critical.map(ins=>ins.tag).join(', ');
     renderEngineInterlockPanel();return;
   }
-  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;
+  engineControlState='stopped';engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=0;
   engineTripReason='';
   engineControlMessage='Reset Trip สำเร็จ · เครื่องยนต์ยังคง STOPPED และต้องสั่ง Start ใหม่';
   renderEngineInterlockPanel();
@@ -512,12 +512,17 @@ function updateEngineControl(dt){
   if(!getEnginePermissives().every(check=>check.ok)){
     syncEngineInterlock();return;
   }
-  engineSequenceElapsed+=dt;
-  if(engineSequenceElapsed>=.85){
-    engineSequenceElapsed-=.85;
+  // Sequence timing uses monotonic wall-clock time, not the clamped render delta.
+  // This keeps start/stop logic responsive on low-FPS software-rendered browsers.
+  const now=performance.now();
+  const elapsed=Math.max(0,now-engineSequenceLastTick);
+  engineSequenceElapsed=Math.min(.85,elapsed/1000);
+  if(elapsed>=850){
+    engineSequenceLastTick=now;
+    engineSequenceElapsed=0;
     engineSequenceIndex++;
     if(engineSequenceIndex>=ENGINE_START_STEPS.length){
-      engineControlState='running';engineSequenceIndex=0;engineSequenceElapsed=0;
+      engineControlState='running';engineSequenceIndex=0;engineSequenceElapsed=0;engineSequenceLastTick=0;
       engineControlMessage='เครื่องยนต์ RUNNING · เงื่อนไขจำลองอยู่ในช่วงอนุญาตเดินเครื่อง';
     }
     renderEngineInterlockPanel();
