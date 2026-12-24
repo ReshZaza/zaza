@@ -775,3 +775,65 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .panel-tab{font-size:9px}
   .instrument-detail{padding:10px}
 }
+
+
+/* REV 39 — engine start permissive, sequence and latched trip training panel */
+.engine-interlock{
+  display:grid;gap:10px;margin:15px 0 12px;padding:12px;
+  border:1px solid rgba(88,224,179,.24);border-radius:9px;
+  background:linear-gradient(145deg,rgba(8,29,38,.96),rgba(9,22,31,.94));
+}
+.engine-interlock-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.engine-interlock-heading>div{display:grid;gap:4px;min-width:0}
+.engine-interlock-heading small{font:800 8px Inter,sans-serif;letter-spacing:.8px;color:#71cfb0}
+.engine-interlock-heading h3{margin:0;color:#e2f0ec;font-size:12px;line-height:1.5}
+#engineControlState{
+  flex:0 0 auto;padding:6px 9px;border:1px solid rgba(160,190,190,.25);
+  border-radius:5px;background:rgba(255,255,255,.05);
+  color:#c6d3d1;font:800 9px Inter,sans-serif;letter-spacing:.55px;
+}
+#engineControlState[data-state="starting"]{color:#8cc9ff;border-color:rgba(100,175,240,.42);background:rgba(60,135,200,.12)}
+#engineControlState[data-state="running"]{color:#71e0b2;border-color:rgba(88,224,179,.40);background:rgba(40,160,115,.13)}
+#engineControlState[data-state="tripped"]{color:#ff9188;border-color:rgba(236,106,95,.48);background:rgba(210,65,60,.14)}
+.engine-permissive-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 9px;border-radius:5px;background:rgba(255,255,255,.045)}
+.engine-permissive-summary span{font:800 8px Inter,sans-serif;letter-spacing:.7px;color:#829da5}
+.engine-permissive-summary b{font:800 9px Inter,sans-serif;color:#72dcb4}
+.engine-permissive-summary b[data-ready="false"]{color:#f0bf68}
+.engine-permissive-list{display:grid;gap:4px}
+.engine-permissive-row{
+  display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;
+  align-items:center;gap:6px;padding:7px 8px;border:1px solid rgba(154,185,192,.12);
+  border-radius:5px;background:rgba(255,255,255,.025);min-width:0;
+}
+.engine-permissive-tag{font:800 8px Inter,sans-serif;letter-spacing:.35px;color:#81cdb4}
+.engine-permissive-name{font-size:9px;color:#c3d1d1;line-height:1.4;min-width:0}
+.engine-permissive-value{font:700 9px Inter,sans-serif;color:#e4efec;white-space:nowrap;font-variant-numeric:tabular-nums}
+.engine-permissive-status{font:800 7px Inter,sans-serif;color:#6ed9ad;letter-spacing:.3px;white-space:nowrap}
+.engine-permissive-row[data-ready="false"]{border-color:rgba(222,171,74,.26);background:rgba(213,160,58,.055)}
+.engine-permissive-row[data-ready="false"] .engine-permissive-status{color:#efc56e}
+.engine-sequence{display:grid;gap:7px;padding:9px;border-radius:6px;background:rgba(255,255,255,.035)}
+.engine-sequence-label{display:grid;gap:4px}
+.engine-sequence-label b{font-size:9px;color:#dce9e5}
+.engine-sequence-label small{font-size:8px;line-height:1.55;color:#91a8aa}
+.engine-sequence-track{height:6px;overflow:hidden;border-radius:99px;background:rgba(190,210,210,.14)}
+.engine-sequence-track i{display:block;width:0;height:100%;border-radius:inherit;background:#58d5ac;transition:width .2s ease}
+.engine-control-message,.engine-trip-reason{margin:0;font-size:8px;line-height:1.65;color:#a9c1bd;overflow-wrap:anywhere}
+.engine-trip-reason{padding:7px 8px;border-left:2px solid rgba(224,171,76,.6);background:rgba(216,166,74,.06);color:#d7bd85}
+.engine-control-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.engine-control-actions button{
+  min-height:36px;padding:6px 7px;border:1px solid rgba(115,180,158,.28);
+  border-radius:5px;background:rgba(65,160,125,.12);color:#a7e5cd;
+  font-size:8px;font-weight:700;line-height:1.4;
+}
+.engine-control-actions button[data-engine-control="stop"]{border-color:rgba(155,177,185,.24);background:rgba(255,255,255,.045);color:#c0d0d2}
+.engine-control-actions button[data-engine-control="reset"]{border-color:rgba(222,171,74,.28);background:rgba(213,160,58,.08);color:#e7c57f}
+.engine-control-actions button:disabled{cursor:not-allowed;opacity:.35;filter:saturate(.55)}
+.engine-interlock-note{margin:0;padding-top:8px;border-top:1px solid rgba(145,180,184,.13);font-size:8px;line-height:1.7;color:#80999e}
+@media(max-width:760px){
+  .engine-interlock{padding:10px}
+  .engine-permissive-row{grid-template-columns:52px minmax(0,1fr) auto;gap:5px}
+  .engine-permissive-value{grid-column:2;grid-row:2;font-size:8px}
+  .engine-permissive-status{grid-column:3;grid-row:1 / span 2}
+  .engine-control-actions{grid-template-columns:1fr 1fr}
+  .engine-control-actions button[data-engine-control="reset"]{grid-column:1 / -1}
+}
