@@ -427,6 +427,8 @@ function renderEngineInterlockPanel(){
   const labels={stopped:'STOPPED',starting:'STARTING',running:'RUNNING',tripped:'TRIPPED'};
   stateNode.textContent=labels[engineControlState]||'UNKNOWN';
   stateNode.dataset.state=engineControlState;
+  stateNode.dataset.sequenceIndex=String(engineSequenceIndex);
+  stateNode.dataset.sequenceElapsed=engineSequenceElapsed.toFixed(2);
   $('enginePermissiveSummary').textContent=readyCount+'/'+checks.length+(allReady?' READY':' · NOT READY');
   $('enginePermissiveSummary').dataset.ready=String(allReady);
   $('enginePermissiveList').innerHTML=checks.map(check=>
