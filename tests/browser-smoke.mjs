@@ -231,7 +231,7 @@ try {
   assert.equal(await page.locator('#pidSvg').count(), 1, 'Interactive P&ID drawing must be present');
   assert.equal(await page.locator('[data-pid-asset]').count() >= 10, true,
     'P&ID and equipment register must expose selectable equipment tags');
-  assert.equal(await page.locator('[data-pid-instrument]').count(), 6,
+  assert.equal(await page.locator('#pidSvg [data-pid-instrument]').count(), 6,
     'Six instrument/control bubbles must be selectable on the P&ID');
   assert.match(await page.locator('#pidPT101Value').textContent(), /4\.5 kPa/,
     'P&ID pressure bubble must reflect the live simulator value');
@@ -245,6 +245,11 @@ try {
   await page.locator('[data-engineering-tab="register"]').click();
   assert.ok(await page.locator('#engineering-view-register .engineering-table tbody tr').count() >= 16,
     'Equipment and instrument register must include the plant tag list');
+  await page.locator('#engineering-view-register [data-pid-asset="blower"]').click();
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
+    'Selecting a register row must open the P&ID inspector for that equipment');
+  assert.ok(await page.locator('#engineering-view-pid').evaluate(node => node.classList.contains('active')),
+    'Register selection must return to the P&ID inspector view');
   await page.locator('[data-engineering-tab="envelope"]').click();
   assert.match(await page.locator('#envelopeTT201').textContent(), /88\.0 °C/,
     'Operating envelope table must show the current coolant temperature');
