@@ -84,8 +84,26 @@ try {
   await page.locator('#engineStartButton').click();
   assert.equal(await page.locator('#engineControlState').textContent(), 'STARTING',
     'A permitted start command must enter the STARTING state');
-  await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
-    null, { timeout: 8000 });
+  try {
+    await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
+      null, { timeout: 8000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      state: document.querySelector('#engineControlState')?.dataset.state,
+      sequenceIndex: document.querySelector('#engineControlState')?.dataset.sequenceIndex,
+      sequenceElapsed: document.querySelector('#engineControlState')?.dataset.sequenceElapsed,
+      permissives: document.querySelector('#enginePermissiveSummary')?.textContent,
+      rows: [...document.querySelectorAll('.engine-permissive-row')].map(row => ({
+        tag: row.querySelector('.engine-permissive-tag')?.textContent,
+        value: row.querySelector('.engine-permissive-value')?.textContent,
+        ready: row.dataset.ready
+      })),
+      message: document.querySelector('#engineControlMessage')?.textContent,
+      step: document.querySelector('#engineSequenceStatus')?.textContent,
+      fps: document.querySelector('#fps')?.textContent
+    }));
+    throw new Error('Engine start sequence diagnostic: '+JSON.stringify(diagnostic)+'; '+error.message);
+  }
   await setRange('#coolantTempInput', 105);
   assert.equal(await page.locator('#engineControlState').textContent(), 'TRIPPED',
     'A critical coolant-temperature signal while running must latch a trip');
