@@ -170,7 +170,7 @@ python -m http.server 4173 >/tmp/zaza-http.log 2>&1 &
 node tests/browser-smoke.mjs
 ```
 
-The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, the process-tour explanation can be folded and reopened, and the engine-interlock state machine handles permissives, sequence start, critical trip, reset and stop.
+The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, the process-tour explanation can be folded and reopened, the engine-interlock state machine handles permissives and trips, and the Engineering Workbench P&ID stays linked to simulator readings and selectable 3D assets.
 
 
 ## REV 37 — Fuel energy balance and electrical allocation
@@ -206,4 +206,20 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - ปรับการหมุนของ Rotor Generator ให้ทำงานเฉพาะเมื่อสถานะจำลองเป็น RUNNING; สัญญาณ Alarm Stack Light เดิมยังแสดงระดับ Alarm แยกจาก Trip Latch
 - เพิ่ม Browser Smoke Test สำหรับขอบเขต LO/LOLO/HI/HH, การผ่าน/ไม่ผ่าน Start Permissive, Start Sequence, Trip Latch, Reset Inhibit และ Manual Stop
 - ระบุชัดเจนว่าเป็นตรรกะจำลองเพื่อการเรียนรู้ ไม่ใช่ Safety PLC, ไม่ใช่ระบบควบคุมจริง และไม่มีการสั่งปิดวาล์ว/เบี่ยงก๊าซอัตโนมัติ
+
+
+
+## REV 40 — Engineering Workbench & interactive P&ID
+
+- เพิ่มหน้า Engineering Workbench เต็มพื้นที่ พร้อมเอกสารฝึกอ่าน P&ID, Equipment Register, Operating Envelope, Process Balance และ Cause & Effect Matrix
+- P&ID แสดงเส้นก๊าซดิบ, กิ่ง Flare, เส้นระบายคอนเดนเสท และเส้นกำลังไฟฟ้าแยกชนิดและแสดงหมายเลข Line
+- เพิ่ม Equipment Tag ของ Landfill wells/header, Blower, Knockout Drum, Filter, Cooler, Condensate Pot, Flare, Gas Engine, Generator และ Transformer
+- แสดง Instrument Bubble PT-101, FT-101, TT-101, LT-101, TT-201 และ CV-101 พร้อมค่าแบบจำลองและ Alarm Severity ที่อัปเดตจาก Simulator
+- เลือก Equipment / Instrument บน P&ID หรือ Equipment Register เพื่ออ่านหน้าที่ Process In/Out, operating notes และเปิดตำแหน่งในโมเดล 3D ได้
+- เพิ่ม Operating Envelope ตาราง Normal Range, Warning, Critical และ Start Permissive แยกคอลัมน์อย่างชัดเจน
+- เพิ่ม Process Balance แสดง total gas, engine/flare split, methane feed, fuel input, gross power, auxiliary load และ net export พร้อมสูตรที่ใช้ในแบบจำลอง
+- เพิ่ม Cause & Effect Matrix และคำอธิบายความสัมพันธ์ระหว่าง Alarm, Trip Latch และขอบเขตการควบคุม
+- ระบุค่าที่ไม่มีข้อมูลจริง เช่น Pipe DN/Class, Design Pressure/Temperature, vessel sizing, vendor curves, electrical ratings และ relief basis เป็น TBD แทนการสมมติเลข
+- P&ID, Tag numbering และ Alarm/Interlock เป็นเอกสารฝึกอ่านเชิงแนวคิด ไม่ใช่ P&ID ที่รับรองตาม ISA-5.1, ไม่ใช่ For Construction และไม่ใช่ Safety PLC
+- ขยาย Browser Smoke Test เพื่อตรวจการเปิด Engineering Workbench, การเลือก Instrument/Equipment, live value binding, register, operating envelope, process balance และการเชื่อมเปิดกลับเข้า 3D
 
