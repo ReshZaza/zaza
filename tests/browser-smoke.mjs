@@ -225,6 +225,52 @@ try {
   assert.ok(Number((await page.locator('#fuelEnergyOutput').textContent())?.replaceAll(',', '')) > 0,
     'Reset must restore a valid fuel-energy result');
 
+  // Engineering Workbench: P&ID, instrument drill-down, register, operating envelope and live balances.
+  await page.locator('[data-action="engineering"]').click();
+  await page.waitForFunction(() => !document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
+  assert.equal(await page.locator('#pidSvg').count(), 1, 'Interactive P&ID drawing must be present');
+  assert.equal(await page.locator('[data-pid-asset]').count() >= 10, true,
+    'P&ID and equipment register must expose selectable equipment tags');
+  assert.equal(await page.locator('[data-pid-instrument]').count(), 6,
+    'Six instrument/control bubbles must be selectable on the P&ID');
+  assert.match(await page.locator('#pidPT101Value').textContent(), /4\.5 kPa/,
+    'P&ID pressure bubble must reflect the live simulator value');
+  assert.match(await page.locator('#pidEngineGas').textContent(), /238/,
+    'P&ID live strip must calculate the current engine gas branch');
+  await page.locator('[data-pid-instrument="PT-101"]').click();
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'PT-101',
+    'P&ID instrument selection must update the engineering inspector');
+  assert.match(await page.locator('#pidInspectorRange').textContent(), /2\.0–8\.0 kPa/,
+    'Instrument detail must expose the model normal range');
+  await page.locator('[data-engineering-tab="register"]').click();
+  assert.ok(await page.locator('#engineering-view-register .engineering-table tbody tr').count() >= 16,
+    'Equipment and instrument register must include the plant tag list');
+  await page.locator('[data-engineering-tab="envelope"]').click();
+  assert.match(await page.locator('#envelopeTT201').textContent(), /88\.0 °C/,
+    'Operating envelope table must show the current coolant temperature');
+  await page.locator('[data-engineering-tab="balance"]').click();
+  assert.match(await page.locator('#balanceFuelInput').textContent(), /1,228/,
+    'Engineering process balance must show current fuel chemical power');
+  assert.match(await page.locator('#balanceNet').textContent(), /431/,
+    'Engineering balance must show net export');
+  await setRange('#flowInput', 300);
+  assert.match(await page.locator('#pidTotalGas').textContent(), /300/,
+    'P&ID must update when process simulator gas flow changes');
+  assert.match(await page.locator('#balanceTotalGas').textContent(), /300/,
+    'Process balance must follow live gas-flow changes');
+  await page.locator('[data-engineering-tab="pid"]').click();
+  await page.locator('[data-pid-asset="blower"]').click();
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
+    'Equipment tag selection must show the associated blower details');
+  await page.locator('[data-engineering-action="open-3d"]').click();
+  await page.waitForFunction(() => document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
+  assert.match(await page.locator('#detailTag').textContent(), /GAS BOOSTER/,
+    'Opening an equipment tag in 3D must select the corresponding model component');
+  await page.locator('[data-action="engineering"]').click();
+  await page.locator('[data-engineering-action="close"]').click();
+  await page.locator('[data-tab="simulator"]').click();
+  await page.locator('[data-action="reset-sim"]').click();
+
   await page.locator('[data-action="tour"]').first().click();
   await page.waitForFunction(() => {
     const card = document.querySelector('#process-tour-card');
