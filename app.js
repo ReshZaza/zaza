@@ -455,6 +455,7 @@ function renderEngineInterlockPanel(){
   $('engineStopButton').disabled=engineControlState!=='starting'&&engineControlState!=='running';
   $('engineTripResetButton').disabled=engineControlState!=='tripped'||currentCritical.length>0;
   updatePowerGenerationVisuals();
+  renderEngineeringLiveData();
 }
 function syncEngineInterlock(){
   const critical=getEngineCriticalTrips();
@@ -2636,6 +2637,168 @@ function setTab(name){
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
+
+let engineeringDeskOpen=false,engineeringSelection=null,engineeringTab='pid';
+const PID_ASSETS={
+  landfill:{tag:'LC-101',name:'Landfill wells & gas collection header',type:'GAS COLLECTION',componentId:'landfill',service:'รวบรวมก๊าซชีวภาพจากหลุมฝังกลบและส่งเข้าท่อ Header',input:'ก๊าซจาก Wellfield / ขยะอินทรีย์ย่อยสลายแบบไม่ใช้ออกซิเจน',output:'Raw biogas ไปยัง BG-HDR-101',note:'ต้องตรวจ Wellfield layout, extraction rate, vacuum balance, condensate trap, cover integrity และ gas quality'},
+  header:{tag:'BG-HDR-101',name:'Raw biogas header & pipework',type:'PROCESS PIPING',componentId:'pipe',service:'รวมและลำเลียงก๊าซดิบจากหลุมฝังกลบไปยัง Blower suction',input:'ก๊าซจาก LC-101',output:'ก๊าซเข้าสู่ K-101',note:'Pipe DN, schedule, material, design pressure, design temperature, corrosion allowance, support spacing และ pressure drop ยังไม่ได้คำนวณ'},
+  blower:{tag:'K-101',name:'Gas booster / blower',type:'ROTATING EQUIPMENT',componentId:'blower',service:'สร้างความดันต่างเพื่อดูดก๊าซจาก Header และส่งผ่านชุดปรับสภาพ',input:'Raw biogas จาก BG-HDR-101',output:'ก๊าซแรงดันสูงขึ้นไปยัง V-101 และ Flare branch',note:'ต้องมี vendor curve, flow/head, motor rating, turndown, seal arrangement, vibration limit และ operating envelope'},
+  knockout:{tag:'V-101',name:'Knockout drum / separator',type:'PRESSURE VESSEL',componentId:'treatment',service:'แยกหยดคอนเดนเสทและละอองของเหลวจากก๊าซก่อนเข้า Filter',input:'ก๊าซจาก K-101',output:'ก๊าซไป F-101 และของเหลวลง CD-101',note:'ต้องกำหนด design pressure/temperature, vessel volume, demister sizing, liquid holdup, nozzle schedule, relief basis และ code ที่ใช้'},
+  filter:{tag:'F-101',name:'Gas filter',type:'GAS FILTRATION',componentId:'treatment',service:'ดักฝุ่นและอนุภาคที่อาจทำให้ Engine / valve / instrument เสียหาย',input:'ก๊าซจาก V-101',output:'ก๊าซที่ผ่านตัวกรองไป E-101',note:'ต้องมี filtration rating, element material, clean/dirty differential pressure, change-out criteria และ bypass philosophy'},
+  cooler:{tag:'E-101',name:'Gas cooler / after-cooler',type:'HEAT EXCHANGER',componentId:'treatment',service:'ลดอุณหภูมิก๊าซและส่งเสริมการควบแน่นของความชื้นก่อนเข้าเครื่องยนต์',input:'ก๊าซจาก F-101 และ cooling medium',output:'ก๊าซหลัง Cooler ไป ENG-201 และคอนเดนเสทไป V-102',note:'ต้องคำนวณ heat duty, gas dew point, cooling medium flow, approach temperature, fouling และ condensate separation'},
+  condensate:{tag:'V-102',name:'Condensate collection pot',type:'DRAIN / LIQUID COLLECTION',componentId:'treatment',service:'รวบรวมของเหลวจาก Knockout, Filter และ Cooler',input:'CD-101 จากอุปกรณ์ปรับสภาพ',output:'ของเหลวไปยังระบบจัดการน้ำเสีย',note:'ต้องกำหนด sealed drain, vent routing, liquid handling, high-level response และวิธีป้องกันการรั่วของก๊าซ'},
+  mainDrain:{tag:'DP-101',name:'Gas header low-point drain pot',type:'CONDENSATE DRAIN',componentId:'pipe',service:'รับคอนเดนเสทจากจุดต่ำของท่อ Header',input:'CD-102 จาก BG-HDR-101',output:'ระบายของเหลวอย่างควบคุม',note:'ต้องตรวจ drain seal, isolation, safe disposal, vent และการป้องกัน biogas release'},
+  flare:{tag:'FL-101',name:'Flare stack & burner',type:'FLARE SYSTEM',componentId:'flare',service:'เผาทำลายก๊าซส่วนเกิน/ก๊าซที่ไม่ส่งเข้าเครื่องยนต์ตาม operating philosophy',input:'ก๊าซจากกิ่งแยกหลัง K-101 ผ่าน CV-101',output:'ผลิตภัณฑ์จากการเผาไหม้และความร้อน',note:'ต้องทำ flare capacity study, radiation, flame stability, pilot, purge, ignition, flame detection และ safe separation distance'},
+  engine:{tag:'ENG-201',name:'Gas engine',type:'RECIPROCATING ENGINE',componentId:'engine',service:'เผาไหม้ก๊าซเชื้อเพลิงและแปลงพลังงานเคมีเป็นกำลังเพลา',input:'Conditioned biogas จาก E-101 พร้อมอากาศเผาไหม้',output:'กำลังเพลาไป GEN-201, exhaust และ heat rejection',note:'Fuel gas quality, methane number, H₂S, siloxane, knock limit, emissions, OEM derating และ maintenance interval ต้องอ้างอิงผู้ผลิต'},
+  generator:{tag:'GEN-201',name:'Synchronous generator',type:'ELECTRICAL GENERATION',componentId:'engine',service:'แปลงกำลังเพลาจาก ENG-201 เป็นกำลังไฟฟ้ากระแสสลับ',input:'Mechanical shaft power',output:'Electrical output ไป TR-301',note:'ต้องมี rated kVA, voltage, frequency, power factor, efficiency, excitation, protection relay และ short-circuit data'},
+  transformer:{tag:'TR-301',name:'Step-up transformer',type:'POWER DISTRIBUTION',componentId:'transformer',service:'ปรับระดับแรงดันไฟฟ้าก่อนเชื่อมต่อระบบจำหน่ายหรือโหลด',input:'ไฟฟ้าจาก GEN-201 ผ่านระบบสวิตช์เกียร์',output:'ไฟฟ้าไปยังโหลดหรือ Grid',note:'ต้องกำหนด kVA, primary/secondary voltage, vector group, impedance, cooling class, protection, grounding และ utility interconnection'}
+};
+const PID_INSTRUMENT_NOTES={
+  'PT-101':'อยู่บนท่อก๊าซดิบก่อน Blower ใช้ตรวจแรงดัน/สภาวะดูดของ Header ควรพิจารณาตำแหน่ง Tap, impulse line และ pressure range',
+  'FT-101':'อยู่หลัง Blower ใช้ตรวจอัตราการไหลก๊าซที่ผ่านชุดจ่าย ควรพิจารณา flow profile, straight-run, meter technology และ compensation',
+  'TT-101':'อยู่หลัง Cooler เพื่อประเมินสภาวะก๊าซก่อนเครื่องยนต์ ควรประเมินร่วมกับ Dew Point ไม่ใช่อุณหภูมิเพียงอย่างเดียว',
+  'LT-101':'ติดตามระดับคอนเดนเสทใน V-102 ควรพิจารณา level technology, sealed connection และ high-level handling',
+  'TT-201':'ติดตามอุณหภูมิน้ำหล่อเย็นเครื่องยนต์ ค่าจริงต้องเทียบกับ OEM operating limit',
+  'CV-101':'ตำแหน่งวาล์วบนแบบจำลองสัมพันธ์กับสัดส่วนก๊าซที่แบ่งไป Flare โดยไม่มี actuator model หรือ PID control loop จริง'
+};
+function formatEngineeringNumber(value,decimals=0){
+  return Number(value).toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+}
+function setEngineeringText(id,value){
+  const node=$(id);if(node)node.textContent=String(value);
+}
+function getEngineeringSnapshot(){
+  const read=id=>Number($(id)?.value??0);
+  const flow=read('flowInput'),methane=read('methaneInput'),pressure=read('pressureInput');
+  const efficiency=read('efficiencyInput'),flareShare=read('flareInput'),auxiliary=read('auxPowerInput');
+  const gasTemperature=read('gasTempInput'),condensate=read('condensateInput'),coolant=read('coolantTempInput');
+  const engineGas=flow*(1-flareShare/100),flareGas=flow*flareShare/100;
+  const methaneGas=engineGas*methane/100,fuelInput=methaneGas*9.94;
+  const gross=fuelInput*efficiency/100,net=Math.max(0,gross-auxiliary);
+  return {flow,methane,pressure,efficiency,flareShare,auxiliary,gasTemperature,condensate,coolant,engineGas,flareGas,methaneGas,fuelInput,gross,net};
+}
+function renderEngineeringLiveData(){
+  const s=getEngineeringSnapshot();
+  const values={
+    pidPT101Value:formatEngineeringNumber(s.pressure,1)+' kPa',
+    pidFT101Value:formatEngineeringNumber(s.flow)+' Nm³/h',
+    pidTT101Value:formatEngineeringNumber(s.gasTemperature,1)+' °C',
+    pidLT101Value:formatEngineeringNumber(s.condensate)+' %',
+    pidTT201Value:formatEngineeringNumber(s.coolant,1)+' °C',
+    pidCV101Value:formatEngineeringNumber(s.flareShare*2)+' %',
+    pidTotalGas:formatEngineeringNumber(s.flow),
+    pidEngineGas:formatEngineeringNumber(s.engineGas),
+    pidFlareGas:formatEngineeringNumber(s.flareGas),
+    pidEngineStateCard:engineControlState.toUpperCase(),
+    pidEngineState:engineControlState.toUpperCase(),
+    pidAlarmState:currentAlarmCount+' ALARMS',
+    balanceTotalGas:formatEngineeringNumber(s.flow),
+    balanceEngineGas:formatEngineeringNumber(s.engineGas),
+    balanceFlareGas:formatEngineeringNumber(s.flareGas),
+    balanceMethaneGas:formatEngineeringNumber(s.methaneGas),
+    balanceFuelInput:formatEngineeringNumber(s.fuelInput),
+    balanceGross:formatEngineeringNumber(s.gross),
+    balanceAux:formatEngineeringNumber(s.auxiliary),
+    balanceNet:formatEngineeringNumber(s.net),
+    envelopePT101:formatEngineeringNumber(s.pressure,1)+' kPa',
+    envelopeFT101:formatEngineeringNumber(s.flow)+' Nm³/h',
+    envelopeTT101:formatEngineeringNumber(s.gasTemperature,1)+' °C',
+    envelopeLT101:formatEngineeringNumber(s.condensate)+' %',
+    envelopeTT201:formatEngineeringNumber(s.coolant,1)+' °C',
+    envelopeCH4:formatEngineeringNumber(s.methane)+' %'
+  };
+  Object.entries(values).forEach(([id,value])=>setEngineeringText(id,value));
+  const engineState=$('engineeringSystemStatus');
+  if(engineState){engineState.textContent=engineControlState.toUpperCase();engineState.dataset.state=engineControlState;}
+  const eq={
+    balanceGasEquation:s.flow.toFixed(0)+' = '+s.engineGas.toFixed(1)+' + '+s.flareGas.toFixed(1)+' Nm³/h',
+    balanceFuelEquation:'Fuel Input = '+s.methaneGas.toFixed(1)+' × 9.94 = '+s.fuelInput.toFixed(1)+' kWth',
+    balancePowerEquation:'Gross = '+s.gross.toFixed(1)+' kWe · Net = '+s.net.toFixed(1)+' kWe',
+    balanceAccounting:s.gross.toFixed(1)+' = '+Math.min(s.auxiliary,s.gross).toFixed(1)+' + '+s.net.toFixed(1)+' kWe'
+  };
+  Object.entries(eq).forEach(([id,value])=>setEngineeringText(id,value));
+  instruments.forEach(ins=>{
+    const bubble=document.querySelector('[data-pid-instrument="'+ins.tag+'"]');
+    if(bubble&&ins.alarm)bubble.dataset.severity=ins.alarm.severity;
+  });
+  const statusNode=$('pidEngineState');
+  if(statusNode)statusNode.dataset.state=engineControlState;
+}
+function setEngineeringTab(tab){
+  engineeringTab=tab;
+  document.querySelectorAll('[data-engineering-tab]').forEach(button=>button.classList.toggle('active',button.dataset.engineeringTab===tab));
+  document.querySelectorAll('.engineering-view').forEach(view=>view.classList.toggle('active',view.id==='engineering-view-'+tab));
+  $('engineeringDesk')?.setAttribute('data-active-tab',tab);
+}
+function renderEngineeringSelection(selection){
+  if(!selection)return;
+  engineeringSelection=selection;
+  const kind=selection.kind==='instrument'?'INSTRUMENT':'EQUIPMENT';
+  setEngineeringText('pidInspectorKind',kind);
+  if(selection.kind==='instrument'){
+    const ins=instruments.find(item=>item.tag===selection.tag);
+    if(!ins)return;
+    setEngineeringText('pidInspectorTag',ins.tag);
+    setEngineeringText('pidInspectorTitle',ins.title);
+    setEngineeringText('pidInspectorDescription',ins.description);
+    setEngineeringText('pidInspectorService',ins.purpose);
+    setEngineeringText('pidInspectorCurrent',ins.valueText+' '+ins.unit+' · '+ins.alarm.label);
+    setEngineeringText('pidInspectorRange','Normal (Model): '+ins.normal+' · Status: '+ins.alarm.severity.toUpperCase());
+    setEngineeringText('pidInspectorNote',PID_INSTRUMENT_NOTES[ins.tag]||ins.action);
+  }else{
+    const data=PID_ASSETS[selection.key];
+    const component=components.find(item=>item.id===data?.componentId);
+    if(!data||!component)return;
+    setEngineeringText('pidInspectorTag',data.tag);
+    setEngineeringText('pidInspectorTitle',data.name);
+    setEngineeringText('pidInspectorDescription',component.summary);
+    setEngineeringText('pidInspectorService',data.service);
+    setEngineeringText('pidInspectorCurrent',data.input+' → '+data.output);
+    setEngineeringText('pidInspectorRange','Model parts: '+component.parts.length+' · '+data.type);
+    setEngineeringText('pidInspectorNote',data.note+' · Design datasheet: TBD');
+  }
+}
+function selectEngineeringAsset(key){
+  if(PID_ASSETS[key])renderEngineeringSelection({kind:'equipment',key});
+}
+function selectEngineeringInstrument(tag){
+  if(instruments.some(ins=>ins.tag===tag))renderEngineeringSelection({kind:'instrument',tag});
+}
+function openEngineeringSelectionIn3D(){
+  const selection=engineeringSelection||{kind:'equipment',key:'landfill'};
+  closeEngineeringDesk();
+  if(selection.kind==='instrument'){
+    const ins=instruments.find(item=>item.tag===selection.tag);
+    if(ins)selectInstrument(ins);
+  }else{
+    const data=PID_ASSETS[selection.key];
+    const component=components.find(item=>item.id===data?.componentId);
+    if(component)selectComponent(component);
+  }
+}
+function openEngineeringDesk(){
+  if(exploded)exitExploded(true);
+  if(walkMode)exitWalkMode();
+  stopProcessTour(false);
+  engineeringDeskOpen=true;
+  $('engineeringDesk')?.classList.remove('hidden');
+  document.querySelector('[data-action="engineering"]')?.classList.add('active');
+  if(!engineeringSelection)selectEngineeringAsset('landfill');
+  setEngineeringTab('pid');
+  renderEngineeringLiveData();
+  requestAnimationFrame(()=>resize());
+}
+function closeEngineeringDesk(){
+  engineeringDeskOpen=false;
+  $('engineeringDesk')?.classList.add('hidden');
+  document.querySelector('[data-action="engineering"]')?.classList.remove('active');
+  requestAnimationFrame(()=>resize());
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&engineeringDeskOpen)closeEngineeringDesk();
+});
+
+
 function renderComponentList(){
   $('componentList').innerHTML=components.map((c,i)=>
     '<button class="component-item" data-component="'+c.id+'"><span class="component-number">'+String(i+1).padStart(2,'0')+'</span><span>'+c.title+'</span><i>↗</i></button>'
@@ -2707,6 +2870,7 @@ function updateMetrics(){
   const flareUnit=components.find(c=>c.id==='flare');
   if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
   updateInstrumentationReadings({flow,methane,pressure,efficiency,flareShare,auxiliaryPower,engineGas,flareGas,gasTemperature,condensateLevel,coolantTemperature});
+  renderEngineeringLiveData();
   if(selected)updateComponentPanel(selected);
   $('processLabel').textContent='Gross '+Math.round(power).toLocaleString('en-US')+' / Net '+Math.round(netPower).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
 }
@@ -3404,6 +3568,19 @@ document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click'
 document.addEventListener('click',(e)=>{
   const tourToggle=e.target.closest('[data-tour-toggle]');
   if(tourToggle){toggleTourCard();return;}
+  const engineeringTabButton=e.target.closest('[data-engineering-tab]');
+  if(engineeringTabButton){setEngineeringTab(engineeringTabButton.dataset.engineeringTab);return;}
+  const engineeringAction=e.target.closest('[data-engineering-action]');
+  if(engineeringAction){
+    const action=engineeringAction.dataset.engineeringAction;
+    if(action==='close')closeEngineeringDesk();
+    else if(action==='open-3d')openEngineeringSelectionIn3D();
+    return;
+  }
+  const pidInstrumentButton=e.target.closest('[data-pid-instrument]');
+  if(pidInstrumentButton){selectEngineeringInstrument(pidInstrumentButton.dataset.pidInstrument);return;}
+  const pidAssetButton=e.target.closest('[data-pid-asset]');
+  if(pidAssetButton){selectEngineeringAsset(pidAssetButton.dataset.pidAsset);return;}
   const instrumentButton=e.target.closest('[data-instrument]');
   if(instrumentButton){
     const instrument=instruments.find(ins=>ins.tag===instrumentButton.dataset.instrument);
@@ -3435,6 +3612,7 @@ document.addEventListener('click',(e)=>{
   const button=e.target.closest('[data-action]');
   if(!button)return;
   const action=button.dataset.action;
+  if(action==='engineering')openEngineeringDesk();
   if(action==='walk')enterWalkMode();
   if(action==='walk-exit')exitWalkMode();
   if(action==='walk-interact')inspectInFront();
