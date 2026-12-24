@@ -2759,10 +2759,14 @@ function renderEngineeringSelection(selection){
   }
 }
 function selectEngineeringAsset(key){
-  if(PID_ASSETS[key])renderEngineeringSelection({kind:'equipment',key});
+  if(!PID_ASSETS[key])return;
+  renderEngineeringSelection({kind:'equipment',key});
+  if(engineeringTab!=='pid')setEngineeringTab('pid');
 }
 function selectEngineeringInstrument(tag){
-  if(instruments.some(ins=>ins.tag===tag))renderEngineeringSelection({kind:'instrument',tag});
+  if(!instruments.some(ins=>ins.tag===tag))return;
+  renderEngineeringSelection({kind:'instrument',tag});
+  if(engineeringTab!=='pid')setEngineeringTab('pid');
 }
 function openEngineeringSelectionIn3D(){
   const selection=engineeringSelection||{kind:'equipment',key:'landfill'};
