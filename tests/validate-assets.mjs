@@ -21,6 +21,15 @@ for (const required of ['function getWalkCameraPose()', 'function setWalkView(mo
   if (!app.includes(required)) throw new Error('Missing explorer/process feature: ' + required);
 }
 console.log('Dual-view controls and connected process routes check passed.');
+for (const required of ['engineControlState','enginePermissiveSummary','enginePermissiveList','engineSequenceStatus','engineSequenceProgress','engineControlMessage','engineTripReason','engineStartButton','engineStopButton','engineTripResetButton']) {
+  if (!html.includes('id="'+required+'"')) throw new Error('Missing engine-interlock UI element: '+required);
+}
+for (const required of ['function getEnginePermissives()','function getEngineCriticalTrips()','function syncEngineInterlock()','function requestEngineStart()','function requestEngineStop()','function resetEngineTrip()','function updateEngineControl(dt)','const ENGINE_START_STEPS=']) {
+  if (!app.includes(required)) throw new Error('Missing engine-interlock controller function: '+required);
+}
+if (!app.includes("updateEngineControl(dt);") || !app.includes("updateAlarmBeacon(t);")) throw new Error('Engine controller or existing alarm beacon is not connected to the animation loop.');
+if (!css.includes('.engine-interlock') || !css.includes('.engine-permissive-row') || !css.includes('.engine-control-actions')) throw new Error('Engine-interlock responsive styles are missing.');
+console.log('Engine interlock UI wiring and controller checks passed.');
 if (!app.includes("playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5)")) throw new Error('Explorer spawn must be inside the front hall aisle.');
 if (!app.includes("walkYaw=Math.PI;walkPitch=.02")) throw new Error('Explorer must face into the process hall on spawn.');
 if (!app.includes("function walkRightVector()")) throw new Error('Movement must use the camera-aligned right axis.');
