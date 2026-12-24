@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07131d">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css?v=20261222-34">
+<link rel="stylesheet" href="./style.css?v=20261224-35">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -14,7 +14,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 38 · INSTRUMENTATION + ALARMS</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 39 · ENGINE INTERLOCK SEQUENCE</span></div>
   <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span><button class="walk-launch" data-action="walk">เข้าโหมดสำรวจ <small>FIRST / THIRD PERSON</small></button></div>
 </header>
 
@@ -212,7 +212,29 @@
       </div>
       <div class="instrument-section-title"><b>Alarm Summary</b><small>PRIORITY MONITORING</small></div>
       <div id="alarmList" class="alarm-list"><div class="alarm-empty">กำลังอ่านค่าสัญญาณจากอุปกรณ์</div></div>
-      <p class="instrument-caution">ค่า PT / FT / TT / LT และตำแหน่ง CV ในหน้านี้เป็นสัญญาณจำลองที่ผูกกับตัวแปรทดลอง ไม่ใช่ข้อมูลจาก PLC หรือเครื่องมือภาคสนามจริง ช่วง Alarm เป็นเกณฑ์ตัวอย่างสำหรับสาธิตเท่านั้น</p>
+      <section class="engine-interlock" aria-labelledby="engineInterlockTitle">
+        <div class="engine-interlock-heading">
+          <div><small>ENGINE CONTROL · TRAINING LOGIC</small><h3 id="engineInterlockTitle">ระบบอนุญาตเดินเครื่องและ Interlock</h3></div>
+          <span id="engineControlState" data-state="stopped" role="status" aria-live="polite">STOPPED</span>
+        </div>
+        <div class="engine-permissive-summary">
+          <span>START PERMISSIVE</span><b id="enginePermissiveSummary" data-ready="true">6/6 READY</b>
+        </div>
+        <div id="enginePermissiveList" class="engine-permissive-list" aria-label="รายการเงื่อนไขอนุญาตเดินเครื่อง"></div>
+        <div class="engine-sequence">
+          <div class="engine-sequence-label"><b>ลำดับเริ่มเดินเครื่อง</b><small id="engineSequenceStatus">รอคำสั่งเริ่มเดินเครื่อง</small></div>
+          <div class="engine-sequence-track"><i id="engineSequenceProgress"></i></div>
+        </div>
+        <p id="engineControlMessage" class="engine-control-message" aria-live="polite">เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม</p>
+        <p id="engineTripReason" class="engine-trip-reason">ไม่มี Trip ค้างอยู่</p>
+        <div class="engine-control-actions">
+          <button id="engineStartButton" type="button" data-engine-control="start">▶ เริ่มเครื่องยนต์</button>
+          <button id="engineStopButton" type="button" data-engine-control="stop" disabled>■ หยุดเครื่องยนต์</button>
+          <button id="engineTripResetButton" type="button" data-engine-control="reset" disabled>↻ Reset Trip</button>
+        </div>
+        <p class="engine-interlock-note">เมื่อสถานะ RUNNING แล้ว หากสัญญาณถึงระดับ Critical ระบบจะจำลอง Trip แบบค้างสถานะ (Latched) และต้องแก้สาเหตุก่อน Reset ค่าเงื่อนไขทั้งหมดเป็นเกณฑ์สาธิต ไม่ใช่ Setpoint โรงงานจริง และไม่ใช่ระบบ Safety PLC</p>
+      </section>
+      <p class="instrument-caution">ค่า PT / FT / TT / LT และตำแหน่ง CV ในหน้านี้เป็นสัญญาณจำลองที่ผูกกับตัวแปรทดลอง ไม่ใช่ข้อมูลจาก PLC หรือเครื่องมือภาคสนามจริง ค่า Gross/Net เป็นกำลังที่คำนวณสมมติเมื่อเครื่องยนต์เดินเครื่อง ส่วน Interlock เป็นลำดับควบคุมเพื่อการเรียนรู้เท่านั้น ไม่ได้สั่งระบบก๊าซหรืออุปกรณ์จริง</p>
     </section>
 
     <section id="tab-guide" class="panel-page">
@@ -229,6 +251,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261222-40"></script>
+<script type="module" src="./app.js?v=20261224-41"></script>
 </body>
 </html>
