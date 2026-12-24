@@ -78,6 +78,19 @@ if (!app.includes("camera.position.set(82, 92, 88)")) throw new Error('Clear ove
 if (!app.includes("https://cdn.mint.gg/owned-artifacts/0d41effe91717f5b10cbac2b76009bf39376928713714ed4b393149495e28321")) throw new Error('Factory building GLB must be included.');
 if (!app.includes("https://mint.gg/examples/library-imports/cooling-tower.glb")) throw new Error('Cooling tower GLB must be included.');
 if (!app.includes("function loadRemoteWorldModel(")) throw new Error('Remote GLB loader with fallback must be included.');
+for (const required of ['engineeringDesk','pidSvg','pidInspectorTag','pidInspectorCurrent','engineeringSystemStatus','balanceFuelInput','balanceNet','envelopePT101','envelopeTT201']) {
+  if (!html.includes('id="'+required+'"')) throw new Error('Missing Engineering Workbench UI element: '+required);
+}
+for (const required of ['function openEngineeringDesk()','function closeEngineeringDesk()','function setEngineeringTab(tab)','function renderEngineeringLiveData()','function selectEngineeringAsset(key)','function selectEngineeringInstrument(tag)','function openEngineeringSelectionIn3D()','const PID_ASSETS=']) {
+  if (!app.includes(required)) throw new Error('Missing Engineering Workbench interaction: '+required);
+}
+for (const required of ['data-pid-asset="landfill"','data-pid-asset="blower"','data-pid-asset="knockout"','data-pid-asset="filter"','data-pid-asset="cooler"','data-pid-asset="flare"','data-pid-asset="engine"','data-pid-asset="generator"','data-pid-asset="transformer"','data-pid-instrument="PT-101"','data-pid-instrument="FT-101"','data-pid-instrument="TT-101"','data-pid-instrument="LT-101"','data-pid-instrument="TT-201"','data-pid-instrument="CV-101"']) {
+  if (!html.includes(required)) throw new Error('Missing P&ID equipment or instrument tag: '+required);
+}
+if (!css.includes('.engineering-desk') || !css.includes('.pid-svg') || !css.includes('.engineering-table') || !css.includes('@media(max-width:520px)')) throw new Error('Engineering Workbench responsive presentation styles are missing.');
+if (!app.includes("renderEngineeringLiveData();") || !app.includes("if(action==='engineering')openEngineeringDesk();")) throw new Error('Engineering Workbench must open from the tool rail and reflect live simulator values.');
+console.log('Engineering Workbench, P&ID tags, live data and responsive layout checks passed.');
+
 console.log('Explorer spawn, character articulation and cache-busting checks passed.');
 
 const assetFiles = [
