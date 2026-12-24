@@ -2799,7 +2799,12 @@ function closeEngineeringDesk(){
   requestAnimationFrame(()=>resize());
 }
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&engineeringDeskOpen)closeEngineeringDesk();
+  if(event.key==='Escape'&&engineeringDeskOpen){closeEngineeringDesk();return;}
+  if(!engineeringDeskOpen||(event.key!=='Enter'&&event.key!==' '))return;
+  const instrumentNode=event.target.closest('#pidSvg [data-pid-instrument]');
+  if(instrumentNode){event.preventDefault();selectEngineeringInstrument(instrumentNode.dataset.pidInstrument);return;}
+  const assetNode=event.target.closest('#pidSvg [data-pid-asset]');
+  if(assetNode){event.preventDefault();selectEngineeringAsset(assetNode.dataset.pidAsset);}
 });
 
 
