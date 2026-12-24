@@ -237,13 +237,13 @@ try {
     'P&ID pressure bubble must reflect the live simulator value');
   assert.match(await page.locator('#pidEngineGas').textContent(), /238/,
     'P&ID live strip must calculate the current engine gas branch');
-  await page.locator('[data-pid-instrument="PT-101"]').click();
+  await page.locator('#pidSvg [data-pid-instrument="PT-101"]').click();
   assert.equal(await page.locator('#pidInspectorTag').textContent(), 'PT-101',
     'P&ID instrument selection must update the engineering inspector');
   assert.match(await page.locator('#pidInspectorRange').textContent(), /2\.0–8\.0 kPa/,
     'Instrument detail must expose the model normal range');
   await page.locator('[data-engineering-tab="register"]').click();
-  assert.ok(await page.locator('#engineering-view-register .engineering-table tbody tr').count() >= 16,
+  assert.ok(await page.locator('#engineering-view-register .engineering-table tbody tr').count() >= 18,
     'Equipment and instrument register must include the plant tag list');
   await page.locator('#engineering-view-register [data-pid-asset="blower"]').click();
   assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
@@ -264,9 +264,13 @@ try {
   assert.match(await page.locator('#balanceTotalGas').textContent(), /300/,
     'Process balance must follow live gas-flow changes');
   await page.locator('[data-engineering-tab="pid"]').click();
-  await page.locator('[data-pid-asset="blower"]').click();
+  await page.locator('#pidSvg [data-pid-asset="blower"]').click();
   assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
     'Equipment tag selection must show the associated blower details');
+  await page.locator('#pidSvg [data-pid-asset="knockout"]').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'V-101',
+    'P&ID equipment symbols must be keyboard accessible');
   await page.locator('[data-engineering-action="open-3d"]').click();
   await page.waitForFunction(() => document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
   assert.match(await page.locator('#detailTag').textContent(), /GAS BOOSTER/,
@@ -275,6 +279,17 @@ try {
   await page.locator('[data-engineering-action="close"]').click();
   await page.locator('[data-tab="simulator"]').click();
   await page.locator('[data-action="reset-sim"]').click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('[data-action="engineering"]').click();
+  await page.waitForFunction(() => !document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
+  const mobilePidWidth=await page.locator('.pid-sheet-scroll').evaluate(node=>({
+    clientWidth:node.clientWidth,scrollWidth:node.scrollWidth
+  }));
+  assert.ok(mobilePidWidth.clientWidth>0&&mobilePidWidth.scrollWidth>=mobilePidWidth.clientWidth,
+    'P&ID drawing must remain accessible in the mobile engineering workspace');
+  await page.locator('[data-engineering-action="close"]').click();
+  await page.setViewportSize({ width: 1440, height: 960 });
 
   await page.locator('[data-action="tour"]').first().click();
   await page.waitForFunction(() => {
