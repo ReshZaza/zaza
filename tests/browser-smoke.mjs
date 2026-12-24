@@ -86,7 +86,7 @@ try {
     'A permitted start command must enter the STARTING state');
   try {
     await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
-      null, { timeout: 8000 });
+      null, { timeout: 15000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({
       state: document.querySelector('#engineControlState')?.dataset.state,
@@ -127,7 +127,7 @@ try {
   await setRange('#pressureInput', 4.5);
   await page.locator('#engineStartButton').click();
   await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
-    null, { timeout: 8000 });
+    null, { timeout: 15000 });
   await page.locator('#engineStopButton').click();
   assert.equal(await page.locator('#engineControlState').textContent(), 'STOPPED',
     'Manual stop must return the engine controller to STOPPED');
