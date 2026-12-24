@@ -271,6 +271,10 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#pidInspectorTag').textContent(), 'V-101',
     'P&ID equipment symbols must be keyboard accessible');
+  // Reselect the blower: open-in-3D must follow the currently selected P&ID tag.
+  await page.locator('#pidSvg [data-pid-asset="blower"]').click();
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
+    'The current P&ID selection must be the asset sent to the 3D inspector');
   await page.locator('[data-engineering-action="open-3d"]').click();
   await page.waitForFunction(() => document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
   assert.match(await page.locator('#detailTag').textContent(), /GAS BOOSTER/,
