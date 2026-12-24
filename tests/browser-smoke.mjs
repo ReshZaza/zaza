@@ -58,6 +58,62 @@ try {
   assert.match(await page.locator('#instrumentDetailTag').textContent(), /PT-101/,
     'Selecting an instrument must show its tag detail');
 
+  const setRange = async (selector, value) => {
+    await page.locator(selector).evaluate((el, next) => {
+      el.value = String(next);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  };
+  const ptStatus = page.locator('[data-instrument="PT-101"] .instrument-card-status');
+  await setRange('#pressureInput', 2.0);
+  assert.equal(await ptStatus.textContent(), 'NORMAL', 'The low normal boundary must not alarm');
+  await setRange('#pressureInput', 1.9);
+  assert.equal(await ptStatus.textContent(), 'LO', 'Pressure below the low boundary must raise LO');
+  await setRange('#pressureInput', 1.2);
+  assert.equal(await ptStatus.textContent(), 'LOLO', 'Pressure at the low-low boundary must raise LOLO');
+  await setRange('#pressureInput', 8.0);
+  assert.equal(await ptStatus.textContent(), 'NORMAL', 'The high normal boundary must not alarm');
+  await setRange('#pressureInput', 8.1);
+  assert.equal(await ptStatus.textContent(), 'HI', 'Pressure above the high boundary must raise HI');
+  await setRange('#pressureInput', 12.0);
+  assert.equal(await ptStatus.textContent(), 'HH', 'Pressure at the high-high boundary must raise HH');
+  await setRange('#pressureInput', 4.5);
+  assert.match(await page.locator('#enginePermissiveSummary').textContent(), /6\/6 READY/,
+    'All six start permissives must pass at the nominal simulation values');
+
+  await page.locator('#engineStartButton').click();
+  assert.equal(await page.locator('#engineControlState').textContent(), 'STARTING',
+    'A permitted start command must enter the STARTING state');
+  await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
+    null, { timeout: 8000 });
+  await setRange('#coolantTempInput', 105);
+  assert.equal(await page.locator('#engineControlState').textContent(), 'TRIPPED',
+    'A critical coolant-temperature signal while running must latch a trip');
+  assert.match(await page.locator('#engineTripReason').textContent(), /TT-201/,
+    'Trip reason must identify the instrument that caused the trip');
+  assert.equal(await page.locator('#engineTripResetButton').isDisabled(), true,
+    'Trip reset must be inhibited while a critical condition remains');
+  await setRange('#coolantTempInput', 88);
+  assert.equal(await page.locator('#engineTripResetButton').isDisabled(), false,
+    'Trip reset becomes available after the critical condition is cleared');
+  await page.locator('#engineTripResetButton').click();
+  assert.equal(await page.locator('#engineControlState').textContent(), 'STOPPED',
+    'Manual reset must clear the latch but leave the engine stopped');
+
+  await setRange('#pressureInput', 10);
+  await page.locator('#engineStartButton').click();
+  assert.equal(await page.locator('#engineControlState').textContent(), 'STOPPED',
+    'Start must be inhibited when pressure is outside its permissive range');
+  assert.match(await page.locator('#engineControlMessage').textContent(), /START INHIBIT.*PT-101/,
+    'Start inhibit message must name the failed pressure permissive');
+  await setRange('#pressureInput', 4.5);
+  await page.locator('#engineStartButton').click();
+  await page.waitForFunction(() => document.querySelector('#engineControlState')?.dataset.state === 'running',
+    null, { timeout: 8000 });
+  await page.locator('#engineStopButton').click();
+  assert.equal(await page.locator('#engineControlState').textContent(), 'STOPPED',
+    'Manual stop must return the engine controller to STOPPED');
+
   await page.locator('[data-tab="simulator"]').click();
   const grossBefore = Number((await page.locator('#powerOutput').textContent())?.replaceAll(',', ''));
   const netBefore = Number((await page.locator('#netPowerOutput').textContent())?.replaceAll(',', ''));
