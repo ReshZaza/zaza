@@ -170,7 +170,7 @@ python -m http.server 4173 >/tmp/zaza-http.log 2>&1 &
 node tests/browser-smoke.mjs
 ```
 
-The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, and the process-tour explanation can be folded and reopened while the tour advances.
+The browser test is also run by GitHub Actions. It checks that the 3D canvas loads, core local assets finish loading, equipment ports remain within their owning equipment bounds, gross/net simulator behavior responds to auxiliary load changes, the process-tour explanation can be folded and reopened, and the engine-interlock state machine handles permissives, sequence start, critical trip, reset and stop.
 
 
 ## REV 37 — Fuel energy balance and electrical allocation
@@ -194,3 +194,16 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - เชื่อม CV-101 กับสัดส่วนก๊าซส่งเข้า Flare เพื่อแสดง valve travel feedback 0–100%
 - เพิ่ม Browser Smoke Test ตรวจจำนวน Tag, การเลือกอุปกรณ์, สถานะ Alarm, valve feedback และการ Reset กลับสู่สถานะปกติ
 - ค่าทั้งหมดเป็นสัญญาณจำลองสำหรับการเรียนรู้ ไม่ได้เชื่อมต่อ PLC/SCADA หรือเครื่องมือวัดภาคสนาม และช่วง Alarm ไม่ใช่ Setpoint สำหรับใช้งานจริง
+
+
+## REV 39 — Engine start permissives and latched interlock demonstration
+
+- เพิ่มหน้าควบคุมจำลองสถานะ STOPPED / STARTING / RUNNING / TRIPPED
+- เพิ่ม Start Permissive 6 เงื่อนไข: แรงดันก๊าซ, อัตราการไหล, อุณหภูมิก๊าซหลัง Cooler, ระดับคอนเดนเสท, อุณหภูมิน้ำหล่อเย็น และสัดส่วนมีเทน
+- เพิ่มลำดับเริ่มเดินเครื่อง 4 ขั้น พร้อมแถบความคืบหน้า และยกเลิกลำดับหากเงื่อนไขหลุดระหว่าง STARTING
+- เมื่อ RUNNING แล้ว หาก PT/FT/TT/LT เข้าเกณฑ์ Critical จะเข้าสู่ TRIPPED และค้างสถานะจนกว่าจะแก้สาเหตุและสั่ง Reset เอง
+- ปุ่ม Reset ถูกยับยั้งขณะยังมีสัญญาณ Critical; Reset สำเร็จแล้วกลับไป STOPPED ไม่เริ่มเครื่องยนต์เอง
+- ปรับการหมุนของ Rotor Generator ให้ทำงานเฉพาะเมื่อสถานะจำลองเป็น RUNNING; สัญญาณ Alarm Stack Light เดิมยังแสดงระดับ Alarm แยกจาก Trip Latch
+- เพิ่ม Browser Smoke Test สำหรับขอบเขต LO/LOLO/HI/HH, การผ่าน/ไม่ผ่าน Start Permissive, Start Sequence, Trip Latch, Reset Inhibit และ Manual Stop
+- ระบุชัดเจนว่าเป็นตรรกะจำลองเพื่อการเรียนรู้ ไม่ใช่ Safety PLC, ไม่ใช่ระบบควบคุมจริง และไม่มีการสั่งปิดวาล์ว/เบี่ยงก๊าซอัตโนมัติ
+
