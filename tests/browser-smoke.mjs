@@ -86,6 +86,14 @@ try {
 
   assert.ok(portAuditMessage, 'Runtime equipment-port bounds audit must execute');
   assert.deepEqual(portWarnings, [], 'No pipe endpoint may be outside its host equipment bounds');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.engineeringAudit),'passed',
+    '3D equipment references, P&ID tags and Line List IDs must pass the cross-reference audit');
+  assert.equal(await page.locator('#lineListTable [data-line-row]').count(),9,
+    'The engineering audit must cover all nine declared Line IDs');
+  assert.equal(await page.locator('#actualPowerOutput').textContent(),'0',
+    'Actual generation must remain zero while the training engine is STOPPED');
+  assert.equal(await page.locator('#actualNetPowerOutput').textContent(),'0',
+    'Actual net export must remain zero while the training engine is STOPPED');
 
   await page.locator('[data-action="panel"]').click();
   const inspectorTabAnimation=await page.locator('[data-tab="instrumentation"]').evaluate(el=>{
@@ -153,9 +161,17 @@ try {
     }));
     throw new Error('Engine start sequence diagnostic: '+JSON.stringify(diagnostic)+'; '+error.message);
   }
+  assert.ok(Number(await page.locator('#actualPowerOutput').textContent())>0,
+    'Actual gross generation must become positive only after the engine reaches RUNNING');
+  assert.equal(await page.locator('#actualPowerOutput').textContent(),await page.locator('#powerOutput').textContent(),
+    'Actual gross generation must match the potential estimate while the training engine is RUNNING');
   await setRange('#coolantTempInput', 105);
   assert.equal(await page.locator('#engineControlState').textContent(), 'TRIPPED',
     'A critical coolant-temperature signal while running must latch a trip');
+  assert.equal(await page.locator('#actualPowerOutput').textContent(),'0',
+    'Actual gross generation must return to zero when the engine trips');
+  assert.equal(await page.locator('#actualNetPowerOutput').textContent(),'0',
+    'Actual net export must return to zero when the engine trips');
   assert.match(await page.locator('#engineTripReason').textContent(), /TT-201/,
     'Trip reason must identify the instrument that caused the trip');
   assert.equal(await page.locator('#engineTripResetButton').isDisabled(), true,
@@ -442,6 +458,26 @@ try {
     'Process Tour must remove the inspector scrim so its controls remain clickable');
   assert.match(await page.locator('#tourStepCount').textContent(), /ขั้นตอน/,
     'Process Tour step count must use clear Thai wording');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.processTourStep),'1',
+    'Process Tour must expose its current step to controls and accessibility tests');
+  assert.equal(await page.locator('[data-tour-control="prev"]').isDisabled(),true,
+    'Process Tour must disable previous-step navigation at its first step');
+  await page.locator('[data-tour-control="next"]').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.processTourStep==='2',null,{timeout:3000});
+  await page.locator('[data-tour-control="prev"]').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.processTourStep==='1',null,{timeout:3000});
+  await page.locator('[data-tour-control="pause"]').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.processTourState),'paused',
+    'Process Tour pause control must pause the running sequence');
+  assert.match(await page.locator('[data-tour-control="pause"]').textContent(),/ทำงานต่อ/,
+    'Paused Process Tour must offer a resume action');
+  await page.locator('#tourSpeed').selectOption('1.5');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.processTourSpeed),'1.5',
+    'Process Tour playback speed must be adjustable');
+  await page.locator('#tourSpeed').selectOption('1');
+  await page.locator('[data-tour-control="pause"]').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.processTourState),'running',
+    'Process Tour resume control must continue the sequence');
   const desktopTourFonts=await page.evaluate(()=>{
     const size=id=>Number.parseFloat(getComputedStyle(document.getElementById(id)).fontSize);
     return {title:size('tourTitle'),description:size('tourDescription'),machine:size('tourMachineWhat'),part:size('tourPartDescription')};
@@ -479,6 +515,14 @@ try {
   );
   assert.ok((await page.locator('#tourMachineName').textContent())?.trim().length > 0,
     'Expanded tour card must show the active equipment name');
+  await page.locator('[data-tour-control="exit"]').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.processTourCutaway==='off',null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.processTourState),'idle',
+    'Ending Process Tour must return the controller to idle');
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'false',
+    'Ending Process Tour must restore the inspector that was open before the tour');
+  await page.locator('[data-action="tour"]').first().click();
+  await page.waitForFunction(()=>document.documentElement.dataset.processTourCutaway==='on',null,{timeout:5000});
   await page.locator('[data-action="reset"]').first().click();
   await page.waitForFunction(() => document.documentElement.dataset.processTourCutaway === 'off', null, { timeout: 5000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'off',
@@ -643,5 +687,46 @@ try {
   await embedPage.waitForFunction(()=>document.documentElement.dataset.builderFocus==='overview',null,{timeout:5000});
   await embedPage.waitForFunction(()=>document.documentElement.dataset.storyCameraState==='idle',null,{timeout:10000});
   await embedPage.close();
+
+  const touchPage = await browser.newPage({
+    viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true
+  });
+  const touchResponse=await touchPage.goto('http://127.0.0.1:4173/experience.html',{waitUntil:'domcontentloaded',timeout:30000});
+  assert.equal(touchResponse?.status(),200,'Touch-first Engineering Lab must return HTTP 200');
+  await touchPage.waitForSelector('#scene canvas',{timeout:60000});
+  assert.equal(await touchPage.evaluate(()=>matchMedia('(pointer: coarse)').matches),true,
+    'Touch test context must emulate a coarse pointer');
+  assert.equal(await touchPage.locator('#walkTouchControls').evaluate(el=>getComputedStyle(el).display!=='none'),true,
+    'Virtual walk controls must be visible on touch-first screens');
+  await touchPage.locator('[data-action="walk"]').click();
+  await touchPage.waitForFunction(()=>!document.querySelector('#walk-hud')?.classList.contains('hidden'),null,{timeout:5000});
+  await touchPage.locator('#walkTouchMovePad').evaluate(node=>{
+    const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    node.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:91,pointerType:'touch',clientX:x,clientY:y}));
+    node.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,cancelable:true,pointerId:91,pointerType:'touch',clientX:x+24,clientY:y-26}));
+  });
+  assert.equal(await touchPage.evaluate(()=>document.documentElement.dataset.walkTouchMove),'active',
+    'Touch joystick pointer movement must update virtual walk input');
+  await touchPage.locator('#walkTouchMovePad').evaluate(node=>node.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:91,pointerType:'touch'})));
+  assert.equal(await touchPage.evaluate(()=>document.documentElement.dataset.walkTouchMove),'idle',
+    'Touch joystick must clear its input when the pointer is released');
+  await touchPage.locator('#walkTouchLookPad').evaluate(node=>{
+    const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    node.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:92,pointerType:'touch',clientX:x,clientY:y}));
+    node.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,cancelable:true,pointerId:92,pointerType:'touch',clientX:x+18,clientY:y-12}));
+  });
+  assert.equal(await touchPage.evaluate(()=>document.documentElement.dataset.walkTouchLook),'active',
+    'Touch look pad must rotate the walk camera from pointer movement');
+  await touchPage.locator('#walkTouchLookPad').evaluate(node=>node.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:92,pointerType:'touch'})));
+  await touchPage.locator('[data-walk-touch-action="jump"]').evaluate(node=>{
+    node.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:93,pointerType:'touch'}));
+  });
+  assert.equal(await touchPage.locator('[data-walk-touch-action="jump"]').getAttribute('data-pressed'),'true',
+    'Touch jump button must respond to a press');
+  await touchPage.locator('[data-walk-touch-action="jump"]').evaluate(node=>node.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:93,pointerType:'touch'})));
+  await touchPage.locator('[data-action="walk-exit"]').click();
+  assert.equal(await touchPage.locator('#walk-hud').evaluate(el=>el.classList.contains('hidden')),true,
+    'Touch walk mode must exit cleanly');
+  await touchPage.close();
   await browser.close();
 }
