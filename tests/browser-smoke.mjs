@@ -461,7 +461,7 @@ try {
 
   const embedPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const embedResponse = await embedPage.goto('http://127.0.0.1:4173/experience.html?embed=1', {
-    waitUntil: 'domcontentloaded',
+    waitUntil: 'commit',
     timeout: 30000
   });
   assert.equal(embedResponse?.status(), 200, 'Embedded Engineering Lab must return HTTP 200');
@@ -476,6 +476,10 @@ try {
     'Embedded 3D preview must hide the obstructing hall walls');
   assert.equal(await embedPage.evaluate(() => document.documentElement.dataset.storyAutoRotate), 'on',
     'Embedded 3D preview must auto-rotate by default');
+  await embedPage.evaluate(() => window.postMessage({ type:'lfg-story-rotate', enabled:false }, location.origin));
+  await embedPage.waitForFunction(() => document.documentElement.dataset.storyAutoRotate === 'off', null, { timeout: 5000 });
+  await embedPage.evaluate(() => window.postMessage({ type:'lfg-story-rotate', enabled:true }, location.origin));
+  await embedPage.waitForFunction(() => document.documentElement.dataset.storyAutoRotate === 'on', null, { timeout: 5000 });
   assert.equal(await embedPage.locator('.topbar').evaluate(el => getComputedStyle(el).display), 'none',
     'Embedded model must hide the full application header');
   const embeddedCanvas = await embedPage.locator('#scene canvas').boundingBox();

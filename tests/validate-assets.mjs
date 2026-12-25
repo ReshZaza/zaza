@@ -249,3 +249,15 @@ for (const required of [
 ]) {
   if (!app.includes(required)) throw new Error('Missing story cutaway / auto-rotation / process-tour feature: ' + required);
 }
+
+
+const focusComponentBlock = app.slice(app.indexOf('function focusComponent(c){'), app.indexOf('function setStoryAutoRotate'));
+if (!focusComponentBlock.includes('beginStoryCameraMove(c.id)') || focusComponentBlock.includes('dataset.storyTarget=id')) throw new Error('Embedded component selection must use a valid component id and smooth camera transition.');
+for (const token of [
+  'function setStoryAutoRotatePreference(enabled)',
+  "event.data?.type==='lfg-story-rotate'",
+  'storyAutoRotatePreference&&storyMotionAllowed',
+  'document.documentElement.dataset.storyAutoRotate=active?',
+  'controls.autoRotateSpeed=.48'
+]) if (!app.includes(token)) throw new Error('Story auto-rotation preference / parent control is incomplete: '+token);
+for (const token of ['id="storyRotateToggle"','storyRotateToggle','sendStoryRotation()','lfg-story-rotate']) if (!landing.includes(token)) throw new Error('Landing preview rotation control is missing: '+token);

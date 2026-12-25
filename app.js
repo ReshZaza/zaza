@@ -121,6 +121,7 @@ let landfillDumpSystem=null,processTour=null;
 const storyEmbedMode=document.documentElement.classList.contains('embed-mode');
 const storyMotionAllowed=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storyAutoRotateTimer=null;
+let storyAutoRotatePreference=true;
 let tourComponentHelper=null,tourPartHelper=null,tourLight=null,tourHalo=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
@@ -3155,12 +3156,15 @@ function renderParts(c){
 }
 function focusComponent(c){
   if(!c)return;
+  if(storyEmbedMode){
+    beginStoryCameraMove(c.id);
+    return;
+  }
   c.group.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(c.group);
   const sphere=bounds.getBoundingSphere(new THREE.Sphere());
   const target=sphere.center.clone();
   const radius=Math.max(1.6,sphere.radius);
-  if(storyEmbedMode){clearStoryAutoRotateTimer();setStoryAutoRotate(false);document.documentElement.dataset.storyTarget=id;}
   const distance=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.72;
   const viewDirection=new THREE.Vector3(1,.68,1.22).normalize();
   controls.target.copy(target);
@@ -3169,12 +3173,26 @@ function focusComponent(c){
   controls.maxDistance=Math.max(70,radius*10);
   controls.update();
 }
-function setStoryAutoRotate(enabled){
+function applyStoryAutoRotate(){
   if(!storyEmbedMode)return;
-  const active=!!enabled&&storyMotionAllowed&&document.visibilityState==='visible'&&!storyCameraTransition;
+  const active=storyAutoRotatePreference&&storyMotionAllowed&&document.visibilityState==='visible'&&!storyCameraTransition&&storyAutoRotateInteractionReady;
   controls.autoRotate=active;
   controls.autoRotateSpeed=.48;
   document.documentElement.dataset.storyAutoRotate=active?'on':'off';
+}
+let storyAutoRotateInteractionReady=true;
+function setStoryAutoRotate(enabled){
+  if(!storyEmbedMode)return;
+  storyAutoRotateInteractionReady=!!enabled;
+  applyStoryAutoRotate();
+}
+function setStoryAutoRotatePreference(enabled){
+  if(!storyEmbedMode)return;
+  storyAutoRotatePreference=!!enabled;
+  if(storyAutoRotatePreference)storyAutoRotateInteractionReady=true;
+  else storyAutoRotateInteractionReady=false;
+  clearStoryAutoRotateTimer();
+  applyStoryAutoRotate();
 }
 function clearStoryAutoRotateTimer(){
   if(storyAutoRotateTimer!==null){window.clearTimeout(storyAutoRotateTimer);storyAutoRotateTimer=null;}
@@ -4003,12 +4021,16 @@ if(storyEmbedMode){
       scheduleStoryAutoRotateResume(500);
     }
   });
-  setStoryAutoRotate(true);
+  setStoryAutoRotatePreference(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 if(document.documentElement.classList.contains('embed-mode')){
   window.addEventListener('message',event=>{
     if(event.source!==window.parent||event.origin!==window.location.origin)return;
+    if(event.data?.type==='lfg-story-rotate'){
+      setStoryAutoRotatePreference(event.data.enabled===true);
+      return;
+    }
     if(event.data?.type!=='lfg-story-focus')return;
     const target=String(event.data.target||'');
     if(!['landfill','treatment','engine'].includes(target))return;
