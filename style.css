@@ -1219,7 +1219,7 @@ body{overflow:hidden;overscroll-behavior:none}
   border-radius:7px;background:#122b38;color:#d9e8ea;font-size:23px;line-height:1;
 }
 .panel-tabs{
-  position:sticky;top:46px;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  position:sticky;top:46px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:5px;padding:5px 0 12px;background:rgba(8,21,31,.98);
 }
 .panel-tab{min-height:38px;padding:7px 5px;font-size:12px;font-weight:700;border-radius:6px}
