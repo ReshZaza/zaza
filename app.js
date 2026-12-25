@@ -425,10 +425,26 @@ function getEngineCriticalTrips(){
 }
 function updatePowerGenerationVisuals(){
   const output=Number(($('powerOutput')?.textContent||'0').replaceAll(',',''));
-  const visible=engineControlState==='running'&&output>1;
+  const running=engineControlState==='running';
+  const visible=running&&output>1;
+  const totalGas=Number($('flowInput')?.value||0);
+  const flareShare=Number($('flareInput')?.value||0)/100;
+  // In this training scenario, the gas stream is routed to Flare while the engine is not running.
+  const actualFlareGas=running?totalGas*flareShare:totalGas;
   particles.forEach((particle,index)=>{
-    if(index>=49&&index<59)particle.mesh.visible=visible;
+    if(index>=41&&index<49){
+      particle.speed=.035*Math.max(.15,actualFlareGas/13);
+      particle.mesh.visible=actualFlareGas>.1;
+    }else if(index>=49&&index<59){
+      particle.mesh.visible=visible;
+      particle.speed=.055*Math.max(.2,output/465);
+    }
   });
+  const flareUnit=components.find(component=>component.id==='flare');
+  if(flareUnit?.flame){
+    flareUnit.flame.visible=actualFlareGas>.1;
+    flareUnit.flameInner.visible=actualFlareGas>.1;
+  }
 }
 function renderEngineInterlockPanel(){
   const stateNode=$('engineControlState');
