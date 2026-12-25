@@ -2661,7 +2661,7 @@ function updateFullscreenButton(){
 async function toggleAppFullscreen(){
   const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
-  const target=$('.app-shell');
+  const target=document.querySelector('.app-shell');
   try{
     if(active){
       if(exit)await exit.call(document);
