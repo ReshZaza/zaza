@@ -94,6 +94,10 @@ try {
     'Actual generation must remain zero while the training engine is STOPPED');
   assert.equal(await page.locator('#actualNetPowerOutput').textContent(),'0',
     'Actual net export must remain zero while the training engine is STOPPED');
+  assert.equal(await page.locator('#balanceActualEngineGas').textContent(),'0',
+    'Actual gas to the engine must remain zero while the training engine is STOPPED');
+  assert.equal(await page.locator('#balanceActualFlareGas').textContent(),'250',
+    'The training scenario must route collected gas to the flare while the engine is STOPPED');
 
   await page.locator('[data-action="panel"]').click();
   const inspectorTabAnimation=await page.locator('[data-tab="instrumentation"]').evaluate(el=>{
@@ -165,6 +169,12 @@ try {
     'Actual gross generation must become positive only after the engine reaches RUNNING');
   assert.equal(await page.locator('#actualPowerOutput').textContent(),await page.locator('#powerOutput').textContent(),
     'Actual gross generation must match the potential estimate while the training engine is RUNNING');
+  assert.equal(await page.locator('#balanceActualEngineGas').textContent(),'238',
+    'Actual gas to the engine must follow the configured split while RUNNING');
+  assert.equal(await page.locator('#balanceActualFlareGas').textContent(),'13',
+    'Actual gas to Flare must follow the configured split while RUNNING');
+  assert.match(await page.locator('#pidEngineGas').textContent(),/238/,
+    'P&ID engine branch must continue showing the configured potential split');
   await setRange('#coolantTempInput', 105);
   assert.equal(await page.locator('#engineControlState').textContent(), 'TRIPPED',
     'A critical coolant-temperature signal while running must latch a trip');
@@ -172,6 +182,10 @@ try {
     'Actual gross generation must return to zero when the engine trips');
   assert.equal(await page.locator('#actualNetPowerOutput').textContent(),'0',
     'Actual net export must return to zero when the engine trips');
+  assert.equal(await page.locator('#balanceActualEngineGas').textContent(),'0',
+    'Actual engine gas must return to zero when the engine trips');
+  assert.equal(await page.locator('#balanceActualFlareGas').textContent(),'250',
+    'The stopped-engine training scenario must route collected gas to Flare after a trip');
   assert.match(await page.locator('#engineTripReason').textContent(), /TT-201/,
     'Trip reason must identify the instrument that caused the trip');
   assert.equal(await page.locator('#engineTripResetButton').isDisabled(), true,
