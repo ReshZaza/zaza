@@ -275,7 +275,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-53') || !html.includes('app.js?v=20261225-57')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-53') || !html.includes('app.js?v=20261225-58')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
@@ -307,6 +307,15 @@ for (const token of [
 if (!buildPlantHtml.includes("main:['landfill','pipe','blower','flare'],branch:[]") || !buildPlantHtml.includes("main:['landfill','pipe','blower','treatment','engine','transformer'],branch:['flare']")) throw new Error('Gas Recovery / Gas to Power Flare routing is not distinguished correctly.');
 for (const token of ['id="summaryCountNote"','id="branchTitle"','id="branchDescription"',"routeId==='recovery'?'รวม Flare ซึ่งเป็นปลายทางหลัก","routeId==='recovery'?'Primary destination · Flare'"]) if (!buildPlantHtml.includes(token)) throw new Error('Route-specific Flare destination explanation is missing: '+token);
 console.log('Gas Recovery Flare endpoint and Gas to Power safety branch logic checks passed.');
+for (const token of [
+  'const initialInspectorOpen=inspectorOpen;',
+  'if(initialInspectorOpen)setInspectorOpen(false);',
+  'initialHallShellVisible:hallObstructionShell.visible,initialInspectorOpen',
+  'if(s.initialInspectorOpen)setInspectorOpen(true,{focus:true});'
+]) if (!app.includes(token)) throw new Error('Process Tour inspector / scrim state handling is missing: '+token);
+if (!fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8').includes('Process Tour must remove the inspector scrim')) throw new Error('Process Tour inspector scrim handling is not covered by browser smoke tests.');
+console.log('Process Tour inspector close/restore behavior and scrim interaction checks passed.');
+
 for (const required of [
   'function setStoryCameraTransition(move)',
   'function finishStoryCameraTransition(move)',
