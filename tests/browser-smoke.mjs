@@ -78,7 +78,7 @@ try {
   assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-action')),'panel',
     'Closing the inspector from its backdrop must return focus to the toolbar toggle');
   await page.locator('[data-action="panel"]').click();
-  await page.locator('[data-action="panel-close"]').click();
+  await page.locator('#panelCloseButton').click();
   assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
     'Panel close button must close the drawer');
   assert.ok(await page.locator('[data-action="fullscreen"]').count()===1,
