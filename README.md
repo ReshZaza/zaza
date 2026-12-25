@@ -1,4 +1,8 @@
-# Landfill Gas to Energy — Interactive 3D Engineering Model
+# Landfill to Energy — 3D Engineering Experience
+
+หน้าแรกเป็นเว็บไซต์นำเสนอแบบ Storytelling และหน้า Engineering Lab แยกสำหรับสำรวจโมเดล 3 มิติ
+- หน้าแรก: `index.html`
+- ห้องทดลอง 3 มิติ: `experience.html`
 
 เว็บไซต์สาธิตกระบวนการผลิตพลังงานจากก๊าซหลุมฝังกลบขยะ (Landfill Gas to Energy) สำหรับการนำเสนอและการเรียนรู้เชิงวิศวกรรม
 
