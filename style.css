@@ -1668,3 +1668,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   .panel-tab,[data-engineering-tab]{transition:none}
   .panel-tab.active{transform:none}
 }
+
+/* REV 47 — Process Tour transport controls and touch-first explorer */
+.tour-playback{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0 12px;
+  padding:9px;border:1px solid rgba(117,174,185,.20);border-radius:8px;
+  background:rgba(2,14,21,.52);pointer-events:auto
+}
+.tour-playback button,.tour-playback select{
+  min-height:36px;padding:7px 10px;border:1px solid rgba(115,171,179,.30);
+  border-radius:6px;background:rgba(16,42,52,.88);color:#d6e9e9;
+  font:600 11px 'IBM Plex Sans Thai',sans-serif;cursor:pointer
+}
+.tour-playback button:hover:not(:disabled),.tour-playback select:hover:not(:disabled){
+  border-color:var(--mint);background:rgba(88,224,179,.12)
+}
+.tour-playback button:disabled,.tour-playback select:disabled{opacity:.38;cursor:not-allowed}
+.tour-playback label{display:flex;align-items:center;gap:6px;color:#a9c1c8;font-size:11px}
+.tour-playback .tour-exit-control{margin-left:auto;border-color:rgba(229,139,107,.38);color:#f0c1ac}
+.actual-power-note{margin:8px 0 2px;color:#c3ddd8;font-size:11px;line-height:1.65}
+.actual-power-note:before{content:'●';display:inline-block;margin-right:7px;color:var(--mint)}
+.walk-touch-controls{display:none;position:absolute;inset:0;z-index:8;pointer-events:none}
+.walk-touch-pad{
+  position:absolute;display:grid;place-items:center;touch-action:none;user-select:none;
+  -webkit-user-select:none;pointer-events:auto;border:1px solid rgba(129,202,195,.42);
+  background:rgba(4,19,28,.55);color:#d7efec;backdrop-filter:blur(8px);
+  box-shadow:0 8px 24px rgba(0,0,0,.24)
+}
+.walk-touch-move{left:18px;bottom:18px;width:132px;height:132px;border-radius:50%}
+.walk-touch-move:before{content:'';position:absolute;width:76px;height:76px;border:1px solid rgba(175,220,212,.25);border-radius:50%}
+.walk-touch-stick{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(108,234,199,.82);background:rgba(63,173,145,.48);box-shadow:0 0 20px rgba(88,224,179,.18)}
+.walk-touch-move small{position:absolute;bottom:10px;color:#c7dfdc;font-size:10px}
+.walk-touch-look{right:16px;bottom:92px;width:145px;height:145px;border-radius:50%;border-style:dashed;background:rgba(4,19,28,.28)}
+.walk-touch-look span{max-width:90px;text-align:center;font-size:10px;color:#c4d8d8}
+.walk-touch-actions{position:absolute;right:14px;bottom:17px;display:flex;gap:6px;pointer-events:auto}
+.walk-touch-actions button{
+  min-width:62px;min-height:42px;padding:7px 9px;border:1px solid rgba(88,224,179,.42);
+  border-radius:8px;background:rgba(4,18,26,.92);color:#e0f3ee;
+  font:600 10px 'IBM Plex Sans Thai',sans-serif;touch-action:none
+}
+.walk-touch-actions button[data-pressed="true"]{background:rgba(44,151,119,.48);border-color:#78efc7;transform:translateY(1px)}
+@media(pointer:coarse){
+  .walk-touch-controls{display:block}
+  .walk-interact{display:none}
+  .walk-hint{top:68px;bottom:auto;left:82px;right:82px;transform:none;width:auto;min-width:0;padding:7px 9px}
+  .walk-hint b{font-size:7px}
+  .walk-hint span{font-size:9px}
+}
+@media(pointer:coarse) and (max-width:760px){
+  .walk-touch-move{left:10px;bottom:12px;width:116px;height:116px}
+  .walk-touch-look{right:10px;bottom:84px;width:120px;height:120px}
+  .walk-touch-actions{right:9px;bottom:10px;gap:4px}
+  .walk-touch-actions button{min-width:58px;min-height:40px;padding:6px 7px;font-size:9px}
+  .walk-hint{top:61px;left:10px;right:10px}
+  .walk-exit{top:10px;right:10px;z-index:10}
+  .walk-mode-switch{top:10px;left:10px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  .walk-touch-move{width:92px;height:92px;left:8px;bottom:8px}
+  .walk-touch-look{width:96px;height:96px;right:8px;bottom:60px}
+  .walk-touch-actions{right:8px;bottom:6px}
+  .walk-touch-actions button{min-height:34px;min-width:52px}
+  .walk-hint{top:54px;max-width:48%;left:50%;right:auto;transform:translateX(-50%)}
+}
+@media(max-width:760px){
+  .tour-playback{gap:5px;padding:7px;margin:8px 0 10px}
+  .tour-playback button,.tour-playback select{min-height:34px;padding:6px 8px;font-size:10px}
+  .tour-playback label{font-size:10px}
+  .tour-playback .tour-exit-control{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .tour-playback button,.walk-touch-actions button{transition:none}
+}
