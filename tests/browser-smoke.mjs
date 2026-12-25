@@ -548,6 +548,9 @@ try {
   console.log('Simulator: gross/net power and adjustable auxiliary load');
   console.log('Tour panel: fold, keep state during step changes, and unfold');
   console.log('Responsive shell: full-viewport, contextual drawer backdrop, focus return and viewport resize checks');
+} catch (error) {
+  console.error('ENGINEERING LAB CORE BROWSER SMOKE FAILED:', error?.stack || error);
+  throw error;
 } finally {
 
   const landingPage = await browser.newPage({ viewport: { width: 1440, height: 960 } });
