@@ -107,6 +107,7 @@ let selectedInstrument=null,instrumentHelper=null,alarmBeacon=null,currentAlarmS
 let engineControlState='stopped',engineSequenceIndex=0,engineSequenceElapsed=0,engineSequenceLastTick=0,engineTripReason='',engineControlMessage='เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม';
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
+let storyCameraTransition=null;
 const walkKeys=new Set();
 const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=18;
 const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
@@ -3163,6 +3164,47 @@ function focusComponent(c){
   controls.maxDistance=Math.max(70,radius*10);
   controls.update();
 }
+function beginStoryCameraMove(id){
+  if(!document.documentElement.classList.contains('embed-mode'))return;
+  const component=components.find(item=>item.id===id);
+  if(!component)return;
+  if(walkMode)exitWalkMode();
+  if(exploded)exitExploded();
+  if(processTour)stopProcessTour(false);
+  component.group.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(component.group);
+  const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+  const target=sphere.center.clone();
+  const radius=Math.max(1.6,sphere.radius);
+  const direction=new THREE.Vector3(1,.62,1.25).normalize();
+  const distance=Math.max(7.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.76);
+  storyCameraTransition={
+    elapsed:0,duration:1.25,
+    fromPosition:camera.position.clone(),toPosition:target.clone().addScaledVector(direction,distance),
+    fromTarget:controls.target.clone(),toTarget:target,
+    minDistance:controls.minDistance,maxDistance:controls.maxDistance
+  };
+  controls.enabled=false;
+  controls.minDistance=Math.max(2,radius*.72);
+  controls.maxDistance=Math.max(70,radius*10);
+}
+function updateStoryCameraTransition(dt){
+  const move=storyCameraTransition;if(!move)return;
+  move.elapsed+=dt;
+  const raw=Math.min(1,move.elapsed/move.duration);
+  const eased=raw*raw*(3-2*raw);
+  camera.position.lerpVectors(move.fromPosition,move.toPosition,eased);
+  controls.target.lerpVectors(move.fromTarget,move.toTarget,eased);
+  camera.lookAt(controls.target);
+  if(raw>=1){
+    camera.position.copy(move.toPosition);
+    controls.target.copy(move.toTarget);
+    controls.minDistance=move.minDistance;
+    controls.maxDistance=move.maxDistance;
+    controls.enabled=true;
+    storyCameraTransition=null;
+  }
+}
 function focusPart(p){
   if(!p)return;
   const target=p.group.getWorldPosition(new THREE.Vector3());
@@ -3908,6 +3950,16 @@ function addSelectionHelper(){
 // update the initial inspector and simulation
 setLabels(false);updateMetrics();updateComponentPanel(null);
 
+if(document.documentElement.classList.contains('embed-mode')){
+  window.addEventListener('message',event=>{
+    if(event.source!==window.parent||event.origin!==window.location.origin)return;
+    if(event.data?.type!=='lfg-story-focus')return;
+    const target=String(event.data.target||'');
+    if(!['landfill','treatment','engine'].includes(target))return;
+    beginStoryCameraMove(target);
+  });
+}
+
 // Viewport sizing and animation
 const clock=new THREE.Clock();
 function updateAlarmBeacon(time){
@@ -3945,7 +3997,8 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   updateSceneFade(dt);
-  if(!walkMode&&!processTour)controls.update();
+  if(!walkMode&&!processTour&&!storyCameraTransition)controls.update();
+  updateStoryCameraTransition(dt);
   if(walkTransition){
     walkTransition.elapsed+=dt;const raw=Math.min(1,walkTransition.elapsed/walkTransition.duration),eased=raw*raw*(3-2*raw);
     camera.position.lerpVectors(walkTransition.fromPosition,walkTransition.toPosition,eased);

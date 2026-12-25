@@ -458,5 +458,23 @@ try {
   assert.ok(await landingPage.locator('.faq-list details').first().evaluate(el => el.open),
     'Landing page FAQ must open natively');
   await landingPage.close();
+
+  const embedPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const embedResponse = await embedPage.goto('http://127.0.0.1:4173/experience.html?embed=1', {
+    waitUntil: 'domcontentloaded',
+    timeout: 30000
+  });
+  assert.equal(embedResponse?.status(), 200, 'Embedded Engineering Lab must return HTTP 200');
+  await embedPage.waitForSelector('#scene canvas', { timeout: 60000 });
+  assert.equal(await embedPage.evaluate(() => document.documentElement.classList.contains('embed-mode')), true,
+    'Embedded model must enable canvas-only mode');
+  assert.equal(await embedPage.locator('.topbar').evaluate(el => getComputedStyle(el).display), 'none',
+    'Embedded model must hide the full application header');
+  const embeddedCanvas = await embedPage.locator('#scene canvas').boundingBox();
+  assert.ok(embeddedCanvas && embeddedCanvas.width > 1000 && embeddedCanvas.height > 500,
+    'Embedded canvas must fill the available visual frame');
+  await embedPage.evaluate(() => window.postMessage({ type: 'lfg-story-focus', target: 'treatment' }, location.origin));
+  await embedPage.waitForTimeout(1450);
+  await embedPage.close();
   await browser.close();
 }

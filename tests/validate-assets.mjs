@@ -19,7 +19,7 @@ console.log('UI wiring check passed: ' + jsIds.size + ' referenced IDs exist.');
 for (const required of ['data-walk-view="first"', 'data-walk-view="third"']) {
   if (!html.includes(required)) throw new Error('Missing explorer view control: ' + required);
 }
-for (const required of ['function getWalkCameraPose()', 'function setWalkView(mode)', 'function walkForwardVector()', 'const flareRoute=tube(', 'const powerRoute=tube(']) {
+for (const required of ['function getWalkCameraPose()', 'function setWalkView(mode)', 'function walkForwardVector()', 'const flareRoute=tube(', 'const powerRoute=tube(', 'function beginStoryCameraMove(id)', 'function updateStoryCameraTransition(dt)']) {
   if (!app.includes(required)) throw new Error('Missing explorer/process feature: ' + required);
 }
 console.log('Dual-view controls and connected process routes check passed.');
@@ -228,7 +228,7 @@ if (!css.includes('top:0;right:0;bottom:0;left:64px') || !css.includes('.panel-s
 console.log('REV 43 tool-rail accessibility beside the inspector backdrop passed.');
 
 if (!landing.includes('<title>Landfill to Energy')) throw new Error('Main landing page title is missing.');
-for (const required of ['id="process"','id="systems"','id="faq"','src="./experience.html?embed=1"','href="./experience.html"','data-story-step']) {
+for (const required of ['id="process"','id="systems"','id="faq"','src="./experience.html?embed=1"','href="./experience.html"','data-story-step','data-model-target="landfill"','lfg-story-focus']) {
   if (!landing.includes(required)) throw new Error('Missing landing page feature: ' + required);
 }
 if (!embedCss.includes('html.embed-mode .viewport') || !embedCss.includes('html.embed-mode .topbar')) throw new Error('Canvas-only embedded 3D layout is missing.');

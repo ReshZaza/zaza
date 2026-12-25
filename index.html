@@ -220,21 +220,21 @@ button{color:inherit}
   </div>
   <div class="story-layout">
     <div class="story-copy">
-      <article class="story-step is-active" data-story-step>
+      <article class="story-step is-active" data-story-step data-model-target="landfill">
         <div class="step-top"><span>PROCESS OVERVIEW</span><span class="step-no">01</span></div>
         <div class="step-tag">GAS COLLECTION</div>
         <h3>รวบรวมก๊าซ<br>จากพื้นที่ฝังกลบ</h3>
         <p>ขยะอินทรีย์ที่ย่อยสลายภายในหลุมฝังกลบก่อให้เกิดก๊าซชีวภาพ ระบบบ่อและท่อรวบรวมจะนำก๊าซเข้าสู่แนวท่อหลัก เพื่อส่งต่อไปยังชุดปรับสภาพและควบคุมแรงดัน</p>
         <div class="step-detail">Landfill · Gas wells · Header piping</div>
       </article>
-      <article class="story-step" data-story-step>
+      <article class="story-step" data-story-step data-model-target="treatment">
         <div class="step-top"><span>GAS PREPARATION</span><span class="step-no">02</span></div>
         <div class="step-tag">GAS CONDITIONING</div>
         <h3>ปรับสภาพก๊าซ<br>ก่อนเข้าสู่เครื่องยนต์</h3>
         <p>ก๊าซจะผ่านอุปกรณ์แยกของเหลวและปรับคุณภาพตามรูปแบบระบบ เช่น Knockout Drum, Filter, Cooler และ Blower เพื่อให้อยู่ในสภาวะเหมาะสมต่อการใช้งาน</p>
         <div class="step-detail">Knockout · Filtration · Cooling · Blower</div>
       </article>
-      <article class="story-step" data-story-step>
+      <article class="story-step" data-story-step data-model-target="engine">
         <div class="step-top"><span>POWER CONVERSION</span><span class="step-no">03</span></div>
         <div class="step-tag">POWER GENERATION</div>
         <h3>เปลี่ยนพลังงาน<br>เป็นกระแสไฟฟ้า</h3>
@@ -354,6 +354,12 @@ button{color:inherit}
   const mainNav = document.getElementById('mainNav');
   const frame = document.getElementById('plantFrame');
   const loader = document.getElementById('modelLoading');
+  let frameReady = false;
+  let activeModelTarget = 'landfill';
+  const sendStoryFocus = target => {
+    activeModelTarget = target;
+    if (frameReady && frame?.contentWindow) frame.contentWindow.postMessage({ type: 'lfg-story-focus', target }, window.location.origin);
+  };
   let scrollTick = false;
   const updateScroll = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -397,13 +403,18 @@ button{color:inherit}
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         document.querySelectorAll('[data-story-step]').forEach(step => step.classList.toggle('is-active', step === entry.target));
+        sendStoryFocus(entry.target.dataset.modelTarget || 'landfill');
       }
     });
   }, { rootMargin: '-22% 0px -22% 0px', threshold: 0.1 });
   document.querySelectorAll('[data-story-step]').forEach(step => stepObserver.observe(step));
 
   if (frame && loader) {
-    frame.addEventListener('load', () => loader.classList.add('is-loaded'));
+    frame.addEventListener('load', () => {
+      frameReady = true;
+      loader.classList.add('is-loaded');
+      window.setTimeout(() => sendStoryFocus(activeModelTarget), 350);
+    });
     window.setTimeout(() => loader.classList.add('is-loaded'), 18000);
   }
   if (reduceMotion) {
