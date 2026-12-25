@@ -275,7 +275,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-55') || !html.includes('app.js?v=20261225-59')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-56') || !html.includes('app.js?v=20261225-60')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
@@ -378,3 +378,27 @@ for (const token of [
   'Switching process routes must animate the route selection area'
 ]) if (!smokeSource.includes(token)) throw new Error('Browser coverage for readable animated UI is missing: '+token);
 console.log('Process Tour typography, plain-language labels and animated view transitions checks passed.');
+
+// REV 47 — actual-vs-potential power, engineering cross-reference audit, Tour transport and touch explorer.
+for (const required of [
+  'function auditEngineeringReferences()',
+  "document.documentElement.dataset.engineeringAudit='passed'",
+  'actualGross=engineRunning?gross:0',
+  'actualFlareGas=engineRunning?flareGas:flow',
+  'balanceActualGross','balanceActualNet',
+  'function syncProcessTourControls()','function navigateProcessTour(direction)',
+  'data-tour-control=',
+  'function resetWalkTouchControls()','function updateWalkTouchMove(event)',
+  'data-walk-touch-action="jump"'
+]) if (!app.includes(required) && !html.includes(required)) throw new Error('REV 47 engineering / interaction implementation missing: '+required);
+for (const required of ['id="actualPowerOutput"','id="actualNetPowerOutput"','id="actualPowerNote"','id="balanceActualGross"','id="balanceActualNet"','data-tour-control="prev"','data-tour-control="next"','id="tourSpeed"','id="walkTouchControls"','id="walkTouchMovePad"','id="walkTouchLookPad"']) {
+  if (!html.includes(required)) throw new Error('REV 47 user interface element missing: '+required);
+}
+for (const required of ['.tour-playback{','.walk-touch-controls{','@media(pointer:coarse)']) {
+  if (!css.includes(required)) throw new Error('REV 47 responsive controls styling missing: '+required);
+}
+const browserSmokeSource=fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8');
+for (const required of ['Actual generation must remain zero while the training engine is STOPPED','Process Tour pause control must pause the running sequence','Touch joystick pointer movement must update virtual walk input']) {
+  if (!browserSmokeSource.includes(required)) throw new Error('REV 47 browser coverage missing: '+required);
+}
+console.log('REV 47 actual power state, process tour transport, engineering references and touch controls checks passed.');
