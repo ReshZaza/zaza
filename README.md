@@ -272,3 +272,18 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - เพิ่มการปรับขนาด Renderer ด้วย ResizeObserver, Window Resize, Orientation Change และ Visual Viewport เพื่อรองรับ Fullscreen / หมุนมือถือ / Browser UI เปลี่ยนความสูง
 - ปิด Engineering Workbench โดยอัตโนมัติเมื่อเปิด เพื่อไม่ให้ Drawer ซ้อนกับ Document Workspace
 - เพิ่ม Browser Smoke Test ตรวจ Backdrop, Focus Return และ Canvas resize หลังเปลี่ยนขนาดหน้าต่าง
+
+
+
+
+## REV 47 — Actual generation state, guided-tour transport and touch explorer
+
+- แยก Potential Gross / Potential Net ออกจาก Actual Gross / Actual Net โดย Actual จะเป็นศูนย์เมื่อเครื่องยนต์ไม่อยู่ในสถานะ RUNNING และอัปเดตตาม STOPPED / STARTING / RUNNING / TRIPPED
+- ใน Training Model กำหนดให้ก๊าซที่รวบรวมได้แสดงเส้นทางไป Flare เมื่อเครื่องยนต์หยุด และเปลี่ยนกลับเป็นสัดส่วน Flare/Engine ที่ตั้งไว้เมื่อเครื่องยนต์ RUNNING; นี่เป็นสมมติฐานสาธิต ไม่ใช่การควบคุมวาล์วจริง
+- เพิ่ม Actual gas split, Actual generation และ Actual net export ใน Engineering Process Balance พร้อมข้อความแยก Potential กับ Actual
+- เพิ่ม Runtime Engineering Reference Audit ตรวจ Equipment tag → 3D component, Line ID → Line List และ P&ID รวมถึงการแมป flow key
+- เพิ่ม Process Tour Previous / Next / Pause / Resume / Exit, ปรับความเร็ว 0.75×–2.0× และปุ่มลัด Arrow Left / Arrow Right / Space / Esc
+- เพิ่มจอยเดินบนจอสัมผัส, พื้นที่ปัดหมุนกล้อง และปุ่มกระโดด/วิ่ง/สำรวจ โดยไม่บังคับใช้ Pointer Lock บนอุปกรณ์ Touch
+- เพิ่ม Browser Smoke Test สำหรับ Actual output, Engineering Reference Audit, Process Tour transport และ Touch controls
+
+ข้อจำกัด: ค่า Potential/Actual, การแบ่งก๊าซไป Flare เมื่อเครื่องยนต์หยุด, Alarm และ Interlock เป็น logic สำหรับการเรียนรู้เท่านั้น ไม่ใช่ PLC/SCADA, Safety PLC, Process Simulator ที่ผ่านการสอบเทียบ หรือคำสั่งควบคุมอุปกรณ์จริง.
