@@ -185,3 +185,19 @@ if (!app.includes("new AbortController()") || !app.includes("controller.abort(),
 if (!app.includes("addFactoryFallback(env,78,-17,.90)") || !app.includes("addFactoryFallback(env,78,17,.78)")) throw new Error('Remote factory fallbacks must stay at the same positions as their intended GLB assets.');
 if (!app.includes("function addLocalWorldFallback(") || !app.includes("addLocalWorldFallback(assetName,position)")) throw new Error('Local environment GLB assets must have a procedural fallback.');
 if (!app.includes("p.group.traverse(o=>{") || !app.includes("o.userData.partRef=p;")) throw new Error('Every nested mesh must inherit its owning selectable part metadata.');
+
+
+for (const required of ['engineering-view-lines','engineering-view-datasheets','lineListTable','lineSizingLine','lineSizingPressure','lineSizingTemperature','lineSizingID','lineSizingTarget','lineSizingVelocity','lineSizingRequiredID','datasheetEquipment','datasheetRequired','datasheetVendor']) {
+  if (!html.includes('id="'+required+'"')) throw new Error('Missing REV 41 engineering document element: '+required);
+}
+for (const required of ['function renderEngineeringLineList()','function renderLineSizing()','function renderEquipmentDatasheet()','const ENGINEERING_LINES=','const EQUIPMENT_DATASHEETS=']) {
+  if (!app.includes(required)) throw new Error('Missing REV 41 engineering calculation / datasheet logic: '+required);
+}
+for (const required of ['BG-101','BG-102','FG-101','BG-103A','BG-103B','BG-104','CD-101','CD-102','EL-301']) {
+  if (!html.includes('data-line-row="'+required+'"')) throw new Error('Missing line-list entry: '+required);
+}
+if (!app.includes('const absolutePressure=101.325+gauge') || !app.includes('const actualFlow=flow.value*(temperatureK/273.15)*(101.325/absolutePressure)') || !app.includes('const velocity=(actualFlow/3600)/area')) throw new Error('Gas line calculator must convert standard to actual flow and calculate velocity from internal diameter.');
+if (!html.includes('assuming ideal gas (Z = 1)') || !html.includes('Pₙ = 101.325 kPa(a)')) throw new Error('Gas line calculation assumptions must be visible to the learner.');
+if (!app.includes("datasheetActionButton.dataset.datasheetAction==='3d'")) throw new Error('Datasheet must link to the corresponding 3D equipment.');
+if (!css.includes('.engineering-line-layout') || !css.includes('.engineering-datasheet-layout') || !css.includes('@media(max-width:620px)')) throw new Error('REV 41 engineering document responsive styles are missing.');
+console.log('REV 41 line list, line-sizing calculator and datasheet checks passed.');

@@ -263,6 +263,32 @@ try {
     'P&ID must update when process simulator gas flow changes');
   assert.match(await page.locator('#balanceTotalGas').textContent(), /300/,
     'Process balance must follow live gas-flow changes');
+  // REV 41: traceable line list, gas-line velocity screening and equipment datasheets.
+  await page.locator('[data-engineering-tab="lines"]').click();
+  assert.equal(await page.locator('#lineListTable tbody tr').count(), 9,
+    'Line List must document all nine process, drain and electrical lines');
+  await page.locator('[data-line-select="FG-101"]').click();
+  assert.equal(await page.locator('#lineSizingLine').inputValue(), 'FG-101',
+    'Selecting a line-list tag must switch the calculator to that line');
+  assert.equal(await page.locator('#lineSizingStandardFlow').textContent(), '15.0',
+    'Flare-branch sizing must use the live flare split, not the total gas flow');
+  const velocityAt100 = Number(await page.locator('#lineSizingVelocity').textContent());
+  await page.locator('#lineSizingID').fill('50');
+  const velocityAt50 = Number(await page.locator('#lineSizingVelocity').textContent());
+  assert.ok(velocityAt50 > velocityAt100,
+    'Reducing internal diameter must increase calculated gas velocity');
+  await page.locator('#lineSizingID').fill('100');
+
+  await page.locator('[data-engineering-tab="datasheets"]').click();
+  await page.locator('#datasheetEquipment').selectOption('cooler');
+  assert.equal(await page.locator('#datasheetTag').textContent(), 'E-101',
+    'Equipment datasheet selection must load the matching equipment tag');
+  assert.match(await page.locator('#datasheetRequired').textContent(), /dew point/i,
+    'Gas cooler datasheet must show dew-point and thermal design inputs');
+  await page.locator('[data-datasheet-action="pid"]').click();
+  assert.equal(await page.locator('#pidInspectorTag').textContent(), 'E-101',
+    'Datasheet-to-P&ID navigation must select the same equipment tag');
+
   await page.locator('[data-engineering-tab="pid"]').click();
   await page.locator('#pidSvg [data-pid-asset="blower"]').click();
   assert.equal(await page.locator('#pidInspectorTag').textContent(), 'K-101',
@@ -292,6 +318,12 @@ try {
   }));
   assert.ok(mobilePidWidth.clientWidth>0&&mobilePidWidth.scrollWidth>=mobilePidWidth.clientWidth,
     'P&ID drawing must remain accessible in the mobile engineering workspace');
+  await page.locator('[data-engineering-tab="lines"]').click();
+  const mobileLineWidth=await page.locator('.line-list-table-wrap').evaluate(node=>({
+    clientWidth:node.clientWidth,scrollWidth:node.scrollWidth
+  }));
+  assert.ok(mobileLineWidth.clientWidth>0&&mobileLineWidth.scrollWidth>mobileLineWidth.clientWidth,
+    'Line List must remain horizontally scrollable on mobile screens');
   await page.locator('[data-engineering-action="close"]').click();
   await page.setViewportSize({ width: 1440, height: 960 });
 

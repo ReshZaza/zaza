@@ -223,3 +223,16 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - P&ID, Tag numbering และ Alarm/Interlock เป็นเอกสารฝึกอ่านเชิงแนวคิด ไม่ใช่ P&ID ที่รับรองตาม ISA-5.1, ไม่ใช่ For Construction และไม่ใช่ Safety PLC
 - ขยาย Browser Smoke Test เพื่อตรวจการเปิด Engineering Workbench, การเลือก Instrument/Equipment, live value binding, register, operating envelope, process balance และการเชื่อมเปิดกลับเข้า 3D
 
+
+
+## REV 41 — Engineering Line List, preliminary gas sizing and Equipment Datasheets
+
+- เพิ่ม Line List ครบ 9 หมายเลข ครอบคลุมท่อก๊าซดิบ/ก๊าซเข้าเครื่องยนต์/Flare, ท่อระบายคอนเดนเสท และสายไฟฟ้า พร้อม From / To / Service / Phase และสถานะข้อมูลออกแบบ
+- เชื่อม Model flow ของแต่ละ Line ID กับ Simulator: Total gas, Engine gas, Flare gas และ Gross electrical estimate
+- เพิ่ม Gas-line sizing screening calculator ให้เลือก Line ID และปรับ Gauge pressure, Temperature, Internal diameter และ Target velocity ได้
+- แปลง Standard flow เป็น Actual flow ด้วยสมการ Ideal Gas (Z=1) จากฐาน 0 °C และ 101.325 kPa(a) ก่อนคำนวณความเร็วในท่อและ Internal diameter ที่ต้องการตาม Target ที่ผู้ใช้ป้อน
+- เพิ่มหมายเหตุสมมติฐานชัดเจน: ไม่คำนวณ Z จริง, pressure drop, gas properties, moisture, corrosion, line class หรือ code compliance จึงใช้เรียนรู้/คัดกรองเบื้องต้นเท่านั้น
+- เพิ่ม Equipment Datasheets สำหรับ K-101, V-101, F-101, E-101, FL-101, ENG-201, GEN-201 และ TR-301 โดยแยก Live Model Data, Design Inputs ที่ยังขาด และเอกสาร Vendor ที่ต้องขอ
+- เชื่อม Datasheet ไป P&ID และเปิดอุปกรณ์ที่ตรงกันในโมเดล 3D ได้
+- เพิ่ม Browser Smoke Test ตรวจจำนวน Line ID, การอัปเดต flow จาก Simulator, ความสัมพันธ์ระหว่าง Diameter กับ Velocity, การเลือก Datasheet และการนำทางกลับ P&ID
+- คงค่า DN / Schedule / Material / Design Pressure / Design Temperature / Rated Capacity และ Vendor-certified values เป็น TBD จนกว่าจะมี Design Basis, ข้อมูลจริง และเอกสารผู้ผลิต

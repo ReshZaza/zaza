@@ -1068,3 +1068,54 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   .engineering-kpi b{font-size:15px}
   .engineering-desk-footer span:nth-child(2){display:none}
 }
+
+
+/* REV 41 — Line List, preliminary gas velocity calculator and equipment datasheets */
+.engineering-line-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:10px;margin-top:12px;align-items:stretch}
+.engineering-document-card{min-width:0;padding:14px;border:1px solid #cad9d1;border-radius:6px;background:linear-gradient(155deg,#fcfefd,#f0f6f2);box-shadow:0 4px 14px rgba(32,65,57,.045)}
+.engineering-document-card>span{font:800 7px Inter;letter-spacing:.85px;color:#378064}
+.engineering-document-card h4{margin:5px 0 7px;color:#1c4840;font-size:13px;font-weight:800}
+.engineering-document-card>p{margin:0 0 10px;color:#71857a;font-size:8px;line-height:1.7}
+.line-list-table{min-width:1160px}
+.line-list-table td:nth-child(1){white-space:nowrap}
+.engineering-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.engineering-field{display:grid;gap:5px;min-width:0;color:#5f786c;font-size:8px;font-weight:700}
+.engineering-field>span{line-height:1.45}
+.engineering-field input,.engineering-field select{width:100%;min-width:0;padding:9px 10px;border:1px solid #c4d4ca;border-radius:4px;background:#fff;color:#23483d;font:700 11px Inter,'IBM Plex Sans Thai',sans-serif;outline:none}
+.engineering-field input:focus,.engineering-field select:focus{border-color:#278466;box-shadow:0 0 0 2px rgba(39,132,102,.12)}
+.engineering-calc-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.engineering-calc-result-grid>div{display:grid;gap:3px;min-width:0;padding:10px;border:1px solid #d4e0d8;border-radius:5px;background:#fff}
+.engineering-calc-result-grid small{color:#789087;font-size:7px;font-weight:700}
+.engineering-calc-result-grid b{color:#205c49;font:900 19px Inter;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.engineering-calc-result-grid span{color:#82948b;font-size:8px}
+.engineering-calculation-status{padding:9px 10px;border:1px solid #c4ddce;border-radius:4px;background:#e9f5ed;color:#267351;font-size:8px;font-weight:800;line-height:1.6}
+.engineering-calculation-status[data-severity="warning"]{border-color:#ead5ad;background:#fff5e3;color:#936c2a}
+.engineering-formula-explain{margin:8px 0 0!important;color:#60786e!important;font:700 8px/1.65 Inter,'IBM Plex Sans Thai',sans-serif!important;overflow-wrap:anywhere}
+.engineering-datasheet-layout{display:grid;grid-template-columns:minmax(210px,.34fr) minmax(0,.66fr);gap:10px;align-items:start}
+.engineering-datasheet-selector{position:sticky;top:0}
+.engineering-datasheet-selector h4{margin-bottom:10px}
+.engineering-document-actions{display:grid;gap:7px;margin-top:12px}
+.engineering-document-actions button{padding:9px 10px;border:1px solid #23795b;border-radius:4px;background:#187455;color:#fff;font-size:8px;font-weight:800}
+.engineering-document-actions button+button{background:#fff;color:#1b7657}
+.engineering-document-actions button:hover{filter:brightness(.96)}
+.engineering-datasheet-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #dce7e0}
+.engineering-datasheet-title>div{min-width:0}
+.engineering-datasheet-title small{color:#648477;font:800 7px Inter;letter-spacing:.8px}
+.engineering-datasheet-title h4{margin:4px 0;font:900 18px Inter;color:#1e654d}
+.engineering-datasheet-title b{font-size:10px;color:#345b4c}
+.engineering-datasheet-block{margin-top:12px;padding:10px 11px;border:1px solid #d9e4dd;border-radius:5px;background:#fff}
+.engineering-datasheet-block h5{margin:0 0 7px;color:#376553;font-size:9px}
+.engineering-datasheet-block p,.engineering-datasheet-block li{color:#63796e;font-size:8px;line-height:1.75}
+.engineering-datasheet-block p{margin:0}
+.engineering-datasheet-block ul{display:grid;gap:3px;margin:0;padding-left:18px}
+@media(max-width:1000px){
+  .engineering-line-layout{grid-template-columns:1fr}
+  .engineering-datasheet-layout{grid-template-columns:1fr}
+  .engineering-datasheet-selector{position:static}
+}
+@media(max-width:620px){
+  .engineering-input-grid{grid-template-columns:1fr}
+  .engineering-datasheet-title{flex-direction:column}
+  .engineering-datasheet-title h4{font-size:16px}
+  .engineering-calc-result-grid b{font-size:17px}
+}
