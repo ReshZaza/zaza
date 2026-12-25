@@ -221,3 +221,6 @@ if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.include
 if (!css.includes('.panel-scrim.is-open') || !css.includes('prefers-reduced-motion:reduce')) throw new Error('REV 43 drawer backdrop and reduced-motion styling are missing.');
 if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('new ResizeObserver(scheduleResize)')) throw new Error('REV 43 inspector and renderer behavior is missing.');
 console.log('REV 43 drawer accessibility, backdrop and viewport-resize checks passed.');
+
+if (!css.includes('top:0;right:0;bottom:0;left:64px') || !css.includes('.panel-scrim{left:52px}')) throw new Error('REV 43 tool rail must remain accessible while the inspector scrim is open.');
+console.log('REV 43 tool-rail accessibility beside the inspector backdrop passed.');
