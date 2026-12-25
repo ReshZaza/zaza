@@ -1486,6 +1486,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   transition:opacity .2s ease,visibility .2s ease;
 }
 .panel-scrim.is-open{opacity:1;visibility:visible;pointer-events:auto}
+/* During walk mode the inspector stays usable, but its backdrop must not block the world HUD. */
+.panel-scrim.is-open.walk-through{opacity:0;pointer-events:none}
 .info-panel{z-index:15}
 .info-panel.is-open{overscroll-behavior:contain}
 .panel-close{min-width:38px;min-height:38px;cursor:pointer}
