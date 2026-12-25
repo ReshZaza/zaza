@@ -528,6 +528,9 @@ try {
   assert.match(await builderPage.locator('#summaryFocus').textContent(), /ระบบท่อ/, 'Step navigation must update focus');
   await builderPage.locator('[data-route="power"]').evaluate(el => el.click());
   assert.equal(await builderPage.locator('[data-route-step]').count(), 6, 'Power route must show six main stages');
+  await builderPage.locator('[data-component-focus="transformer"]').evaluate(el => el.click());
+  assert.match(await builderPage.locator('#summaryFocus').textContent(), /Transformer/, 'Equipment library selection must update the current focus');
+  assert.match(await builderPage.locator('.step-row[aria-current="step"] .step-name').textContent(), /Transformer/, 'Equipment library selection must synchronize the active process step');
   await builderPage.locator('#showTags').evaluate(el => {el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
   await builderPage.setViewportSize({width:390,height:844});
   const builder390=await builderPage.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
