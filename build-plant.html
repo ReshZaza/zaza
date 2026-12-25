@@ -50,7 +50,7 @@
 <button type="button" class="route-card" data-route="power" aria-pressed="true"><span class="route-index">02</span><span><span class="route-name">Gas to power</span><span class="route-meta">CONDITIONING + GENERATION</span><span class="route-desc">ปรับปรุงคุณภาพก๊าซ ป้อนเครื่องยนต์ก๊าซ ขับ Generator และส่งกำลังผ่านหม้อแปลง พร้อม Flare เป็นแขนงความปลอดภัย</span></span><span class="route-check">✓</span></button>
 </div>
 <div class="panel-divider"></div><div class="panel-label"><span>02 / PROCESS ROUTE</span><span id="stepCount">01 / 06</span></div><div class="step-list" id="stepList"></div>
-<div class="branch-card"><span class="branch-mark">↗</span><span><b>Safety branch · Flare</b><p>แขนงจัดการก๊าซส่วนเกิน/ช่วงหยุดเครื่อง ไม่ใช่อุปกรณ์ที่ก๊าซต้องไหลผ่านแบบอนุกรมไปยัง Generator</p></span></div>
+<div class="branch-card"><span class="branch-mark">↗</span><span><b id="branchTitle">Safety branch · Flare</b><p id="branchDescription">แขนงจัดการก๊าซส่วนเกิน/ช่วงหยุดเครื่อง ไม่ใช่อุปกรณ์ที่ก๊าซต้องไหลผ่านแบบอนุกรมไปยัง Generator</p></span></div>
 <div class="panel-divider"></div><div class="panel-label"><span>03 / DISPLAY OPTIONS</span><span>VIEW ONLY</span></div>
 <div class="display-options"><label class="check-option"><input id="showTags" type="checkbox"> แสดงป้ายชื่ออุปกรณ์</label><label class="check-option"><input id="rotateModel" type="checkbox" checked> หมุนโมเดลอัตโนมัติ</label></div>
 <p class="panel-footnote">การเลือกในหน้านี้เป็นเส้นทางเรียนรู้และการไฮไลต์อุปกรณ์เท่านั้น ไม่ได้เปลี่ยนแบบติดตั้งจริง ขนาดเครื่องจักร หรือข้อมูลออกแบบทางวิศวกรรม</p>
@@ -63,7 +63,7 @@
 </section></div>
 <div class="summary-row" aria-live="polite">
 <div class="summary-cell"><small>SELECTED ROUTE</small><b id="summaryRoute">Gas to power</b><p id="summaryDescription">เส้นทางหลักตั้งแต่รวบรวมก๊าซจนถึงการส่งกำลังไฟฟ้า</p></div>
-<div class="summary-cell"><small>MAIN EQUIPMENT GROUPS</small><b id="summaryCount">06 systems</b><p>ไม่รวม Flare ซึ่งแสดงแยกเป็นแขนงความปลอดภัย</p></div>
+<div class="summary-cell"><small>MAIN EQUIPMENT GROUPS</small><b id="summaryCount">06 systems</b><p id="summaryCountNote">ไม่รวม Flare ซึ่งแสดงเป็นแขนงความปลอดภัยของระบบ Gas to Power</p></div>
 <div class="summary-cell"><small>CURRENT FOCUS</small><b id="summaryFocus">Landfill</b><p id="summaryFocusMeta">01 · Gas collection</p></div>
 <div class="summary-actions"><button type="button" id="overviewButton">มุมมองภาพรวม</button><a class="primary" href="./experience.html?tour=1">เริ่ม Process Tour ↗</a></div>
 </div>
@@ -93,7 +93,7 @@ engine:{title:'Gas Engine + Generator',tag:'05 · GENERATION',desc:'แปลง
 transformer:{title:'Transformer',tag:'06 · POWER EXPORT',desc:'ปรับระดับแรงดันไฟฟ้าเพื่อการใช้งานหรือจำหน่าย'}
 };
 const routes={
-recovery:{title:'Gas recovery',description:'รวบรวมและจัดการก๊าซด้วยระบบ Flare เป็นเส้นทางทางเลือกเมื่อไม่ส่งก๊าซเข้าเครื่องยนต์',main:['landfill','pipe','blower'],branch:['flare']},
+recovery:{title:'Gas recovery',description:'รวบรวมก๊าซจากหลุมฝังกลบ ผ่านท่อ Header และ Blower ไปยัง Flare ซึ่งเป็นปลายทางหลักของเส้นทางนี้',main:['landfill','pipe','blower','flare'],branch:[]},
 power:{title:'Gas to power',description:'เส้นทางหลักจากการรวบรวมก๊าซ ปรับคุณภาพ ผลิตไฟฟ้า และส่งกำลังผ่านหม้อแปลง',main:['landfill','pipe','blower','treatment','engine','transformer'],branch:['flare']}
 };
 const frame=document.getElementById('plantBuilderFrame'),loader=document.getElementById('modelLoader'),routeButtons=[...document.querySelectorAll('[data-route]')],stepList=document.getElementById('stepList');
@@ -113,7 +113,7 @@ function renderSteps(){
  document.getElementById('stepProgressLabel').textContent='STEP '+String(stepIndex+1).padStart(2,'0')+' OF '+String(route.main.length).padStart(2,'0');
  document.getElementById('stepProgress').style.width=((stepIndex+1)/route.main.length*100)+'%';
  document.getElementById('prevStep').disabled=stepIndex===0;document.getElementById('nextStep').disabled=stepIndex===route.main.length-1;
- document.getElementById('summaryRoute').textContent=route.title;document.getElementById('summaryDescription').textContent=route.description;document.getElementById('summaryCount').textContent=String(route.main.length).padStart(2,'0')+' systems';
+ document.getElementById('summaryRoute').textContent=route.title;document.getElementById('summaryDescription').textContent=route.description;document.getElementById('summaryCount').textContent=String(route.main.length).padStart(2,'0')+' systems';document.getElementById('summaryCountNote').textContent=routeId==='recovery'?'รวม Flare ซึ่งเป็นปลายทางหลักของเส้นทาง Gas Recovery':'ไม่รวม Flare ซึ่งแสดงเป็นแขนงความปลอดภัยของระบบ Gas to Power';document.getElementById('branchTitle').textContent=routeId==='recovery'?'Primary destination · Flare':'Safety branch · Flare';document.getElementById('branchDescription').textContent=routeId==='recovery'?'เส้นทางนี้ส่งก๊าซจาก Blower ไปยัง Flare เพื่อเผาทำลายอย่างควบคุม ไม่มีขั้นตอนปรับก๊าซสำหรับเครื่องยนต์หรือ Generator':'แขนงจัดการก๊าซส่วนเกินหรือช่วงหยุดเครื่อง ไม่ใช่อุปกรณ์ที่ก๊าซต้องไหลผ่านแบบอนุกรมไปยัง Generator';
 }
 function renderFocus(id){
  const item=equipment[id];
