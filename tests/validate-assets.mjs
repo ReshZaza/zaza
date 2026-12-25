@@ -363,7 +363,6 @@ for (const token of [
   '<small>รับเข้า</small>',
   '<small>ส่งต่อ</small>'
 ]) if (!html.includes(token)) throw new Error('Plain-language Process Tour labels are missing: '+token);
-const buildPlantHtml = fs.readFileSync(path.join(root,'build-plant.html'),'utf8');
 for (const token of [
   'function animateBuilderEntry(node)',
   'animateBuilderEntry(stepList)',
