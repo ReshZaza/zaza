@@ -88,9 +88,19 @@ try {
   assert.deepEqual(portWarnings, [], 'No pipe endpoint may be outside its host equipment bounds');
 
   await page.locator('[data-action="panel"]').click();
-  await page.locator('[data-tab="instrumentation"]').click();
-  assert.equal(await page.locator('#tab-instrumentation').evaluate(node=>getComputedStyle(node).animationName), 'uiViewEnter',
+  const inspectorTabAnimation=await page.locator('[data-tab="instrumentation"]').evaluate(el=>{
+    el.click();return getComputedStyle(document.querySelector('#tab-instrumentation')).animationName;
+  });
+  assert.equal(inspectorTabAnimation, 'uiViewEnter',
     'Switching inspector tabs must animate the new panel content');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reducedMotionAnimation=await page.locator('[data-tab="simulator"]').evaluate(el=>{
+    el.click();return getComputedStyle(document.querySelector('#tab-simulator')).animationName;
+  });
+  assert.equal(reducedMotionAnimation, 'none',
+    'Interface transitions must respect the operating-system reduced-motion preference');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('[data-tab="instrumentation"]').evaluate(el=>el.click());
   assert.equal(await page.locator('[data-instrument]').count(), 6,
     'Six tagged instruments and control devices must be listed');
   await page.locator('[data-instrument="PT-101"]').click();
@@ -554,8 +564,10 @@ try {
   assert.equal(await builderPage.locator('[data-route]').count(), 2, 'Builder must offer two process routes');
   assert.equal(await builderPage.locator('#plantBuilderFrame').getAttribute('src'), './experience.html?embed=1&builder=1',
     'Builder must embed the live 3D plant model');
-  await builderPage.locator('[data-route="recovery"]').evaluate(el => el.click());
-  assert.equal(await builderPage.locator('.route-options').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+  const routeAnimation=await builderPage.locator('[data-route="recovery"]').evaluate(el=>{
+    el.click();return getComputedStyle(document.querySelector('.route-options')).animationName;
+  });
+  assert.equal(routeAnimation, 'builderContentEnter',
     'Switching process routes must animate the route selection area');
   assert.equal(await builderPage.locator('[data-route="recovery"]').getAttribute('aria-pressed'), 'true', 'Gas Recovery route must be selectable');
   assert.match(await builderPage.locator('#summaryRoute').textContent(), /Gas recovery/, 'Route summary must update');
@@ -563,10 +575,15 @@ try {
   assert.match(await builderPage.locator('[data-route-step="3"] .step-name').textContent(), /Flare/, 'Flare must be the terminal primary step in Gas Recovery');
   assert.match(await builderPage.locator('#summaryCountNote').textContent(), /ปลายทางหลัก/, 'Recovery route note must identify Flare as the primary destination');
   await builderPage.waitForFunction(() => document.querySelector('#plantBuilderFrame')?.contentDocument?.documentElement?.dataset.builderRoute === 'landfill,pipe,blower,flare', null, { timeout: 30000 });
-  await builderPage.locator('#nextStep').evaluate(el => el.click());
-  assert.equal(await builderPage.locator('#stepList').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+  const stepTransitions=await builderPage.locator('#nextStep').evaluate(el=>{
+    el.click();return {
+      steps:getComputedStyle(document.querySelector('#stepList')).animationName,
+      focus:getComputedStyle(document.querySelector('.focus-caption > div')).animationName
+    };
+  });
+  assert.equal(stepTransitions.steps, 'builderContentEnter',
     'Changing process steps must animate the step list');
-  assert.equal(await builderPage.locator('.focus-caption > div').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+  assert.equal(stepTransitions.focus, 'builderContentEnter',
     'Changing equipment focus must animate the focus description');
   assert.match(await builderPage.locator('#summaryFocus').textContent(), /ระบบท่อ/, 'Step navigation must update focus');
   await builderPage.locator('[data-route="power"]').evaluate(el => el.click());
