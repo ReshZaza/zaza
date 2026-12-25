@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07131d">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css?v=20261224-42">
+<link rel="stylesheet" href="./style.css?v=20261225-43">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -14,7 +14,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 40 · ENGINEERING WORKBENCH + P&ID</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 41 · ENGINEERING DOCUMENT PACK</span></div>
   <div class="top-right"><span class="scene-chip">CONCEPT ENGINEERING MODEL</span><button class="walk-launch" data-action="walk">เข้าโหมดสำรวจ <small>FIRST / THIRD PERSON</small></button></div>
 </header>
 
@@ -35,7 +35,7 @@
         <span class="engineering-desk-mark">ENG</span>
         <div><small>ENGINEERING WORKBENCH · LFG-PID-001</small><h2>ระบบผลิตไฟฟ้าจากก๊าซหลุมฝังกลบ</h2><p>Process &amp; Instrumentation · Training Simulator</p></div>
       </div>
-      <div class="engineering-desk-meta"><span class="engineering-revision">REV 40</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
+      <div class="engineering-desk-meta"><span class="engineering-revision">REV 41</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
     </header>
     <nav class="engineering-tabs" aria-label="Engineering documents">
       <button class="engineering-tab active" data-engineering-tab="pid">01 · P&amp;ID</button>
@@ -43,12 +43,14 @@
       <button class="engineering-tab" data-engineering-tab="envelope">03 · Operating Envelope</button>
       <button class="engineering-tab" data-engineering-tab="balance">04 · Process Balance</button>
       <button class="engineering-tab" data-engineering-tab="cause">05 · Cause &amp; Effect</button>
+      <button class="engineering-tab" data-engineering-tab="lines">06 · Line List &amp; Sizing</button>
+      <button class="engineering-tab" data-engineering-tab="datasheets">07 · Equipment Datasheets</button>
     </nav>
     <div class="engineering-desk-content">
       <section id="engineering-view-pid" class="engineering-view active">
         <div class="engineering-section-heading">
           <div><span>PROCESS &amp; INSTRUMENTATION DIAGRAM</span><h3>P&amp;ID · ระบบรวบรวมก๊าซและผลิตกำลังไฟฟ้า</h3><p>เลือก Equipment Tag หรือ Instrument Bubble บนแบบเพื่ออ่านหน้าที่ ค่าเดินระบบ และเปิดตำแหน่งอุปกรณ์ในโมเดล 3D</p></div>
-          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 40 · TRAINING</small></div>
+          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 41 · TRAINING</small></div>
         </div>
         <div class="pid-workspace">
           <div class="pid-main">
@@ -374,6 +376,106 @@
         </div>
         <div class="engineering-note warning"><b>Safety boundary:</b> ตารางนี้สาธิต Logic ใน JavaScript เท่านั้น ไม่ใช่ Safety Instrumented Function (SIF), ไม่ใช่ SIL verification และไม่ได้สั่งปิดวาล์วหรือหยุดเครื่องจักรจริง การกำหนด Trip จริงต้องทำ HAZID/HAZOP, Cause &amp; Effect, FMEA และตรวจสอบกับผู้ผลิต/วิศวกรผู้รับผิดชอบ</div>
       </section>
+      <section id="engineering-view-lines" class="engineering-view">
+        <div class="engineering-section-heading">
+          <div><span>PROCESS PIPING / LINE CLASS / HYDRAULIC CHECK</span><h3>Line List &amp; Preliminary Gas-Line Sizing</h3><p>เชื่อมหมายเลขท่อบน P&amp;ID เข้ากับต้นทาง–ปลายทาง หน้าที่ สภาวะที่ทราบ และข้อมูลที่ยังต้องออกแบบ</p></div>
+          <div class="pid-titleblock-mini"><small>DOCUMENT NO.</small><b>LFG-LST-001</b><small>REVISION 41 · TRAINING</small></div>
+        </div>
+        <div class="engineering-note warning"><b>ขอบเขตข้อมูล:</b> อัตราการไหลที่แสดงเป็นค่าจาก Simulator ไม่ใช่ข้อมูลวัดจริง ส่วน DN / Schedule / Material / Design Pressure / Design Temperature / Insulation และ Pipe Class ยังเป็น TBD ทั้งหมด ห้ามนำขนาดตัวอย่างในเครื่องคำนวณไปใช้สั่งซื้อหรือก่อสร้าง</div>
+        <div class="engineering-table-wrap line-list-table-wrap">
+          <table class="engineering-table line-list-table" id="lineListTable">
+            <thead><tr><th>Line ID</th><th>From</th><th>To</th><th>Service / Phase</th><th>Model flow</th><th>DN / ID</th><th>Material / Class</th><th>Design P / T</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr data-line-row="BG-101"><td><button class="engineering-tag-link" data-line-select="BG-101">BG-101</button></td><td>LC-101 / BG-HDR-101</td><td>K-101 suction</td><td>Raw biogas · Gas</td><td id="lineflow-BG-101">250 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-102"><td><button class="engineering-tag-link" data-line-select="BG-102">BG-102</button></td><td>K-101 discharge</td><td>Flare / process split</td><td>Booster gas · Gas</td><td id="lineflow-BG-102">250 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="FG-101"><td><button class="engineering-tag-link" data-line-select="FG-101">FG-101</button></td><td>BG-102 branch</td><td>CV-101 / FL-101</td><td>Flare gas · Gas</td><td id="lineflow-FG-101">13 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-103A"><td><button class="engineering-tag-link" data-line-select="BG-103A">BG-103A</button></td><td>Process gas branch</td><td>V-101 inlet</td><td>Raw process gas · Gas</td><td id="lineflow-BG-103A">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-103B"><td><button class="engineering-tag-link" data-line-select="BG-103B">BG-103B</button></td><td>F-101 outlet</td><td>E-101 inlet</td><td>Filtered biogas · Gas</td><td id="lineflow-BG-103B">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-104"><td><button class="engineering-tag-link" data-line-select="BG-104">BG-104</button></td><td>E-101 outlet</td><td>ENG-201 manifold</td><td>Conditioned gas · Gas</td><td id="lineflow-BG-104">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="CD-101"><td><button class="engineering-tag-link" data-line-select="CD-101">CD-101</button></td><td>V-101 / F-101 / E-101 drains</td><td>V-102</td><td>Condensate · Liquid</td><td id="lineflow-CD-101">TBD</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">DRAIN BASIS TBD</span></td></tr>
+              <tr data-line-row="CD-102"><td><button class="engineering-tag-link" data-line-select="CD-102">CD-102</button></td><td>BG-HDR-101 low point</td><td>DP-101</td><td>Condensate · Liquid</td><td id="lineflow-CD-102">TBD</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">DRAIN BASIS TBD</span></td></tr>
+              <tr data-line-row="EL-301"><td><button class="engineering-tag-link" data-line-select="EL-301">EL-301</button></td><td>GEN-201</td><td>TR-301</td><td>Generator output · Electrical</td><td id="lineflow-EL-301">466 kWe</td><td>Conductor TBD</td><td>Cable / bus spec TBD</td><td>Voltage / insulation TBD</td><td><span class="data-status pending">ELECTRICAL TBD</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="engineering-line-layout">
+          <section class="engineering-document-card">
+            <span>01 · INTERACTIVE CHECK</span><h4>คำนวณความเร็วในท่อก๊าซเบื้องต้น</h4>
+            <p>เลือก Line ID แล้วเปลี่ยนสมมติฐานเพื่อดูว่าเส้นผ่านศูนย์กลางภายในส่งผลต่อความเร็วของก๊าซอย่างไร</p>
+            <div class="engineering-input-grid">
+              <label class="engineering-field"><span>Line ID สำหรับคำนวณ</span>
+                <select id="lineSizingLine" data-line-sizing>
+                  <option value="BG-101">BG-101 · Header to K-101</option>
+                  <option value="BG-102">BG-102 · K-101 discharge</option>
+                  <option value="FG-101">FG-101 · Flare branch</option>
+                  <option value="BG-103A">BG-103A · KO inlet</option>
+                  <option value="BG-103B">BG-103B · Filter to Cooler</option>
+                  <option value="BG-104">BG-104 · Cooler to Engine</option>
+                </select>
+              </label>
+              <label class="engineering-field"><span>Pressure at calculation point · kPa(g)</span><input id="lineSizingPressure" data-line-sizing type="number" step="0.1" min="-100" max="500" value="4.5"></label>
+              <label class="engineering-field"><span>Gas temperature · °C</span><input id="lineSizingTemperature" data-line-sizing type="number" step="0.5" min="-100" max="300" value="25"></label>
+              <label class="engineering-field"><span>Internal diameter, Dᵢ · mm</span><input id="lineSizingID" data-line-sizing type="number" step="1" min="1" max="2000" value="100"></label>
+              <label class="engineering-field"><span>Target velocity · m/s (user study input)</span><input id="lineSizingTarget" data-line-sizing type="number" step="0.5" min="0.1" max="100" value="10"></label>
+            </div>
+            <div class="engineering-note"><b>ค่าตั้งต้นเพื่อฝึก:</b> Dᵢ = 100 mm, Pressure = 4.5 kPa(g), Temperature = 25 °C และ Target = 10 m/s เป็นตัวอย่างที่ผู้ใช้แก้ไขได้ ไม่ใช่ Design Basis ของโครงการ</div>
+          </section>
+          <section class="engineering-document-card">
+            <span>02 · CALCULATION OUTPUT</span><h4>ผลการคำนวณจากสมมติฐาน</h4>
+            <div class="engineering-calc-result-grid">
+              <div><small>Standard flow · Qₙ</small><b id="lineSizingStandardFlow">250.0</b><span>Nm³/h</span></div>
+              <div><small>Actual flow · Qₐ</small><b id="lineSizingActualFlow">258.5</b><span>m³/h</span></div>
+              <div><small>Calculated velocity · v</small><b id="lineSizingVelocity">9.1</b><span>m/s</span></div>
+              <div><small>Required internal ID</small><b id="lineSizingRequiredID">95.7</b><span>mm at target velocity</span></div>
+            </div>
+            <div class="engineering-calculation-status" id="lineSizingStatus" data-severity="ok">ความเร็วไม่เกินค่าเป้าหมายที่ผู้ใช้กำหนด</div>
+            <p class="engineering-formula-explain" id="lineSizingFlowSource">Flow source: Simulator total gas flow · 250 Nm³/h</p>
+            <p class="engineering-formula-explain">Qₐ = Qₙ × (Tₐ / Tₙ) × (Pₙ / Pₐ), assuming ideal gas (Z = 1)</p>
+            <p class="engineering-formula-explain">v = Qₐ / 3600 ÷ (πDᵢ² / 4) · Dᵢ,required = √(4Qₐ / (πvtarget))</p>
+            <p class="engineering-footnote">ใช้ Tₙ = 273.15 K และ Pₙ = 101.325 kPa(a) เป็นฐานคำนวณ Nm³ แบบจำลองนี้ใช้ Pₐ = 101.325 + ค่า Gauge และสมมติ Z = 1 ไม่รวมความดันตกคร่อม การเปลี่ยนองค์ประกอบก๊าซ ความชื้นจริง หรือ Compressibility ดังนั้นเป็น Screening Calculator เพื่อเรียนรู้เท่านั้น ไม่ใช่ Pipe Sizing Package</p>
+          </section>
+        </div>
+        <div class="engineering-note warning"><b>สิ่งที่ต้องทำก่อนออกแบบท่อจริง:</b> ยืนยัน Flow Case (Normal / Minimum / Maximum / Start-up), composition, molecular weight, operating &amp; design P/T, gas compressibility, dew point, corrosion / H₂S / siloxane compatibility, pressure-drop allowance, noise, line class, code, supports, slope, drain pockets และ tie-in / isometric</div>
+      </section>
+      <section id="engineering-view-datasheets" class="engineering-view">
+        <div class="engineering-section-heading">
+          <div><span>EQUIPMENT DATA / VENDOR DOCUMENT REGISTER</span><h3>Equipment Datasheets &amp; Design Inputs</h3><p>เลือก Tag เพื่อดูข้อมูลที่แบบจำลองมีอยู่ ข้อมูลสำหรับจัดซื้อ/ออกแบบที่ยังขาด และเอกสารที่ต้องขอจากผู้ผลิต</p></div>
+          <div class="pid-titleblock-mini"><small>DOCUMENT REGISTER</small><b>LFG-DS-001</b><small>REVISION 41 · PRELIMINARY</small></div>
+        </div>
+        <div class="engineering-datasheet-layout">
+          <aside class="engineering-document-card engineering-datasheet-selector">
+            <span>SELECT EQUIPMENT TAG</span><h4>เลือกเครื่องจักร</h4>
+            <label class="engineering-field"><span>Equipment Tag</span>
+              <select id="datasheetEquipment">
+                <option value="blower">K-101 · Gas Booster</option>
+                <option value="knockout">V-101 · Knockout Drum</option>
+                <option value="filter">F-101 · Gas Filter</option>
+                <option value="cooler">E-101 · Gas Cooler</option>
+                <option value="flare">FL-101 · Flare System</option>
+                <option value="engine">ENG-201 · Gas Engine</option>
+                <option value="generator">GEN-201 · Generator</option>
+                <option value="transformer">TR-301 · Transformer</option>
+              </select>
+            </label>
+            <div class="engineering-document-actions">
+              <button type="button" data-datasheet-action="pid">เปิดบน P&amp;ID</button>
+              <button type="button" data-datasheet-action="3d">เปิดอุปกรณ์ใน 3D</button>
+            </div>
+            <div class="engineering-note"><b>สถานะเอกสาร:</b> TRAINING / PRELIMINARY — ไม่มี Vendor Datasheet หรือข้อมูลรับรองผู้ผลิตแนบอยู่ในเว็บไซต์นี้</div>
+          </aside>
+          <section class="engineering-document-card engineering-datasheet-detail">
+            <div class="engineering-datasheet-title">
+              <div><small id="datasheetCategory">ROTATING EQUIPMENT</small><h4 id="datasheetTag">K-101</h4><b id="datasheetName">Gas booster / blower</b></div>
+              <span id="datasheetStatus" class="data-status pending">MODEL / DESIGN TBD</span>
+            </div>
+            <p id="datasheetPurpose">สร้างความดันต่างเพื่อดูดก๊าซจาก Header และส่งผ่านชุดปรับสภาพ</p>
+            <div class="engineering-datasheet-block"><h5>ค่าที่อ่านได้จากแบบจำลอง (Live model data)</h5><p id="datasheetModelValues">Gas flow: 250 Nm³/h · PT-101 model indication: 4.5 kPa(g) model indication</p></div>
+            <div class="engineering-datasheet-block"><h5>ข้อมูลที่ต้องกำหนดใน Engineering Design</h5><ul id="datasheetRequired"><li>Flow range / flow cases</li><li>Operating and design pressure</li></ul></div>
+            <div class="engineering-datasheet-block"><h5>เอกสารที่ต้องขอจากผู้ผลิต / Vendor</h5><ul id="datasheetVendor"><li>Certified datasheet</li><li>Outline / GA drawing</li><li>Operating manual</li></ul></div>
+            <div class="engineering-note warning"><b>หลักการใช้งาน:</b> ค่า Model เป็นเพียงค่าที่ตั้งใน Simulator ไม่ได้แปลว่าเป็น Rated Capacity หรือ Design Condition ของอุปกรณ์ ข้อมูลที่ยังไม่มีต้องคงสถานะ TBD จนกว่าจะมี Design Basis และเอกสารผู้ผลิตรองรับ</div>
+          </section>
+        </div>
+      </section>
     </div>
     <footer class="engineering-desk-footer"><span>DOCUMENT STATUS: TRAINING / CONCEPT ONLY</span><span>SIZE / MATERIAL / DESIGN PRESSURE / DESIGN TEMPERATURE: TBD</span><span id="engineeringFooterStatus">MODEL NOT CONNECTED TO FIELD PLC / SCADA</span></footer>
   </section>
@@ -600,6 +702,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261224-42"></script>
+<script type="module" src="./app.js?v=20261225-43"></script>
 </body>
 </html>
