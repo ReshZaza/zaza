@@ -47,10 +47,25 @@ try {
   const canvas = await page.locator('#scene canvas').boundingBox();
   assert.ok(canvas && canvas.width > 300 && canvas.height > 250,
     '3D canvas must have a usable viewport size');
+  assert.ok(canvas.width > 1200,
+    '3D canvas should occupy the main screen width while the inspector drawer is closed');
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
+    'Inspector drawer must start closed so the 3D model gets the full work area');
+  await page.locator('[data-action="panel"]').click();
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'false',
+    'Header information action must open the inspector drawer');
+  assert.equal(await page.locator('[data-action="panel"]').getAttribute('aria-expanded'),'true',
+    'Inspector toggle must expose its expanded state to assistive technology');
+  await page.locator('[data-action="panel-close"]').click();
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
+    'Inspector close button must close the drawer');
+  assert.ok(await page.locator('[data-action="fullscreen"]').count()===1,
+    'A dedicated full-screen action must be present in the main toolbar');
 
   assert.ok(portAuditMessage, 'Runtime equipment-port bounds audit must execute');
   assert.deepEqual(portWarnings, [], 'No pipe endpoint may be outside its host equipment bounds');
 
+  await page.locator('[data-action="panel"]').click();
   await page.locator('[data-tab="instrumentation"]').click();
   assert.equal(await page.locator('[data-instrument]').count(), 6,
     'Six tagged instruments and control devices must be listed');
@@ -311,6 +326,16 @@ try {
   await page.locator('[data-action="reset-sim"]').click();
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileOverflow=await page.evaluate(()=>({
+    width:document.documentElement.scrollWidth,
+    height:document.documentElement.scrollHeight,
+    viewportWidth:window.innerWidth,
+    viewportHeight:window.innerHeight
+  }));
+  assert.ok(mobileOverflow.width<=mobileOverflow.viewportWidth,
+    'Mobile layout must not create horizontal page overflow');
+  assert.ok(mobileOverflow.height<=mobileOverflow.viewportHeight,
+    'Mobile layout must fit inside the dynamic viewport without page-level vertical overflow');
   await page.locator('[data-action="engineering"]').click();
   await page.waitForFunction(() => !document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
   const mobilePidWidth=await page.locator('.pid-sheet-scroll').evaluate(node=>({
@@ -357,6 +382,7 @@ try {
   console.log(portAuditMessage);
   console.log('Simulator: gross/net power and adjustable auxiliary load');
   console.log('Tour panel: fold, keep state during step changes, and unfold');
+  console.log('Responsive shell: full-viewport, contextual inspector drawer and mobile overflow checks');
 } finally {
   await browser.close();
 }

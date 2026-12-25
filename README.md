@@ -236,3 +236,15 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - เชื่อม Datasheet ไป P&ID และเปิดอุปกรณ์ที่ตรงกันในโมเดล 3D ได้
 - เพิ่ม Browser Smoke Test ตรวจจำนวน Line ID, การอัปเดต flow จาก Simulator, ความสัมพันธ์ระหว่าง Diameter กับ Velocity, การเลือก Datasheet และการนำทางกลับ P&ID
 - คงค่า DN / Schedule / Material / Design Pressure / Design Temperature / Rated Capacity และ Vendor-certified values เป็น TBD จนกว่าจะมี Design Basis, ข้อมูลจริง และเอกสารผู้ผลิต
+
+
+## REV 42 — Immersive full-viewport layout and readable responsive UI
+
+- เปลี่ยนโครงหน้าให้ใช้พื้นที่หน้าต่างเบราว์เซอร์เต็มความกว้างและความสูง (100dvh) โดยไม่จำกัดความกว้างสูงสุดแบบเดิม
+- ปรับพื้นที่หลักให้โมเดล 3D ใช้พื้นที่ทำงานเกือบทั้งหมด ไม่จองคอลัมน์แผงข้อมูลด้านขวาตลอดเวลา
+- เปลี่ยน Inspector เป็นแผงด้านข้างแบบเปิด/ปิดได้จากปุ่มข้อมูล และเปิดอัตโนมัติเมื่อเลือกเครื่องจักรหรือ Instrument
+- เพิ่มปุ่ม Fullscreen API ใน Header สำหรับเข้า/ออกโหมดเต็มจอผ่านการกดของผู้ใช้; เมื่อเบราว์เซอร์ไม่รองรับหรือไม่อนุญาต เว็บไซต์ยังคงใช้พื้นที่หน้าต่างเต็มอยู่
+- รองรับ safe area บนอุปกรณ์ที่มีรอยบาก, Dynamic Viewport Height, จอมือถือแนวตั้ง/แนวนอน, แท็บเล็ต และจอคอมพิวเตอร์
+- จัดชื่อแท็บ Engineering ให้สั้นลง ใช้การเลื่อนแนวนอนแทนการย่อข้อความ และเพิ่มขนาดตัวอักษรในเอกสารและแผงรายละเอียด
+- ลดองค์ประกอบแสดงผลที่ซ้ำ/ไม่จำเป็น เช่น Timeline และ FPS ในแถบล่าง โดยคงปุ่มควบคุมกระบวนการไว้
+- เพิ่ม Browser Smoke Test สำหรับความกว้างพื้นที่ 3D, สถานะเปิด/ปิด Inspector, Fullscreen control และการไม่ล้นกรอบหน้าจอมือถือ

@@ -201,3 +201,11 @@ if (!html.includes('assuming ideal gas (Z = 1)') || !html.includes('Pₙ = 101.3
 if (!app.includes("datasheetActionButton.dataset.datasheetAction==='3d'")) throw new Error('Datasheet must link to the corresponding 3D equipment.');
 if (!css.includes('.engineering-line-layout') || !css.includes('.engineering-datasheet-layout') || !css.includes('@media(max-width:620px)')) throw new Error('REV 41 engineering document responsive styles are missing.');
 console.log('REV 41 line list, line-sizing calculator and datasheet checks passed.');
+
+
+if (!html.includes('viewport-fit=cover') || !html.includes('data-action="fullscreen"') || !html.includes('data-action="panel"')) throw new Error('REV 42 viewport-fit and screen controls are missing.');
+if (!html.includes('class="info-panel is-closed"') || !html.includes('data-action="panel-close"')) throw new Error('Inspector must start as a closed contextual drawer.');
+if (!css.includes('height:100dvh') || !css.includes('width:100%;max-width:none') || !css.includes('.info-panel.is-open') || !css.includes('grid-template-columns:64px minmax(0,1fr)')) throw new Error('REV 42 full-screen responsive viewport and inspector drawer styles are missing.');
+if (!css.includes('.engineering-table th{padding:12px;font-size:11px') || !css.includes('.engineering-note{margin-top:14px;padding:12px 14px;font-size:12px')) throw new Error('Engineering document typography must be increased to readable sizes.');
+for (const required of ['function setInspectorOpen(open)','function toggleAppFullscreen()','function updateFullscreenButton()','if(action===\'panel\')','if(action===\'fullscreen\')','setInspectorOpen(true)']) if (!app.includes(required)) throw new Error('REV 42 responsive control behaviour is missing: '+required);
+console.log('REV 42 full-screen layout, inspector drawer and readable type checks passed.');

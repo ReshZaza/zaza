@@ -550,7 +550,7 @@ function selectInstrument(ins){
   controls.target.copy(target);
   camera.position.copy(target.clone().add(v(3.2,2.25,4.2)));
   controls.minDistance=1.8;controls.maxDistance=140;controls.update();
-  setTab('instrumentation');
+  setTab('instrumentation');setInspectorOpen(true);
   renderInstrumentationPanel();
   $('sceneStatus').textContent='INSTRUMENT SELECTED · '+ins.tag;
 }
@@ -2631,6 +2631,63 @@ window.addEventListener('keydown',e=>{
 });
 
 // Inspector and navigation
+let inspectorOpen=false;
+function setInspectorOpen(open){
+  inspectorOpen=!!open;
+  const panel=$('infoPanel');
+  const toggle=document.querySelector('[data-action="panel"]');
+  if(panel){
+    panel.classList.toggle('is-open',inspectorOpen);
+    panel.classList.toggle('is-closed',!inspectorOpen);
+    panel.setAttribute('aria-hidden',String(!inspectorOpen));
+  }
+  if(toggle){
+    toggle.setAttribute('aria-expanded',String(inspectorOpen));
+    toggle.setAttribute('aria-label',inspectorOpen?'ปิดแผงข้อมูล':'เปิดแผงข้อมูล');
+    toggle.classList.toggle('active',inspectorOpen);
+  }
+}
+function toggleInspectorPanel(){setInspectorOpen(!inspectorOpen);}
+function updateFullscreenButton(){
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const button=document.querySelector('[data-action="fullscreen"]');
+  if(!button)return;
+  button.setAttribute('aria-pressed',String(active));
+  button.setAttribute('aria-label',active?'ออกจากโหมดเต็มจอ':'เข้าสู่โหมดเต็มจอ');
+  const label=button.querySelector('.fullscreen-label');
+  if(label)label.textContent=active?'ออกจากเต็มจอ':'เต็มจอ';
+  button.classList.toggle('active',active);
+}
+async function toggleAppFullscreen(){
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  const target=$('.app-shell');
+  try{
+    if(active){
+      if(exit)await exit.call(document);
+      return;
+    }
+    const request=target?.requestFullscreen||target?.webkitRequestFullscreen;
+    if(!request){
+      $('sceneStatus').textContent='หน้าจอเต็มพื้นที่เว็บแล้ว · เบราว์เซอร์นี้ไม่รองรับ Fullscreen API';
+      return;
+    }
+    try{
+      const result=request===target.requestFullscreen?request.call(target,{navigationUI:'hide'}):request.call(target);
+      if(result&&typeof result.then==='function')await result;
+    }catch(firstError){
+      if(request===target.requestFullscreen)await request.call(target);
+      else throw firstError;
+    }
+  }catch(error){
+    $('sceneStatus').textContent='ไม่สามารถเข้าโหมดเต็มจอได้ · ใช้พื้นที่เว็บเต็มหน้าต่างแทน';
+    console.warn('Fullscreen request was not granted:',error?.message||error);
+  }finally{updateFullscreenButton();}
+}
+document.addEventListener('fullscreenchange',updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+setInspectorOpen(false);
+updateFullscreenButton();
 function setTab(name){
   document.querySelectorAll('.panel-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('.panel-page').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
@@ -2922,6 +2979,7 @@ function closeEngineeringDesk(){
 }
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&engineeringDeskOpen){closeEngineeringDesk();return;}
+  if(event.key==='Escape'&&inspectorOpen){setInspectorOpen(false);return;}
   if(!engineeringDeskOpen||(event.key!=='Enter'&&event.key!==' '))return;
   const instrumentNode=event.target.closest('#pidSvg [data-pid-instrument]');
   if(instrumentNode){event.preventDefault();selectEngineeringInstrument(instrumentNode.dataset.pidInstrument);return;}
@@ -3096,8 +3154,8 @@ function selectComponent(c){
   clearInstrumentHelper();selectedInstrument=null;
   if(exploded)exitExploded();
   updateComponentPanel(c);if(!walkMode)focusComponent(c);
+  setTab('components');setInspectorOpen(true);
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
-  setTab('components');
 }
 function trackFadeRoot(root,skipRoot=null){
   const visit=node=>{
@@ -3758,6 +3816,9 @@ document.addEventListener('click',(e)=>{
   const button=e.target.closest('[data-action]');
   if(!button)return;
   const action=button.dataset.action;
+  if(action==='panel'){toggleInspectorPanel();return;}
+  if(action==='panel-close'){setInspectorOpen(false);return;}
+  if(action==='fullscreen'){toggleAppFullscreen();return;}
   if(action==='engineering')openEngineeringDesk();
   if(action==='walk')enterWalkMode();
   if(action==='walk-exit')exitWalkMode();
