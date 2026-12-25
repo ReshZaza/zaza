@@ -219,6 +219,8 @@ console.log('REV 42.1 compact / portrait / landscape viewport checks passed.');
 
 if (!html.includes('id="panelScrim"') || !html.includes('id="panelCloseButton"') || !html.includes('class="info-panel is-closed"') || !html.includes('aria-hidden="true" inert')) throw new Error('REV 43 contextual inspector drawer markup is incomplete.');
 for (const token of ['function setInspectorOpen(open,{focus=false,restoreFocus=false}={})','function scheduleResize()','new ResizeObserver(scheduleResize)','window.visualViewport?.addEventListener(\'resize\',scheduleResize']) if (!app.includes(token)) throw new Error('REV 43 drawer accessibility / viewport resize implementation missing: '+token);
+if (!app.includes("$('panelCloseButton')?.focus({preventScroll:true});") || app.includes("requestAnimationFrame(()=> $('panelCloseButton')?.focus({preventScroll:true}));")) throw new Error('Inspector keyboard focus must move immediately without waiting for a 3D animation frame.');
+console.log('Inspector focus handoff is synchronous and independent of 3D render timing.');
 if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('setInspectorOpen(!inspectorOpen,{focus:!inspectorOpen,restoreFocus:inspectorOpen})')) throw new Error('REV 43 inspector focus restoration behavior is missing.');
 if (!css.includes('.panel-scrim.is-open') || !css.includes('prefers-reduced-motion:reduce') || !css.includes('position:sticky;top:46px;z-index:6;')) throw new Error('REV 43 drawer backdrop, persistent inspector tabs and reduced-motion styling are missing.');
 if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('new ResizeObserver(scheduleResize)')) throw new Error('REV 43 inspector and renderer behavior is missing.');
