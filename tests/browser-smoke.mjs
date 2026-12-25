@@ -349,6 +349,8 @@ try {
     'Opening an equipment tag in 3D must select the corresponding model component');
   await page.locator('[data-action="engineering"]').click();
   await page.locator('[data-engineering-action="close"]').click();
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
+    'Closing Engineering Workbench must restore the inspector state that was open before entering it');
   await page.locator('[data-tab="simulator"]').click();
   await page.locator('[data-action="reset-sim"]').click();
 
