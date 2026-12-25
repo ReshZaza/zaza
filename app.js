@@ -3251,6 +3251,9 @@ function beginStoryCameraMove(id){
   if(!document.documentElement.classList.contains('embed-mode'))return;
   const component=components.find(item=>item.id===id);
   if(!component)return;
+  document.documentElement.dataset.storyTarget=id;
+  clearStoryAutoRotateTimer();
+  setStoryAutoRotate(false);
   if(walkMode)exitWalkMode();
   if(exploded)exitExploded();
   if(processTour)stopProcessTour(false);
