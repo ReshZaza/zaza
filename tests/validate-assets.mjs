@@ -275,7 +275,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-53') || !html.includes('app.js?v=20261225-58')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-54') || !html.includes('app.js?v=20261225-59')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
@@ -338,3 +338,43 @@ for (const token of [
   "event.data?.type==='lfg-builder-route'","event.data?.type==='lfg-builder-focus'","event.data?.type==='lfg-builder-overview'"
 ]) if (!app.includes(token)) throw new Error('Build Your Plant 3D integration is incomplete: '+token);
 if (!html.includes('builder-mode')) throw new Error('Engineering Lab builder embed mode is missing.');
+
+for (const token of [
+  'function animateUiEntry(node)',
+  "animateUiEntry(card.querySelector('.tour-machine-card'))",
+  "animateUiEntry(card.querySelector('.tour-part-focus'))",
+  "animateUiEntry($('tab-'+name))",
+  "animateUiEntry($('engineering-view-'+tab))",
+  "$('tourStepCount').textContent='ขั้นตอน "
+]) if (!app.includes(token)) throw new Error('Process Tour / Engineering Lab view transition is missing: '+token);
+for (const token of [
+  '.process-tour-card h2{',
+  'font-size:22px;',
+  '#tourMachineWhat{',
+  'font-size:14px;',
+  'max-height:min(68vh,680px)',
+  '.ui-view-enter{',
+  '@keyframes uiViewEnter'
+]) if (!css.includes(token)) throw new Error('Readable Process Tour typography / UI transition styling is missing: '+token);
+for (const token of [
+  'ขั้นตอน 01 / 08',
+  'อุปกรณ์ที่กำลังดู',
+  '<small>รับเข้า</small>',
+  '<small>ส่งต่อ</small>'
+]) if (!html.includes(token)) throw new Error('Plain-language Process Tour labels are missing: '+token);
+const buildPlantHtml = fs.readFileSync(path.join(root,'build-plant.html'),'utf8');
+for (const token of [
+  'function animateBuilderEntry(node)',
+  'animateBuilderEntry(stepList)',
+  'animateBuilderEntry(caption)',
+  "animateBuilderEntry(document.querySelector('.route-options'))",
+  '.builder-content-enter{animation:builderContentEnter'
+]) if (!buildPlantHtml.includes(token)) throw new Error('Builder route / equipment transition is missing: '+token);
+const smokeSource=fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8');
+for (const token of [
+  'Process Tour text must be comfortably readable on desktop',
+  'Process Tour typography must remain readable on a 390px mobile screen',
+  'Switching inspector tabs must animate the new panel content',
+  'Switching process routes must animate the route selection area'
+]) if (!smokeSource.includes(token)) throw new Error('Browser coverage for readable animated UI is missing: '+token);
+console.log('Process Tour typography, plain-language labels and animated view transitions checks passed.');
