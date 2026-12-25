@@ -1129,10 +1129,11 @@ body{background:linear-gradient(135deg,#edf5f3 0%,#e3eff3 52%,#f3f6ed 100%)}
   --ui-border:rgba(164,194,204,.18);
   --ui-panel:rgba(8,21,31,.97);
 }
-html,body{width:100%;height:100%;margin:0}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{overflow:hidden;overscroll-behavior:none}
 .app-shell{
-  width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;
+  position:fixed;inset:0;
+  width:100vw;max-width:none;height:100vh;height:100dvh;min-height:0;
   margin:0;border:0;
   grid-template-rows:clamp(58px,6.5vh,72px) minmax(0,1fr) clamp(50px,6vh,62px);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -1461,4 +1462,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 }
 @media(prefers-reduced-motion:reduce){
   .info-panel,.header-action,.rail-button{transition:none}
+}
+
+@media(max-width:380px){
+  .brand small{display:none}
+  .brand b{font-size:10px;letter-spacing:.5px}
+  .header-action{width:36px;min-width:36px;padding:0}
+  .header-action>span:not(:first-child){display:none}
+  .walk-launch{min-width:0;padding:0 7px;font-size:10px}
+  .topbar{gap:6px;padding-inline:7px}
+  .top-right{gap:4px}
 }

@@ -209,3 +209,7 @@ if (!css.includes('height:100dvh') || !css.includes('width:100%;max-width:none')
 if (!css.includes('.engineering-table th{padding:12px;font-size:11px') || !css.includes('.engineering-note{margin-top:14px;padding:12px 14px;font-size:12px')) throw new Error('Engineering document typography must be increased to readable sizes.');
 for (const required of ['function setInspectorOpen(open)','function toggleAppFullscreen()','function updateFullscreenButton()','if(action===\'panel\')','if(action===\'fullscreen\')','setInspectorOpen(true)']) if (!app.includes(required)) throw new Error('REV 42 responsive control behaviour is missing: '+required);
 console.log('REV 42 full-screen layout, inspector drawer and readable type checks passed.');
+
+if (!css.includes('position:fixed;inset:0;') || !css.includes('@media(max-width:380px)')) throw new Error('REV 42.1 fixed viewport and compact mobile header styles are missing.');
+if (!browser.includes('Compact 320px mobile layout') || !browser.includes('Landscape mobile layout') || !browser.includes('Immersive app shell must end')) throw new Error('REV 42.1 compact and landscape viewport regression tests are missing.');
+console.log('REV 42.1 compact / portrait / landscape viewport checks passed.');

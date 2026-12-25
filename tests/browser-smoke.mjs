@@ -336,6 +336,41 @@ try {
     'Mobile layout must not create horizontal page overflow');
   assert.ok(mobileOverflow.height<=mobileOverflow.viewportHeight,
     'Mobile layout must fit inside the dynamic viewport without page-level vertical overflow');
+  const mobileAppBox=await page.locator('.app-shell').evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    return {top:r.top,bottom:r.bottom,height:r.height,viewport:window.innerHeight};
+  });
+  assert.equal(mobileAppBox.top,0,'Immersive app shell must start at the top edge of the mobile viewport');
+  assert.ok(Math.abs(mobileAppBox.bottom-mobileAppBox.viewport)<=1,
+    'Immersive app shell must end at the bottom edge of the dynamic viewport');
+
+  await page.setViewportSize({width:320,height:568});
+  const compactLayout=await page.evaluate(()=>({
+    rootWidth:document.documentElement.scrollWidth,viewportWidth:window.innerWidth,
+    headerWidth:document.querySelector('.topbar')?.scrollWidth,
+    headerClient:document.querySelector('.topbar')?.clientWidth,
+    shellHeight:document.querySelector('.app-shell')?.getBoundingClientRect().height,
+    viewportHeight:window.innerHeight
+  }));
+  assert.ok(compactLayout.rootWidth<=compactLayout.viewportWidth,
+    'Compact 320px mobile layout must not overflow horizontally');
+  assert.ok(compactLayout.headerWidth<=compactLayout.headerClient,
+    'Compact mobile header actions must fit without clipping or horizontal overflow');
+  assert.ok(Math.abs(compactLayout.shellHeight-compactLayout.viewportHeight)<=1,
+    'Compact mobile app shell must fit the available height');
+
+  await page.setViewportSize({width:844,height:390});
+  const landscapeLayout=await page.evaluate(()=>({
+    rootWidth:document.documentElement.scrollWidth,viewportWidth:window.innerWidth,
+    rootHeight:document.documentElement.scrollHeight,viewportHeight:window.innerHeight,
+    shellHeight:document.querySelector('.app-shell')?.getBoundingClientRect().height
+  }));
+  assert.ok(landscapeLayout.rootWidth<=landscapeLayout.viewportWidth,
+    'Landscape mobile layout must not overflow horizontally');
+  assert.ok(landscapeLayout.rootHeight<=landscapeLayout.viewportHeight,
+    'Landscape mobile layout must not overflow vertically');
+  assert.ok(Math.abs(landscapeLayout.shellHeight-landscapeLayout.viewportHeight)<=1,
+    'Landscape app shell must exactly fit the available height');
   await page.locator('[data-action="engineering"]').click();
   await page.waitForFunction(() => !document.querySelector('#engineeringDesk')?.classList.contains('hidden'));
   const mobilePidWidth=await page.locator('.pid-sheet-scroll').evaluate(node=>({

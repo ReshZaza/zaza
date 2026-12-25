@@ -248,3 +248,10 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - จัดชื่อแท็บ Engineering ให้สั้นลง ใช้การเลื่อนแนวนอนแทนการย่อข้อความ และเพิ่มขนาดตัวอักษรในเอกสารและแผงรายละเอียด
 - ลดองค์ประกอบแสดงผลที่ซ้ำ/ไม่จำเป็น เช่น Timeline และ FPS ในแถบล่าง โดยคงปุ่มควบคุมกระบวนการไว้
 - เพิ่ม Browser Smoke Test สำหรับความกว้างพื้นที่ 3D, สถานะเปิด/ปิด Inspector, Fullscreen control และการไม่ล้นกรอบหน้าจอมือถือ
+
+
+### REV 42.1 — Mobile viewport overflow correction
+
+- ยึด App Shell กับขอบหน้าจอด้วย Fixed Viewport และ Dynamic Viewport Height เพื่อไม่ให้เอกสารหลักเลื่อนเกินจอบนอุปกรณ์ที่มีแถบ Browser เปลี่ยนขนาด
+- ย่อ Header ให้เหมาะกับมือถือจอเล็ก 320 px โดยเก็บปุ่มข้อมูล, เต็มจอ และเดินสำรวจไว้
+- เพิ่ม Browser Smoke Test สำหรับจอ 320 × 568, มือถือแนวตั้ง 390 × 844 และแนวนอน 844 × 390
