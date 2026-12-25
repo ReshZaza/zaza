@@ -724,6 +724,10 @@ try {
     'Virtual walk controls must be visible on touch-first screens');
   await touchPage.locator('[data-action="walk"]').click();
   await touchPage.waitForFunction(()=>!document.querySelector('#walk-hud')?.classList.contains('hidden'),null,{timeout:5000});
+  assert.equal(await touchPage.locator('#infoPanel').getAttribute('aria-hidden'),'false',
+    'Inspector must remain open and usable while walking when it was already open');
+  assert.equal(await touchPage.locator('#panelScrim').evaluate(el=>el.classList.contains('walk-through')),true,
+    'Inspector backdrop must enter walk-through mode so it cannot block walk HUD controls');
   await touchPage.locator('#walkTouchMovePad').evaluate(node=>{
     const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     node.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:91,pointerType:'touch',clientX:x,clientY:y}));
@@ -751,6 +755,8 @@ try {
   await touchPage.locator('[data-action="walk-exit"]').click();
   assert.equal(await touchPage.locator('#walk-hud').evaluate(el=>el.classList.contains('hidden')),true,
     'Touch walk mode must exit cleanly');
+  assert.equal(await touchPage.locator('#panelScrim').evaluate(el=>!el.classList.contains('walk-through')),true,
+    'Inspector backdrop must return to normal close behavior after walking');
   await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await touchSession.send('Emulation.clearDeviceMetricsOverride');
   await touchSession.detach();
