@@ -287,3 +287,9 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - เพิ่ม Browser Smoke Test สำหรับ Actual output, Engineering Reference Audit, Process Tour transport และ Touch controls
 
 ข้อจำกัด: ค่า Potential/Actual, การแบ่งก๊าซไป Flare เมื่อเครื่องยนต์หยุด, Alarm และ Interlock เป็น logic สำหรับการเรียนรู้เท่านั้น ไม่ใช่ PLC/SCADA, Safety PLC, Process Simulator ที่ผ่านการสอบเทียบ หรือคำสั่งควบคุมอุปกรณ์จริง.
+
+
+## REV 48 — Walk HUD และ Inspector ทำงานร่วมกัน
+- แก้ชั้นฉากหลังของแผงข้อมูลไม่ให้บังปุ่มควบคุมโหมดเดินสำรวจ เมื่อผู้ใช้เปิดแผงข้อมูลค้างไว้แล้วเริ่มเดิน
+- ยังคงเปิดแผงข้อมูลและปรับค่าจำลองได้ระหว่างเดิน โดยปิดการรับคลิกของ scrim เฉพาะช่วงที่อยู่ในโหมดเดิน และคืนพฤติกรรมปิดแผงตามปกติเมื่อออกจากโหมดเดิน
+- เพิ่ม Browser Smoke coverage สำหรับกรณีเปิด Inspector ค้างไว้ → เข้า Walk Mode → ใช้ปุ่มควบคุมสัมผัส → ออกจาก Walk Mode → ตรวจคืนสภาพ scrim
