@@ -13,7 +13,7 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Engineering Lab | Landfill Gas to Energy</title>
-<link rel="stylesheet" href="./style.css?v=20261225-55">
+<link rel="stylesheet" href="./style.css?v=20261225-56">
 <link rel="stylesheet" href="./embed.css?v=2">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
@@ -23,7 +23,7 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 54 · BUILD YOUR PLANT CAMERA STATE</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 47 · ENGINEERING SYSTEM UPDATE</span></div>
   <div class="top-right">
     <button type="button" class="header-action panel-toggle" data-action="panel" aria-controls="infoPanel" aria-expanded="false" aria-label="เปิดแผงข้อมูล"><span aria-hidden="true">☷</span><span>ข้อมูล</span></button>
     <button type="button" class="header-action fullscreen-toggle" data-action="fullscreen" aria-pressed="false" aria-label="เข้าสู่โหมดเต็มจอ"><span aria-hidden="true">⛶</span><span class="fullscreen-label">เต็มจอ</span></button>
@@ -48,7 +48,7 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
         <span class="engineering-desk-mark">ENG</span>
         <div><small>ENGINEERING WORKBENCH · LFG-PID-001</small><h2>ระบบผลิตไฟฟ้าจากก๊าซหลุมฝังกลบ</h2><p>Process &amp; Instrumentation · Training Simulator</p></div>
       </div>
-      <div class="engineering-desk-meta"><span class="engineering-revision">REV 43</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
+      <div class="engineering-desk-meta"><span class="engineering-revision">REV 47</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
     </header>
     <nav class="engineering-tabs" aria-label="Engineering documents">
       <button class="engineering-tab active" data-engineering-tab="pid" aria-label="P and ID">P&amp;ID</button>
@@ -63,7 +63,7 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
       <section id="engineering-view-pid" class="engineering-view active">
         <div class="engineering-section-heading">
           <div><span>PROCESS &amp; INSTRUMENTATION DIAGRAM</span><h3>P&amp;ID · ระบบรวบรวมก๊าซและผลิตกำลังไฟฟ้า</h3><p>เลือก Equipment Tag หรือ Instrument Bubble บนแบบเพื่ออ่านหน้าที่ ค่าเดินระบบ และเปิดตำแหน่งอุปกรณ์ในโมเดล 3D</p></div>
-          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 43 · TRAINING</small></div>
+          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 47 · TRAINING</small></div>
         </div>
         <div class="pid-workspace">
           <div class="pid-main">
@@ -361,8 +361,13 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
           <div class="engineering-live-card"><small>Fuel Input</small><b id="balanceFuelInput">1,228</b><span>kWth</span></div>
           <div class="engineering-live-card"><small>Gross Generation</small><b id="balanceGross">466</b><span>kWe</span></div>
           <div class="engineering-live-card"><small>Auxiliary Load</small><b id="balanceAux">35</b><span>kWe</span></div>
-          <div class="engineering-live-card featured"><small>Net Export</small><b id="balanceNet">431</b><span>kWe</span></div>
+          <div class="engineering-live-card featured"><small>Potential Net Export</small><b id="balanceNet">431</b><span>kWe</span></div>
+          <div class="engineering-live-card"><small>Actual Gas to Engine</small><b id="balanceActualEngineGas">0</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>Actual Gas to Flare</small><b id="balanceActualFlareGas">250</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>Actual Gross Generation</small><b id="balanceActualGross">0</b><span>kWe</span></div>
+          <div class="engineering-live-card featured"><small>Actual Net Export</small><b id="balanceActualNet">0</b><span>kWe</span></div>
         </div>
+        <p id="actualPowerBalanceNote" class="engineering-note">Actual Generation และ Actual Net Export จะเป็นศูนย์เมื่อเครื่องยนต์ยังไม่อยู่ในสถานะ RUNNING ส่วน Potential เป็นค่าประเมินจากตัวแปรที่ผู้ใช้ตั้ง</p>
         <div class="engineering-calc-layout">
           <section class="engineering-formula-card"><span>01 · GAS SPLIT</span><h4>สมดุลปริมาณก๊าซ</h4><code>Q_total = Q_engine + Q_flare</code><code>Q_engine = Q_total × (1 − flare share)</code><code>Q_flare = Q_total × flare share</code><p id="balanceGasEquation">250 = 238 + 13 Nm³/h (ค่าปัดเศษ)</p></section>
           <section class="engineering-formula-card"><span>02 · FUEL ENERGY</span><h4>พลังงานเคมีในก๊าซเชื้อเพลิง</h4><code>Q_CH4 = Q_engine × CH₄ fraction</code><code>Fuel Input = Q_CH4 × LHV_CH4</code><p>LHV_CH₄ = 9.94 kWh/Nm³ เป็นสมมติฐานในแบบจำลอง ไม่ใช่ผลวิเคราะห์ก๊าซจริง</p><p id="balanceFuelEquation">Fuel Input = Q_CH4 × 9.94</p></section>
@@ -392,7 +397,7 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
       <section id="engineering-view-lines" class="engineering-view">
         <div class="engineering-section-heading">
           <div><span>PROCESS PIPING / LINE CLASS / HYDRAULIC CHECK</span><h3>Line List &amp; Preliminary Gas-Line Sizing</h3><p>เชื่อมหมายเลขท่อบน P&amp;ID เข้ากับต้นทาง–ปลายทาง หน้าที่ สภาวะที่ทราบ และข้อมูลที่ยังต้องออกแบบ</p></div>
-          <div class="pid-titleblock-mini"><small>DOCUMENT NO.</small><b>LFG-LST-001</b><small>REVISION 41 · TRAINING</small></div>
+          <div class="pid-titleblock-mini"><small>DOCUMENT NO.</small><b>LFG-LST-001</b><small>REVISION 47 · TRAINING</small></div>
         </div>
         <div class="engineering-note warning"><b>ขอบเขตข้อมูล:</b> อัตราการไหลที่แสดงเป็นค่าจาก Simulator ไม่ใช่ข้อมูลวัดจริง ส่วน DN / Schedule / Material / Design Pressure / Design Temperature / Insulation และ Pipe Class ยังเป็น TBD ทั้งหมด ห้ามนำขนาดตัวอย่างในเครื่องคำนวณไปใช้สั่งซื้อหรือก่อสร้าง</div>
         <div class="engineering-table-wrap line-list-table-wrap">
@@ -510,6 +515,20 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
       <h2 id="tourTitle">กระบวนการผลิตพลังงาน</h2>
       <p id="tourDescription">กล้องจะพาไปดูอุปกรณ์ตามลำดับการทำงาน</p>
 
+      <div class="tour-playback" aria-label="ควบคุมการนำชมกระบวนการ">
+        <button type="button" data-tour-control="prev" disabled aria-label="ย้อนกลับหนึ่งขั้นตอน">‹ ย้อนขั้น</button>
+        <button type="button" data-tour-control="pause" disabled aria-pressed="false">Ⅱ พักนำชม</button>
+        <button type="button" data-tour-control="next" disabled aria-label="ไปขั้นตอนถัดไป">ขั้นถัดไป ›</button>
+        <label for="tourSpeed">ความเร็ว
+          <select id="tourSpeed" disabled>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2.0×</option>
+          </select>
+        </label>
+        <button type="button" data-tour-control="exit" disabled class="tour-exit-control">จบและกลับภาพรวม</button>
+      </div>
       <div class="tour-machine-card">
         <div class="tour-machine-head">
           <div>
@@ -544,6 +563,20 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
       <div class="walk-mode-switch" aria-label="เลือกมุมมองตัวละคร">
         <button type="button" data-walk-view="first" aria-label="เปลี่ยนเป็นมุมมองบุคคลที่ 1" aria-pressed="false">บุคคลที่ 1</button>
         <button type="button" data-walk-view="third" aria-label="เปลี่ยนเป็นมุมมองบุคคลที่ 3" aria-pressed="true" class="active">บุคคลที่ 3</button>
+      </div>
+      <div class="walk-touch-controls" id="walkTouchControls" aria-label="ชุดควบคุมเดินสำรวจบนหน้าจอสัมผัส">
+        <div class="walk-touch-pad walk-touch-move" id="walkTouchMovePad" role="group" aria-label="จอยควบคุมทิศทางเดิน">
+          <span class="walk-touch-stick" id="walkTouchMoveStick"></span>
+          <small>เดิน</small>
+        </div>
+        <div class="walk-touch-pad walk-touch-look" id="walkTouchLookPad" role="group" aria-label="ปัดเพื่อหมุนกล้อง">
+          <span>ปัดเพื่อหมุนกล้อง</span>
+        </div>
+        <div class="walk-touch-actions">
+          <button type="button" data-walk-touch-action="jump" data-pressed="false">กระโดด</button>
+          <button type="button" data-walk-touch-action="run" data-pressed="false">วิ่ง</button>
+          <button type="button" data-action="walk-interact">E · สำรวจ</button>
+        </div>
       </div>
       <div class="walk-crosshair"></div>
       <div class="walk-hint"><b>FACTORY EXPLORER · FIRST / THIRD PERSON</b><span id="walkHint">เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · กด V หรือ 1 / 3 เพื่อสลับมุมมอง</span></div>
@@ -619,15 +652,18 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
       <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
       <div class="result-grid">
         <div class="result-card"><small>พลังงานเคมีในก๊าซ (Fuel input)</small><b id="fuelEnergyOutput">1,228</b><span>kWth</span></div>
-        <div class="result-card"><small>กำลังไฟฟ้ารวม (Gross)</small><b id="powerOutput">466</b><span>kW</span></div>
-        <div class="result-card featured"><small>กำลังไฟฟ้าสุทธิ (Net)</small><b id="netPowerOutput">431</b><span>kW</span></div>
+        <div class="result-card"><small>ศักยภาพกำลังไฟฟ้ารวม (Potential Gross)</small><b id="powerOutput">466</b><span>kW</span></div>
+        <div class="result-card featured"><small>ศักยภาพกำลังไฟฟ้าสุทธิ (Potential Net)</small><b id="netPowerOutput">431</b><span>kW</span></div>
+        <div class="result-card"><small>กำลังผลิตจริงตามสถานะเครื่องยนต์ (Actual Gross)</small><b id="actualPowerOutput">0</b><span>kW</span></div>
+        <div class="result-card featured"><small>กำลังไฟฟ้าสุทธิจริง (Actual Net)</small><b id="actualNetPowerOutput">0</b><span>kW</span></div>
         <div class="result-card"><small>พลังงานส่วนที่ไม่แสดงเป็นไฟฟ้า</small><b id="conversionLossOutput">761</b><span>kWth</span></div>
-        <div class="result-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
-        <div class="result-card"><small>ก๊าซไป Flare</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
-        <div class="result-card"><small>ไฟฟ้าที่ใช้ภายใน</small><b id="auxPowerOutput">35</b><span>kW</span></div>
+        <div class="result-card"><small>ก๊าซที่จัดสรรให้เครื่องยนต์ (Potential)</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>ก๊าซที่จัดสรรไป Flare (Potential)</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>โหลดไฟฟ้าช่วยเดินเครื่อง</small><b id="auxPowerOutput">35</b><span>kW</span></div>
       </div>
+      <p id="actualPowerNote" class="actual-power-note" aria-live="polite">เครื่องยนต์ STOPPED · Actual Generation และ Net Export เป็น 0 kW ในแบบจำลอง ส่วน Potential ยังแสดงจากค่าก๊าซที่ตั้งไว้</p>
       <section class="energy-balance" aria-label="สมดุลพลังงานโดยประมาณ">
-        <div class="energy-balance-heading"><b>สมดุลพลังงาน</b><small>FUEL → GENERATION → EXPORT</small></div>
+        <div class="energy-balance-heading"><b>สมดุลพลังงานคาดการณ์</b><small>POTENTIAL FUEL → GENERATION → EXPORT</small></div>
         <div class="energy-balance-row">
           <div class="energy-balance-label"><span>พลังงานเคมีในก๊าซที่เข้าเครื่องยนต์</span><b><span id="energyFuelLabel">1,228</span> kWth</b></div>
           <div class="energy-balance-track" role="img" aria-label="สัดส่วนพลังงานเชื้อเพลิงที่เปลี่ยนเป็นไฟฟ้าและส่วนที่ไม่แสดงเป็นไฟฟ้า">
@@ -717,6 +753,6 @@ if(experienceParams.has("builder"))document.documentElement.classList.add("build
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261225-59"></script>
+<script type="module" src="./app.js?v=20261225-60"></script>
 </body>
 </html>
