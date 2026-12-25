@@ -1500,3 +1500,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   }
 }
 @media(prefers-reduced-motion:reduce){.panel-scrim,.info-panel{transition:none}}
+
+/* Keep drawer visibility immediate for reliable keyboard focus; animate only its slide. */
+.info-panel{transition:transform .24s ease}
