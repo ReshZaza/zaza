@@ -3859,13 +3859,15 @@ function beginTourStep(index){
 function startProcessTour(){
   if(walkMode)exitWalkMode();if(exploded)exitExploded(true);
   if(processTour)stopProcessTour(false);
+  const initialInspectorOpen=inspectorOpen;
+  if(initialInspectorOpen)setInspectorOpen(false);
   playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
   resetTourCard();
   processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,
     initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),
     initialDamping:controls.enableDamping,initialEnabled:controls.enabled,
     initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance,
-    initialHallShellVisible:hallObstructionShell.visible};
+    initialHallShellVisible:hallObstructionShell.visible,initialInspectorOpen};
   hallObstructionShell.visible=false;
   document.documentElement.dataset.processTourCutaway='on';
   syncHallCutawayButton();
@@ -3885,6 +3887,7 @@ function stopProcessTour(restoreCamera=false){
   syncHallCutawayButton();
   if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
   setTourButton();
+  if(s.initialInspectorOpen)setInspectorOpen(true,{focus:true});
 }
 function toggleProcessTour(){
   if(!processTour){startProcessTour();return;}
@@ -3953,6 +3956,7 @@ function updateProcessTour(dt){
     document.documentElement.dataset.processTourCutaway='off';
     processTour=null;setTourButton();syncHallCutawayButton();
     $('process-tour-card').classList.add('hidden');resetTourCard();
+    if(s.initialInspectorOpen)setInspectorOpen(true,{focus:true});
     $('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';
     $('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();
   }
