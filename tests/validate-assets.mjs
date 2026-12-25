@@ -292,6 +292,17 @@ for (const token of [
   'experience.html?embed=1&amp;builder=1','lfg-builder-route','lfg-builder-focus',
   'lfg-builder-overview','lfg-builder-labels'
 ]) if (!buildPlantHtml.includes(token)) throw new Error('Build Your Plant configurator is incomplete: '+token);
+for (const required of [
+  'function setStoryCameraTransition(move)',
+  'function finishStoryCameraTransition(move)',
+  "document.documentElement.dataset.storyCameraState='moving'",
+  "document.documentElement.dataset.storyCameraState='idle'",
+  'move.fallbackTimer=window.setTimeout(()=>finishStoryCameraTransition(move)',
+  'if(raw>=1)finishStoryCameraTransition(move)'
+]) if (!app.includes(required)) throw new Error('Embedded camera transition recovery / observable state is missing: '+required);
+if (!fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8').includes("dataset.storyCameraState === 'idle'")) throw new Error('Embedded camera transition completion is not covered by browser smoke tests.');
+console.log('Embedded camera transitions, recovery timeout and observable completion state checks passed.');
+
 for (const token of [
   "const builderEmbedMode = new URLSearchParams(location.search).has('builder')",
   'function clearBuilderRouteHighlights()','function setBuilderRouteHighlights(mainIds=[],branchIds=[])',
