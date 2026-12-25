@@ -220,7 +220,7 @@ console.log('REV 42.1 compact / portrait / landscape viewport checks passed.');
 if (!html.includes('id="panelScrim"') || !html.includes('id="panelCloseButton"') || !html.includes('class="info-panel is-closed"') || !html.includes('aria-hidden="true" inert')) throw new Error('REV 43 contextual inspector drawer markup is incomplete.');
 for (const token of ['function setInspectorOpen(open,{focus=false,restoreFocus=false}={})','function scheduleResize()','new ResizeObserver(scheduleResize)','window.visualViewport?.addEventListener(\'resize\',scheduleResize']) if (!app.includes(token)) throw new Error('REV 43 drawer accessibility / viewport resize implementation missing: '+token);
 if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('setInspectorOpen(!inspectorOpen,{focus:!inspectorOpen,restoreFocus:inspectorOpen})')) throw new Error('REV 43 inspector focus restoration behavior is missing.');
-if (!css.includes('.panel-scrim.is-open') || !css.includes('prefers-reduced-motion:reduce')) throw new Error('REV 43 drawer backdrop and reduced-motion styling are missing.');
+if (!css.includes('.panel-scrim.is-open') || !css.includes('prefers-reduced-motion:reduce') || !css.includes('.panel-tabs{position:sticky;top:0;z-index:6;')) throw new Error('REV 43 drawer backdrop, persistent inspector tabs and reduced-motion styling are missing.');
 if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('new ResizeObserver(scheduleResize)')) throw new Error('REV 43 inspector and renderer behavior is missing.');
 console.log('REV 43 drawer accessibility, backdrop and viewport-resize checks passed.');
 
@@ -273,7 +273,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-51') || !html.includes('app.js?v=20261225-55')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-52') || !html.includes('app.js?v=20261225-55')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
