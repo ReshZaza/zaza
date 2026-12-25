@@ -136,7 +136,7 @@ if (!app.includes("camera.lookAt(controls.target);\n  }\n  // OrbitControls is i
 if (!app.includes("s.duration=4.8") || !app.includes("s.phase='overview'") || !app.includes("s.phase='collapse'")) throw new Error('The process tour must explain the machine overview and hold readable part explanations before collapsing and zooming out.');
 if (!app.includes("s.phase='move';s.elapsed=0;s.duration=1.9;") || !app.includes("s.toPosition=s.close.position.clone();s.toTarget=s.close.target.clone();")) throw new Error('Each equipment tour must move directly to one inspection camera position.');
 if (app.includes("s.phase='approach'") || app.includes("s.phase='zoom-out'") || app.includes("s.wide=getTourPose")) throw new Error('The process tour must not double-zoom or zoom out between part explanations.');
-if (!app.includes("if(!walkMode&&!processTour)controls.update();")) throw new Error('OrbitControls must not compete with the process-tour camera tween.');
+if (!app.includes("if(!walkMode&&!processTour&&!storyCameraTransition)controls.update();")) throw new Error('OrbitControls must not compete with scripted camera transitions.');
 if (!app.includes("if(s.phase==='move'||s.phase==='return'){")) throw new Error('The camera may move only when entering a machine or returning to the overview.');
 const tourUpdate = app.slice(app.indexOf("function updateProcessTour(dt)"), app.indexOf("\nfunction rotateSelectedPart", app.indexOf("function updateProcessTour(dt)")));
 const cameraGate = tourUpdate.indexOf("if(s.phase==='move'||s.phase==='return'){");
