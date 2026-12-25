@@ -728,6 +728,8 @@ try {
     'Inspector must remain open and usable while walking when it was already open');
   assert.equal(await touchPage.locator('#panelScrim').evaluate(el=>el.classList.contains('walk-through')),true,
     'Inspector backdrop must enter walk-through mode so it cannot block walk HUD controls');
+  assert.equal(await touchPage.locator('.walk-exit-header').isVisible(),true,
+    'A walk exit action must remain visible in the top bar above the mobile inspector drawer');
   await touchPage.locator('#walkTouchMovePad').evaluate(node=>{
     const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     node.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:91,pointerType:'touch',clientX:x,clientY:y}));
@@ -757,6 +759,8 @@ try {
     'Touch walk mode must exit cleanly');
   assert.equal(await touchPage.locator('#panelScrim').evaluate(el=>!el.classList.contains('walk-through')),true,
     'Inspector backdrop must return to normal close behavior after walking');
+  assert.equal(await touchPage.locator('.walk-exit-header').isVisible(),false,
+    'The top-bar walk exit action must hide after leaving walk mode');
   await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await touchSession.send('Emulation.clearDeviceMetricsOverride');
   await touchSession.detach();
