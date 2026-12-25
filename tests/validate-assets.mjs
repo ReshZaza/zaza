@@ -287,6 +287,16 @@ for (const token of [
 ]) if (!app.includes(token)) throw new Error('Manual Lab Cutaway logic missing: '+token);
 if (!html.includes('data-action="wall-cutaway"') || !css.includes('.small-tool[aria-pressed="true"]')) throw new Error('Manual Cutaway button styling/markup missing.');
 
+for (const token of [
+  'let inspectorOpenBeforeEngineering=false;',
+  'if(!engineeringDeskOpen)inspectorOpenBeforeEngineering=inspectorOpen;',
+  'const restoreInspector=inspectorOpenBeforeEngineering;',
+  'inspectorOpenBeforeEngineering=false;',
+  'if(restoreInspector)setInspectorOpen(true,{focus:true});'
+]) if (!app.includes(token)) throw new Error('Engineering Workbench inspector-state restoration is missing: '+token);
+if (!fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8').includes('Closing Engineering Workbench must restore the inspector state')) throw new Error('Inspector restoration is not covered by the browser smoke test.');
+console.log('Engineering Workbench restores the previous inspector state and is covered by browser smoke tests.');
+
 const buildPlantHtml = fs.readFileSync(path.join(root,'build-plant.html'),'utf8');
 for (const token of [
   'Build your plant','data-route="recovery"','data-route="power"',
