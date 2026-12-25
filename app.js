@@ -3288,9 +3288,11 @@ function beginStoryCameraMove(id){
     elapsed:0,duration:1.25,
     fromPosition:camera.position.clone(),toPosition:target.clone().addScaledVector(direction,distance),
     fromTarget:controls.target.clone(),toTarget:target,
-    minDistance:Math.max(2,radius*.72),maxDistance:Math.max(70,radius*10)
+    minDistance:controls.minDistance,maxDistance:controls.maxDistance
   };
   controls.enabled=false;
+  controls.minDistance=Math.max(2,radius*.72);
+  controls.maxDistance=Math.max(70,radius*10);
   setStoryCameraTransition(move);
 }
 function updateStoryCameraTransition(dt){
