@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed-mode");</script>
+<meta name="theme-color" content="#07131d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Engineering Lab | Landfill Gas to Energy</title>
+<link rel="stylesheet" href="./style.css?v=20261225-47">\n<link rel="stylesheet" href="./embed.css?v=1">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main class="app-shell">
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 43 · REFINED INTERACTION & RESPONSIVE UX</span></div>
+  <div class="top-right">
+    <button type="button" class="header-action panel-toggle" data-action="panel" aria-controls="infoPanel" aria-expanded="false" aria-label="เปิดแผงข้อมูล"><span aria-hidden="true">☷</span><span>ข้อมูล</span></button>
+    <button type="button" class="header-action fullscreen-toggle" data-action="fullscreen" aria-pressed="false" aria-label="เข้าสู่โหมดเต็มจอ"><span aria-hidden="true">⛶</span><span class="fullscreen-label">เต็มจอ</span></button>
+    <button type="button" class="walk-launch" data-action="walk">เดินสำรวจ <small>FIRST / THIRD PERSON</small></button>
+  </div>
+</header>
+
+<section class="workspace">
+  <aside class="tool-rail" aria-label="เครื่องมือโมเดล">
+    <button class="rail-button active" data-action="overview" title="ภาพรวม"><span>⌂</span><small>ภาพรวม</small></button>
+    <button class="rail-button" data-action="explode" title="แยกชิ้นส่วน"><span>⤢</span><small>แยกชิ้น</small></button>
+    <button class="rail-button" data-action="labels" title="ป้ายกำกับ"><span>⌖</span><small>ป้ายชื่อ</small></button>
+    <button class="rail-button" data-action="engineering" title="Engineering Workbench"><span>⌑</span><small>วิศวกรรม</small></button>
+    <div class="rail-divider"></div>
+    <button class="rail-button" data-action="tour" title="เริ่มกระบวนการ"><span>▷</span><small>เริ่มระบบ</small></button>
+    <button class="rail-button" data-action="reset" title="รีเซ็ตมุมมอง"><span>⟳</span><small>รีเซ็ต</small></button>
+  </aside>
+
+  <section id="engineeringDesk" class="engineering-desk hidden" aria-label="Engineering Workbench">
+    <header class="engineering-desk-header">
+      <div class="engineering-desk-brand">
+        <span class="engineering-desk-mark">ENG</span>
+        <div><small>ENGINEERING WORKBENCH · LFG-PID-001</small><h2>ระบบผลิตไฟฟ้าจากก๊าซหลุมฝังกลบ</h2><p>Process &amp; Instrumentation · Training Simulator</p></div>
+      </div>
+      <div class="engineering-desk-meta"><span class="engineering-revision">REV 43</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
+    </header>
+    <nav class="engineering-tabs" aria-label="Engineering documents">
+      <button class="engineering-tab active" data-engineering-tab="pid" aria-label="P and ID">P&amp;ID</button>
+      <button class="engineering-tab" data-engineering-tab="register" aria-label="ทะเบียนอุปกรณ์">อุปกรณ์</button>
+      <button class="engineering-tab" data-engineering-tab="envelope" aria-label="ช่วงการเดินระบบ">ช่วงเดินระบบ</button>
+      <button class="engineering-tab" data-engineering-tab="balance" aria-label="สมดุลกระบวนการ">สมดุลพลังงาน</button>
+      <button class="engineering-tab" data-engineering-tab="cause" aria-label="Cause and Effect">Alarm</button>
+      <button class="engineering-tab" data-engineering-tab="lines" aria-label="รายการท่อและคำนวณขนาด">รายการท่อ</button>
+      <button class="engineering-tab" data-engineering-tab="datasheets" aria-label="Equipment Datasheets">Datasheet</button>
+    </nav>
+    <div class="engineering-desk-content">
+      <section id="engineering-view-pid" class="engineering-view active">
+        <div class="engineering-section-heading">
+          <div><span>PROCESS &amp; INSTRUMENTATION DIAGRAM</span><h3>P&amp;ID · ระบบรวบรวมก๊าซและผลิตกำลังไฟฟ้า</h3><p>เลือก Equipment Tag หรือ Instrument Bubble บนแบบเพื่ออ่านหน้าที่ ค่าเดินระบบ และเปิดตำแหน่งอุปกรณ์ในโมเดล 3D</p></div>
+          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 43 · TRAINING</small></div>
+        </div>
+        <div class="pid-workspace">
+          <div class="pid-main">
+            <div class="pid-sheet-scroll">
+              <svg id="pidSvg" class="pid-svg" viewBox="0 0 1440 690" role="group" aria-label="P&ID diagram of landfill gas collection, conditioning, flare, gas engine and electrical export">
+                <defs>
+                  <pattern id="pidGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e7eeeb" stroke-width=".7"/></pattern>
+                  <marker id="pidArrowGas" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b78328"/></marker>
+                  <marker id="pidArrowDrain" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2189a2"/></marker>
+                  <marker id="pidArrowFlare" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#c96a42"/></marker>
+                  <marker id="pidArrowPower" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#287ab6"/></marker>
+                </defs>
+                <rect x="0" y="0" width="1440" height="690" fill="#fbfdfc"/>
+                <rect x="0" y="0" width="1440" height="690" fill="url(#pidGrid)"/>
+                <rect x="14" y="14" width="1412" height="662" fill="none" stroke="#a9bbb5" stroke-width="1.2"/>
+                <text x="34" y="43" class="pid-drawing-title">LANDFILL GAS COLLECTION &amp; POWER GENERATION</text>
+                <text x="34" y="63" class="pid-drawing-subtitle">PROCESS SCHEMATIC · NOT TO SCALE · SELECT TAGS TO INSPECT</text>
+                <g transform="translate(1120 24)">
+                  <rect width="284" height="46" rx="4" class="pid-status-box"/>
+                  <text x="13" y="17" class="pid-small-label">SIMULATED ENGINE STATE</text>
+                  <text id="pidEngineState" x="13" y="35" class="pid-status-value">STOPPED</text>
+                  <text id="pidAlarmState" x="270" y="35" text-anchor="end" class="pid-status-alarm">0 ALARMS</text>
+                </g>
+                <text x="37" y="112" class="pid-zone-label">01 · GAS COLLECTION</text>
+                <text x="490" y="112" class="pid-zone-label">02 · GAS CONDITIONING</text>
+                <text x="965" y="112" class="pid-zone-label">03 · POWER GENERATION &amp; EXPORT</text>
+
+                <!-- Main process gas line: landfill header to blower suction. -->
+                <path class="pid-line pid-gas-line" d="M188 322 H283" marker-end="url(#pidArrowGas)"/>
+                <text x="207" y="307" class="pid-line-number">BG-101 · RAW BIOGAS</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Landfill gas collection wells and header LC-101" data-pid-asset="landfill">
+                  <rect x="38" y="259" width="150" height="126" rx="7" class="pid-equipment-shell"/>
+                  <path d="M53 344 Q80 323 107 344 T173 344" class="pid-ground-line"/>
+                  <path d="M65 342V294M88 342V282M111 342V298M134 342V286M157 342V301" class="pid-well"/>
+                  <path d="M60 294h10m13 -12h10m13 16h10m13 -26h10m13 29h10" class="pid-well-cap"/>
+                  <path d="M65 292V274H157V290" class="pid-header-line"/>
+                  <text x="113" y="365" text-anchor="middle" class="pid-tag">LC-101</text>
+                  <text x="113" y="378" text-anchor="middle" class="pid-equipment-name">LANDFILL WELLS</text>
+                </g>
+                <g class="pid-instrument" tabindex="0" role="button" aria-label="PT-101 pressure transmitter" data-pid-instrument="PT-101">
+                  <path d="M238 322V261" class="pid-instrument-stem"/>
+                  <circle cx="238" cy="239" r="22" class="pid-instrument-bubble"/>
+                  <text x="238" y="243" text-anchor="middle" class="pid-instrument-letter">PT</text>
+                  <text x="238" y="210" text-anchor="middle" class="pid-instrument-tag">PT-101</text>
+                  <text id="pidPT101Value" x="238" y="276" text-anchor="middle" class="pid-live-value">4.5 kPa</text>
+                </g>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas header and pipework BG-101" data-pid-asset="header">
+                  <rect x="270" y="285" width="28" height="74" rx="3" class="pid-equipment-shell"/>
+                  <path d="M278 292V352M290 292V352" class="pid-header-detail"/>
+                  <text x="284" y="374" text-anchor="middle" class="pid-tag">BG-HDR</text>
+                </g>
+                <!-- Blower -->
+                <path class="pid-line pid-gas-line" d="M298 322H321" marker-end="url(#pidArrowGas)"/>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas booster K-101" data-pid-asset="blower">
+                  <rect x="321" y="267" width="112" height="110" rx="7" class="pid-equipment-shell"/>
+                  <circle cx="376" cy="313" r="27" class="pid-machine-symbol"/>
+                  <path d="M376 289v48m-23 -24h46m-39 -17l32 34m0 -34l-32 34" class="pid-machine-spoke"/>
+                  <text x="376" y="358" text-anchor="middle" class="pid-tag">K-101</text>
+                  <text x="376" y="370" text-anchor="middle" class="pid-equipment-name">GAS BOOSTER</text>
+                </g>
+                <path class="pid-line pid-gas-line" d="M433 322H477" marker-end="url(#pidArrowGas)"/>
+                <circle cx="477" cy="322" r="5.5" class="pid-junction"/>
+                <text x="442" y="307" class="pid-line-number">BG-102</text>
+                <g class="pid-instrument" tabindex="0" role="button" aria-label="FT-101 gas flow transmitter" data-pid-instrument="FT-101">
+                  <path d="M455 322V270" class="pid-instrument-stem"/>
+                  <circle cx="455" cy="248" r="22" class="pid-instrument-bubble"/>
+                  <text x="455" y="252" text-anchor="middle" class="pid-instrument-letter">FT</text>
+                  <text x="455" y="220" text-anchor="middle" class="pid-instrument-tag">FT-101</text>
+                  <text id="pidFT101Value" x="455" y="285" text-anchor="middle" class="pid-live-value">250 Nm³/h</text>
+                </g>
+
+                <!-- Flare branch from blower discharge tee. -->
+                <path class="pid-line pid-flare-line" d="M477 322V174H566" marker-end="url(#pidArrowFlare)"/>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="CV-101 flare control valve" data-pid-instrument="CV-101">
+                  <path d="M477 230l-16 -15v30Z M477 230l16 -15v30Z" class="pid-control-valve"/>
+                  <path d="M477 214V198" class="pid-valve-stem"/>
+                  <rect x="462" y="185" width="30" height="14" rx="3" class="pid-actuator"/>
+                  <text x="477" y="163" text-anchor="middle" class="pid-instrument-tag">CV-101</text>
+                  <text id="pidCV101Value" x="477" y="268" text-anchor="middle" class="pid-live-value">10%</text>
+                </g>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Flare stack FL-101" data-pid-asset="flare">
+                  <rect x="566" y="108" width="125" height="105" rx="7" class="pid-equipment-shell"/>
+                  <path d="M611 189V145h35v44M604 145h49" class="pid-stack-symbol"/>
+                  <path d="M628 141q-15 -15 0 -26q15 11 0 26" class="pid-flame-symbol"/>
+                  <text x="628" y="199" text-anchor="middle" class="pid-tag">FL-101</text>
+                  <text x="628" y="209" text-anchor="middle" class="pid-equipment-name">FLARE STACK</text>
+                </g>
+                <text x="500" y="130" class="pid-line-number">FG-101 · BYPASS / EXCESS GAS</text>
+
+                <!-- Main treatment train. -->
+                <path class="pid-line pid-gas-line" d="M477 322H525" marker-end="url(#pidArrowGas)"/>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Knockout drum V-101" data-pid-asset="knockout">
+                  <rect x="525" y="269" width="74" height="116" rx="25" class="pid-vessel-shell"/>
+                  <path d="M535 279h54M535 375h54" class="pid-vessel-head"/>
+                  <path d="M540 318h44m-44 8h44m-44 8h44" class="pid-demister"/>
+                  <text x="562" y="405" text-anchor="middle" class="pid-tag">V-101</text>
+                  <text x="562" y="418" text-anchor="middle" class="pid-equipment-name">KNOCKOUT</text>
+                </g>
+                <path class="pid-line pid-gas-line" d="M599 322H660" marker-end="url(#pidArrowGas)"/>
+                <text x="612" y="307" class="pid-line-number">BG-103A</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas filter F-101" data-pid-asset="filter">
+                  <rect x="660" y="284" width="82" height="76" rx="5" class="pid-equipment-shell"/>
+                  <path d="M675 294l25 55m0 -55l25 55m-42 -55l25 55" class="pid-filter-pleat"/>
+                  <text x="701" y="379" text-anchor="middle" class="pid-tag">F-101</text>
+                  <text x="701" y="392" text-anchor="middle" class="pid-equipment-name">GAS FILTER</text>
+                </g>
+                <path class="pid-line pid-gas-line" d="M742 322H807" marker-end="url(#pidArrowGas)"/>
+                <text x="755" y="307" class="pid-line-number">BG-103B</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas cooler E-101" data-pid-asset="cooler">
+                  <rect x="807" y="284" width="95" height="76" rx="5" class="pid-equipment-shell"/>
+                  <path d="M822 296l24 52m0 -52l24 52m0 -52l24 52" class="pid-heat-exchanger"/>
+                  <text x="854" y="379" text-anchor="middle" class="pid-tag">E-101</text>
+                  <text x="854" y="392" text-anchor="middle" class="pid-equipment-name">GAS COOLER</text>
+                </g>
+                <g class="pid-instrument" tabindex="0" role="button" aria-label="TT-101 gas temperature transmitter" data-pid-instrument="TT-101">
+                  <path d="M927 322V269" class="pid-instrument-stem"/>
+                  <circle cx="927" cy="247" r="22" class="pid-instrument-bubble"/>
+                  <text x="927" y="251" text-anchor="middle" class="pid-instrument-letter">TT</text>
+                  <text x="927" y="219" text-anchor="middle" class="pid-instrument-tag">TT-101</text>
+                  <text id="pidTT101Value" x="927" y="284" text-anchor="middle" class="pid-live-value">25.0 °C</text>
+                </g>
+                <path class="pid-line pid-gas-line" d="M902 322H970" marker-end="url(#pidArrowGas)"/>
+                <text x="914" y="307" class="pid-line-number">BG-104 · CONDITIONED GAS</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas engine ENG-201" data-pid-asset="engine">
+                  <rect x="970" y="261" width="125" height="124" rx="6" class="pid-equipment-shell"/>
+                  <rect x="985" y="276" width="95" height="45" rx="3" class="pid-engine-block"/>
+                  <path d="M995 288h75m-75 11h75" class="pid-engine-detail"/>
+                  <circle cx="1000" cy="344" r="9" class="pid-engine-wheel"/><circle cx="1064" cy="344" r="9" class="pid-engine-wheel"/>
+                  <text x="1032" y="366" text-anchor="middle" class="pid-tag">ENG-201</text>
+                  <text x="1032" y="378" text-anchor="middle" class="pid-equipment-name">GAS ENGINE</text>
+                </g>
+                <g class="pid-instrument" tabindex="0" role="button" aria-label="TT-201 engine coolant temperature transmitter" data-pid-instrument="TT-201">
+                  <path d="M1032 385V433" class="pid-instrument-stem"/>
+                  <circle cx="1032" cy="455" r="22" class="pid-instrument-bubble"/>
+                  <text x="1032" y="459" text-anchor="middle" class="pid-instrument-letter">TT</text>
+                  <text x="1032" y="487" text-anchor="middle" class="pid-instrument-tag">TT-201</text>
+                  <text id="pidTT201Value" x="1032" y="515" text-anchor="middle" class="pid-live-value">88.0 °C</text>
+                </g>
+                <path class="pid-line pid-power-line" d="M1095 322H1134" marker-end="url(#pidArrowPower)"/>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Generator GEN-201" data-pid-asset="generator">
+                  <rect x="1134" y="284" width="84" height="76" rx="5" class="pid-equipment-shell"/>
+                  <circle cx="1176" cy="319" r="24" class="pid-generator-symbol"/>
+                  <path d="M1161 319q15 -25 30 0q-15 25 -30 0" class="pid-generator-wave"/>
+                  <text x="1176" y="379" text-anchor="middle" class="pid-tag">GEN-201</text>
+                  <text x="1176" y="392" text-anchor="middle" class="pid-equipment-name">GENERATOR</text>
+                </g>
+                <path class="pid-line pid-power-line" d="M1218 322H1265" marker-end="url(#pidArrowPower)"/>
+                <text x="1217" y="307" class="pid-line-number">EL-301</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Transformer TR-301" data-pid-asset="transformer">
+                  <rect x="1265" y="284" width="92" height="76" rx="5" class="pid-equipment-shell"/>
+                  <path d="M1284 301q-18 18 0 36q18 -18 0 -36m26 0q-18 18 0 36q18 -18 0 -36" class="pid-transformer-coil"/>
+                  <text x="1311" y="379" text-anchor="middle" class="pid-tag">TR-301</text>
+                  <text x="1311" y="392" text-anchor="middle" class="pid-equipment-name">TRANSFORMER</text>
+                </g>
+                <path class="pid-line pid-power-line" d="M1357 322H1390" marker-end="url(#pidArrowPower)"/>
+                <text x="1394" y="307" text-anchor="end" class="pid-line-number">TO LOAD / GRID</text>
+
+                <!-- Condensate collection: separate from gas and electrical line classes. -->
+                <path class="pid-line pid-drain-line" d="M562 385V497H697V526" marker-end="url(#pidArrowDrain)"/>
+                <path class="pid-line pid-drain-line" d="M701 360V497H697"/>
+                <path class="pid-line pid-drain-line" d="M854 360V497H697"/>
+                <text x="590" y="483" class="pid-line-number pid-drain-label">CD-101 · KO / FILTER / COOLER DRAINS</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Condensate collection vessel V-102" data-pid-asset="condensate">
+                  <rect x="657" y="526" width="80" height="86" rx="20" class="pid-vessel-shell"/>
+                  <path d="M668 535h58M668 602h58" class="pid-vessel-head"/>
+                  <path d="M670 580h54" class="pid-liquid-level"/>
+                  <text x="697" y="628" text-anchor="middle" class="pid-tag">V-102</text>
+                  <text x="697" y="642" text-anchor="middle" class="pid-equipment-name">CONDENSATE POT</text>
+                </g>
+                <g class="pid-instrument" tabindex="0" role="button" aria-label="LT-101 condensate level transmitter" data-pid-instrument="LT-101">
+                  <path d="M737 568H790" class="pid-instrument-stem"/>
+                  <circle cx="812" cy="568" r="22" class="pid-instrument-bubble"/>
+                  <text x="812" y="572" text-anchor="middle" class="pid-instrument-letter">LT</text>
+                  <text x="812" y="600" text-anchor="middle" class="pid-instrument-tag">LT-101</text>
+                  <text id="pidLT101Value" x="812" y="624" text-anchor="middle" class="pid-live-value">34 %</text>
+                </g>
+                <!-- Low-point drain on the raw gas header has its own collection pot. -->
+                <path class="pid-line pid-drain-line" d="M250 322V505H360V535" marker-end="url(#pidArrowDrain)"/>
+                <text x="260" y="492" class="pid-line-number pid-drain-label">CD-102 · HEADER LOW POINT</text>
+                <g class="pid-selectable" tabindex="0" role="button" aria-label="Gas header low point drain pot DP-101" data-pid-asset="mainDrain">
+                  <rect x="327" y="535" width="66" height="70" rx="17" class="pid-vessel-shell"/>
+                  <path d="M337 546h46m-46 46h46" class="pid-vessel-head"/>
+                  <text x="360" y="620" text-anchor="middle" class="pid-tag">DP-101</text>
+                  <text x="360" y="634" text-anchor="middle" class="pid-equipment-name">DRAIN POT</text>
+                </g>
+                <text x="40" y="560" class="pid-note">NOTE: Drain collection is shown schematically; actual trap arrangement, seal, vent and disposal design require project engineering.</text>
+                <g transform="translate(40 585)">
+                  <rect width="690" height="58" rx="4" class="pid-legend-box"/>
+                  <path d="M17 19H82" class="pid-line pid-gas-line"/><text x="91" y="22" class="pid-legend-text">BIOGAS PROCESS</text>
+                  <path d="M220 19H285" class="pid-line pid-flare-line"/><text x="294" y="22" class="pid-legend-text">FLARE BRANCH</text>
+                  <path d="M420 19H485" class="pid-line pid-drain-line"/><text x="494" y="22" class="pid-legend-text">CONDENSATE</text>
+                  <path d="M17 42H82" class="pid-line pid-power-line"/><text x="91" y="45" class="pid-legend-text">ELECTRICAL POWER</text>
+                  <circle cx="260" cy="42" r="11" class="pid-instrument-bubble"/><text x="260" y="45" text-anchor="middle" class="pid-instrument-letter">PT</text><text x="279" y="45" class="pid-legend-text">INSTRUMENT BUBBLE</text>
+                </g>
+                <g transform="translate(790 585)">
+                  <rect width="614" height="58" rx="4" class="pid-titleblock"/>
+                  <path d="M0 30H614M400 0V58M505 0V58" class="pid-titleblock-line"/>
+                  <text x="12" y="18" class="pid-small-label">DRAWING TITLE</text><text x="12" y="47" class="pid-titleblock-value">LANDFILL GAS TO ENERGY · PROCESS P&amp;ID</text>
+                  <text x="412" y="18" class="pid-small-label">DRAWING NO.</text><text x="412" y="47" class="pid-titleblock-value">LFG-PID-001</text>
+                  <text x="517" y="18" class="pid-small-label">REV / STATUS</text><text x="517" y="47" class="pid-titleblock-value">40 / TRAINING</text>
+                </g>
+              </svg>
+            </div>
+            <div class="pid-live-strip">
+              <div><small>TOTAL GAS</small><b id="pidTotalGas">250</b><span>Nm³/h</span></div>
+              <div><small>ENGINE BRANCH</small><b id="pidEngineGas">238</b><span>Nm³/h</span></div>
+              <div><small>FLARE BRANCH</small><b id="pidFlareGas">13</b><span>Nm³/h</span></div>
+              <div><small>ENGINE STATE</small><b id="pidEngineStateCard">STOPPED</b><span>SIMULATED</span></div>
+            </div>
+            <p class="pid-reading-note">ค่าที่แสดงบน P&amp;ID อัปเดตจากตัวเลื่อนในหน้า “ทดลองค่า” และ Instrumentation แบบจำลอง · ไม่ใช่ค่า transmitter ภาคสนาม</p>
+          </div>
+          <aside class="pid-inspector">
+            <div class="pid-inspector-header"><small>SELECTED EQUIPMENT / INSTRUMENT</small><span id="pidInspectorKind">EQUIPMENT</span></div>
+            <div class="pid-inspector-tag" id="pidInspectorTag">LC-101</div>
+            <h4 id="pidInspectorTitle">Landfill gas collection</h4>
+            <p id="pidInspectorDescription">ระบบหลุมรวบรวมก๊าซชีวภาพและท่อ Header รับก๊าซจาก Wellfield ก่อนส่งเข้า Booster</p>
+            <div class="pid-inspector-data">
+              <div><small>หน้าที่ในกระบวนการ</small><b id="pidInspectorService">รวบรวมก๊าซดิบ</b></div>
+              <div><small>ค่าปัจจุบัน / สถานะ</small><b id="pidInspectorCurrent">250 Nm³/h</b></div>
+              <div><small>Operating / Alarm note</small><b id="pidInspectorRange">ค่าจำลองเพื่อการเรียนรู้</b></div>
+            </div>
+            <p class="pid-inspector-note" id="pidInspectorNote">ข้อมูล Design Pressure, Design Temperature, วัสดุ และขนาดท่อยังไม่ได้กำหนดในแบบจำลอง ต้องใช้ Datasheet และ Piping Specification ก่อนออกแบบจริง</p>
+            <button type="button" class="pid-open-3d" data-engineering-action="open-3d">เปิดตำแหน่งในโมเดล 3D ↗</button>
+            <p class="pid-interaction-hint">เลือกสัญลักษณ์บน P&amp;ID หรือ Tag ในตารางเพื่อเปลี่ยนข้อมูลด้านบน</p>
+          </aside>
+        </div>
+        <div class="pid-bottom-grid">
+          <section class="pid-information-card"><span>PROCESS PHILOSOPHY</span><b>Gas collection → Pressure boosting → Knockout → Filtration → Cooling → Gas engine → Generator → Transformer</b><p>กิ่งก๊าซส่วนเกินแยกจากจุดจ่ายของ Blower ไปยัง Flare ส่วนคอนเดนเสทจากอุปกรณ์ปรับสภาพถูกแยกลงระบบระบาย ไม่ควรปะปนกับสายไฟฟ้าหรือท่อก๊าซหลัก</p></section>
+          <section class="pid-information-card"><span>DRAWING LIMITATION</span><b>Conceptual / Training P&amp;ID · Not for Construction</b><p>ยังไม่แสดง Pipe DN, Pipe Class, Design Pressure/Temperature, Valve Fail Position, Relief Device Sizing, Hazardous Area Classification, Earthing Detail และ Cause &amp; Effect ที่ผ่านการรับรอง</p></section>
+        </div>
+      </section>
+
+      <section id="engineering-view-register" class="engineering-view">
+        <div class="engineering-section-heading"><div><span>EQUIPMENT &amp; LINE INDEX</span><h3>ทะเบียนอุปกรณ์และหมายเลขท่อ</h3><p>ใช้ค้นหา Tag เพื่อเข้าใจอุปกรณ์ หน้าที่ จุดเชื่อมต่อ และข้อมูลที่ต้องจัดทำใน Datasheet</p></div></div>
+        <div class="engineering-kpi-row">
+          <div class="engineering-kpi"><small>PROCESS EQUIPMENT / SYSTEMS</small><b>11</b><span>Tags in this training diagram</span></div>
+          <div class="engineering-kpi"><small>INSTRUMENT TAGS</small><b>6</b><span>PT / FT / TT / LT / CV</span></div>
+          <div class="engineering-kpi"><small>PROCESS LINE IDS</small><b>9</b><span>Gas / Flare / Drain / Power</span></div>
+          <div class="engineering-kpi"><small>DESIGN MATURITY</small><b>CONCEPT</b><span>Not a fabrication package</span></div>
+        </div>
+        <div class="engineering-table-wrap">
+          <table class="engineering-table">
+            <thead><tr><th>Equipment Tag</th><th>ชื่ออุปกรณ์</th><th>Service / Function</th><th>Model Ref.</th><th>Data Status</th></tr></thead>
+            <tbody>
+              <tr><td><button data-pid-asset="landfill" class="engineering-tag-link">LC-101</button></td><td>Landfill wells &amp; gas header</td><td>รวบรวมก๊าซชีวภาพจากหลุมฝังกลบ</td><td>LAND / HEADER</td><td><span class="data-status model">MODEL DATA</span></td></tr>
+              <tr><td><button data-pid-asset="header" class="engineering-tag-link">BG-HDR-101</button></td><td>Raw gas header &amp; pipework</td><td>ลำเลียงก๊าซจาก Header ไป Blower</td><td>PIPE</td><td><span class="data-status pending">PIPE SPEC TBD</span></td></tr>
+              <tr><td><button data-pid-asset="blower" class="engineering-tag-link">K-101</button></td><td>Gas booster / blower</td><td>สร้างความดันต่างและส่งก๊าซไปชุดปรับสภาพ</td><td>BLOWER</td><td><span class="data-status model">MODEL DATA</span></td></tr>
+              <tr><td><button data-pid-asset="knockout" class="engineering-tag-link">V-101</button></td><td>Knockout drum</td><td>แยกหยดของเหลว / ละอองก่อนกรอง</td><td>TREATMENT</td><td><span class="data-status pending">VESSEL DATA TBD</span></td></tr>
+              <tr><td><button data-pid-asset="filter" class="engineering-tag-link">F-101</button></td><td>Gas filter</td><td>ดักฝุ่นและอนุภาคปนเปื้อน</td><td>TREATMENT</td><td><span class="data-status pending">FILTER DATA TBD</span></td></tr>
+              <tr><td><button data-pid-asset="cooler" class="engineering-tag-link">E-101</button></td><td>Gas cooler</td><td>ลดอุณหภูมิและช่วยควบแน่นความชื้น</td><td>TREATMENT</td><td><span class="data-status pending">THERMAL DATA TBD</span></td></tr>
+              <tr><td><button data-pid-asset="condensate" class="engineering-tag-link">V-102</button></td><td>Condensate collection pot</td><td>รวบรวมของเหลวจาก KO / Filter / Cooler</td><td>TREATMENT</td><td><span class="data-status model">MODEL DATA</span></td></tr>
+              <tr><td><button data-pid-asset="flare" class="engineering-tag-link">FL-101</button></td><td>Flare stack</td><td>เผาทำลายก๊าซส่วนเกินตามระบบที่ออกแบบ</td><td>FLARE</td><td><span class="data-status pending">FLARE STUDY TBD</span></td></tr>
+              <tr><td><button data-pid-asset="engine" class="engineering-tag-link">ENG-201</button></td><td>Gas engine</td><td>เปลี่ยนพลังงานเชื้อเพลิงเป็นกำลังเพลา</td><td>ENGINE</td><td><span class="data-status model">SIMULATION ONLY</span></td></tr>
+              <tr><td><button data-pid-asset="generator" class="engineering-tag-link">GEN-201</button></td><td>Electrical generator</td><td>เปลี่ยนกำลังเพลาเป็นไฟฟ้า</td><td>ENGINE</td><td><span class="data-status pending">VENDOR DATA TBD</span></td></tr>
+              <tr><td><button data-pid-asset="transformer" class="engineering-tag-link">TR-301</button></td><td>Step-up transformer</td><td>ปรับระดับแรงดันก่อนส่งจ่าย</td><td>TRANSFORMER</td><td><span class="data-status pending">ELECTRICAL DATA TBD</span></td></tr>
+              <tr><td><button data-pid-asset="mainDrain" class="engineering-tag-link">DP-101</button></td><td>Gas header low-point drain pot</td><td>รับคอนเดนเสทจากจุดต่ำของท่อ Header</td><td>PIPE / DRAIN</td><td><span class="data-status pending">DRAIN DETAIL TBD</span></td></tr>
+              <tr><td><button data-pid-instrument="PT-101" class="engineering-tag-link">PT-101</button></td><td>Pressure transmitter</td><td>วัดแรงดันก๊าซก่อน Blower</td><td>I&amp;C</td><td><span class="data-status model">SIMULATED</span></td></tr>
+              <tr><td><button data-pid-instrument="FT-101" class="engineering-tag-link">FT-101</button></td><td>Gas flow transmitter</td><td>วัดอัตราการไหลก๊าซหลัง Blower</td><td>I&amp;C</td><td><span class="data-status model">SIMULATED</span></td></tr>
+              <tr><td><button data-pid-instrument="TT-101" class="engineering-tag-link">TT-101</button></td><td>Gas temperature transmitter</td><td>วัดอุณหภูมิหลัง Cooler</td><td>I&amp;C</td><td><span class="data-status model">SIMULATED</span></td></tr>
+              <tr><td><button data-pid-instrument="LT-101" class="engineering-tag-link">LT-101</button></td><td>Condensate level transmitter</td><td>วัดระดับของเหลวใน Condensate Pot</td><td>I&amp;C</td><td><span class="data-status model">SIMULATED</span></td></tr>
+              <tr><td><button data-pid-instrument="TT-201" class="engineering-tag-link">TT-201</button></td><td>Engine coolant temperature</td><td>เฝ้าระวังอุณหภูมิน้ำหล่อเย็น</td><td>I&amp;C</td><td><span class="data-status model">SIMULATED</span></td></tr>
+              <tr><td><button data-pid-instrument="CV-101" class="engineering-tag-link">CV-101</button></td><td>Flare branch control valve</td><td>แสดงตำแหน่งเปิดวาล์วตามอัตราแบ่งก๊าซ</td><td>I&amp;C</td><td><span class="data-status model">POSITION MAPPING</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="engineering-note"><b>หมายเหตุการกำหนด Tag:</b> Prefix ในแบบนี้เป็นระบบเลขอุปกรณ์เฉพาะโครงการเพื่อการฝึกอ่าน P&amp;ID และใช้ตัวอักษร PT / FT / TT / LT / CV ตามหน้าที่เครื่องมือวัดโดยย่อ ไม่ได้อ้างว่าเป็นเอกสาร ISA-5.1 ที่ผ่านการตรวจรับรองเต็มรูปแบบ</div>
+      </section>
+
+      <section id="engineering-view-envelope" class="engineering-view">
+        <div class="engineering-section-heading"><div><span>OPERATING WINDOW / ALARM LIMITS</span><h3>Operating Envelope &amp; Instrument Limits</h3><p>เปรียบเทียบค่าทดลองกับช่วงปกติ ขีดเตือน และขีด Critical เพื่อเรียนรู้การประเมินสภาพเดินระบบ</p></div></div>
+        <div class="engineering-note"><b>ข้อแยกสำคัญ:</b> ช่วง Normal คือกรอบการเดินระบบตัวอย่าง ส่วน Alarm Limit คือเกณฑ์เตือนในโมเดล และ Start Permissive คือเงื่อนไขอนุญาตเริ่มเครื่องยนต์ ทั้งสามอย่างไม่จำเป็นต้องเป็นค่าเดียวกัน</div>
+        <div class="engineering-table-wrap">
+          <table class="engineering-table envelope-table">
+            <thead><tr><th>Tag / Variable</th><th>ค่าปัจจุบัน</th><th>ช่วง Normal (Model)</th><th>Warning</th><th>Critical</th><th>Start Permissive</th><th>คำอธิบายทางวิศวกรรม</th></tr></thead>
+            <tbody>
+              <tr><td>PT-101</td><td id="envelopePT101">4.5 kPa</td><td>2.0–8.0 kPa</td><td>LO &lt;2 / HI &gt;8</td><td>LOLO ≤1.2 / HH ≥12</td><td>2–8 kPa</td><td>แรงดันผิดปกติอาจสัมพันธ์กับการอุดตัน การรั่ว หรือสภาวะดูด/จ่ายของ Blower</td></tr>
+              <tr><td>FT-101</td><td id="envelopeFT101">250 Nm³/h</td><td>80–900 Nm³/h</td><td>LO &lt;80 / HI &gt;900</td><td>LOLO ≤50 / HH ≥1100</td><td>80–900 Nm³/h</td><td>ใช้ติดตามสมดุลปริมาณก๊าซเข้าและตรวจแนวโน้มการผลิตก๊าซของหลุมฝังกลบ</td></tr>
+              <tr><td>TT-101</td><td id="envelopeTT101">25.0 °C</td><td>12–35 °C</td><td>LO &lt;12 / HI &gt;35</td><td>LOLO ≤9 / HH ≥42</td><td>12–35 °C</td><td>อุณหภูมิหลัง Cooler สัมพันธ์กับความชื้นและการควบแน่น ต้องพิจารณาร่วมกับ Dew Point</td></tr>
+              <tr><td>LT-101</td><td id="envelopeLT101">34 %</td><td>0–80 %</td><td>HI &gt;80</td><td>HH ≥92</td><td>0–80 %</td><td>ระดับสูงลดปริมาตรว่างของถังและเพิ่มความเสี่ยงของเหลวถูกพาไปปลายทาง</td></tr>
+              <tr><td>TT-201</td><td id="envelopeTT201">88.0 °C</td><td>78–96 °C</td><td>LO &lt;78 / HI &gt;96</td><td>LOLO ≤70 / HH ≥103</td><td>78–96 °C</td><td>ใช้เฝ้าระวังระบบหล่อเย็นเครื่องยนต์ ค่าจริงต้องยึดผู้ผลิตเครื่องยนต์</td></tr>
+              <tr><td>CH₄</td><td id="envelopeCH4">52 %</td><td>30–70 % Slider</td><td>—</td><td>—</td><td>≥35 %</td><td>สัดส่วนมีเทนมีผลต่อพลังงานเชื้อเพลิงและเสถียรภาพการเผาไหม้</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="engineering-footnote">Alarm limits และ permissive เป็นค่าจำลองที่กำหนดในซอฟต์แวร์นี้เท่านั้น ไม่ใช่ค่ามาตรฐานสากลหรือ Setpoint ของเครื่องจักรรุ่นใดรุ่นหนึ่ง</p>
+      </section>
+
+      <section id="engineering-view-balance" class="engineering-view">
+        <div class="engineering-section-heading"><div><span>PROCESS / MASS / ENERGY BALANCE</span><h3>Process Balance &amp; Engineering Calculations</h3><p>ติดตามการแบ่งก๊าซ การไหลของมีเทน พลังงานเชื้อเพลิง กำลังไฟฟ้ารวม และกำลังสุทธิจากค่าที่ผู้ใช้ทดลอง</p></div></div>
+        <div class="engineering-live-grid">
+          <div class="engineering-live-card"><small>ก๊าซรวมจากหลุมฝังกลบ</small><b id="balanceTotalGas">250</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="balanceEngineGas">238</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>ก๊าซไป Flare</small><b id="balanceFlareGas">13</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>มีเทนเข้าเครื่องยนต์</small><b id="balanceMethaneGas">124</b><span>Nm³/h</span></div>
+          <div class="engineering-live-card"><small>Fuel Input</small><b id="balanceFuelInput">1,228</b><span>kWth</span></div>
+          <div class="engineering-live-card"><small>Gross Generation</small><b id="balanceGross">466</b><span>kWe</span></div>
+          <div class="engineering-live-card"><small>Auxiliary Load</small><b id="balanceAux">35</b><span>kWe</span></div>
+          <div class="engineering-live-card featured"><small>Net Export</small><b id="balanceNet">431</b><span>kWe</span></div>
+        </div>
+        <div class="engineering-calc-layout">
+          <section class="engineering-formula-card"><span>01 · GAS SPLIT</span><h4>สมดุลปริมาณก๊าซ</h4><code>Q_total = Q_engine + Q_flare</code><code>Q_engine = Q_total × (1 − flare share)</code><code>Q_flare = Q_total × flare share</code><p id="balanceGasEquation">250 = 238 + 13 Nm³/h (ค่าปัดเศษ)</p></section>
+          <section class="engineering-formula-card"><span>02 · FUEL ENERGY</span><h4>พลังงานเคมีในก๊าซเชื้อเพลิง</h4><code>Q_CH4 = Q_engine × CH₄ fraction</code><code>Fuel Input = Q_CH4 × LHV_CH4</code><p>LHV_CH₄ = 9.94 kWh/Nm³ เป็นสมมติฐานในแบบจำลอง ไม่ใช่ผลวิเคราะห์ก๊าซจริง</p><p id="balanceFuelEquation">Fuel Input = Q_CH4 × 9.94</p></section>
+          <section class="engineering-formula-card"><span>03 · POWER GENERATION</span><h4>กำลังไฟฟ้ารวมและกำลังสุทธิ</h4><code>P_gross = Fuel Input × η_e</code><code>P_net = max(0, P_gross − P_aux)</code><p id="balancePowerEquation">Gross = 466 kW · Net = 431 kW</p></section>
+          <section class="engineering-formula-card"><span>04 · ENERGY ACCOUNTING</span><h4>ตรวจสมดุลพลังงานไฟฟ้า</h4><code>P_gross = P_aux,used + P_net</code><code>P_aux,used = min(P_aux, P_gross)</code><p id="balanceAccounting">466 = 35 + 431 kW</p></section>
+        </div>
+        <div class="engineering-note"><b>ข้อจำกัดของ Calculation Sheet:</b> ยังไม่รวมการคำนวณแรงดันตกคร่อมท่อ, Gas density / compressibility, Dew point, H₂S / siloxane treatment, Heat balance ของ jacket water / exhaust, Generator power factor, Transformer loss และ parasitic load รายอุปกรณ์ การใช้ตัวเลขในหน้านี้เพื่อฝึกอ่านสมดุลเท่านั้น</div>
+      </section>
+
+      <section id="engineering-view-cause" class="engineering-view">
+        <div class="engineering-section-heading"><div><span>ALARM &amp; INTERLOCK PHILOSOPHY</span><h3>Cause &amp; Effect Matrix</h3><p>ดูความเชื่อมโยงระหว่างตัวแปรกระบวนการ สัญญาณเตือน และผลต่อสถานะควบคุมของแบบจำลอง</p></div></div>
+        <div class="engineering-table-wrap">
+          <table class="engineering-table cause-table">
+            <thead><tr><th>Cause / Tag</th><th>Condition</th><th>Alarm</th><th>Model Effect</th><th>Operator Learning Point</th></tr></thead>
+            <tbody>
+              <tr><td>PT-101</td><td>≤1.2 / ≥12 kPa</td><td>LOLO / HH</td><td>Critical alarm; engine trip when RUNNING</td><td>ตรวจ suction/discharge pressure, blockage, leakage และ instrument impulse line</td></tr>
+              <tr><td>FT-101</td><td>≤50 / ≥1100 Nm³/h</td><td>LOLO / HH</td><td>Critical alarm; engine trip when RUNNING</td><td>ตรวจ flow meter, filter restriction, blower condition และ gas availability</td></tr>
+              <tr><td>TT-101</td><td>≤9 / ≥42 °C</td><td>LOLO / HH</td><td>Critical alarm; engine trip when RUNNING</td><td>ตรวจ cooler duty, cooling medium, fan, fouling และ condensate handling</td></tr>
+              <tr><td>LT-101</td><td>≥92 %</td><td>HH</td><td>Critical alarm; engine trip when RUNNING</td><td>ตรวจ drain valve, blocked drain, level transmitter และ downstream carry-over risk</td></tr>
+              <tr><td>TT-201</td><td>≤70 / ≥103 °C</td><td>LOLO / HH</td><td>Critical alarm; engine trip when RUNNING</td><td>ตรวจ coolant level, pump, radiator, fan และ OEM operating instructions</td></tr>
+              <tr><td>CV-101</td><td>0–100 % position mapping</td><td>Feedback only</td><td>Follows flare split slider; no physical actuator command</td><td>ต้องมี valve sizing, actuator, fail action, positioner และ control narrative ก่อนใช้จริง</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="engineering-note warning"><b>Safety boundary:</b> ตารางนี้สาธิต Logic ใน JavaScript เท่านั้น ไม่ใช่ Safety Instrumented Function (SIF), ไม่ใช่ SIL verification และไม่ได้สั่งปิดวาล์วหรือหยุดเครื่องจักรจริง การกำหนด Trip จริงต้องทำ HAZID/HAZOP, Cause &amp; Effect, FMEA และตรวจสอบกับผู้ผลิต/วิศวกรผู้รับผิดชอบ</div>
+      </section>
+      <section id="engineering-view-lines" class="engineering-view">
+        <div class="engineering-section-heading">
+          <div><span>PROCESS PIPING / LINE CLASS / HYDRAULIC CHECK</span><h3>Line List &amp; Preliminary Gas-Line Sizing</h3><p>เชื่อมหมายเลขท่อบน P&amp;ID เข้ากับต้นทาง–ปลายทาง หน้าที่ สภาวะที่ทราบ และข้อมูลที่ยังต้องออกแบบ</p></div>
+          <div class="pid-titleblock-mini"><small>DOCUMENT NO.</small><b>LFG-LST-001</b><small>REVISION 41 · TRAINING</small></div>
+        </div>
+        <div class="engineering-note warning"><b>ขอบเขตข้อมูล:</b> อัตราการไหลที่แสดงเป็นค่าจาก Simulator ไม่ใช่ข้อมูลวัดจริง ส่วน DN / Schedule / Material / Design Pressure / Design Temperature / Insulation และ Pipe Class ยังเป็น TBD ทั้งหมด ห้ามนำขนาดตัวอย่างในเครื่องคำนวณไปใช้สั่งซื้อหรือก่อสร้าง</div>
+        <div class="engineering-table-wrap line-list-table-wrap">
+          <table class="engineering-table line-list-table" id="lineListTable">
+            <thead><tr><th>Line ID</th><th>From</th><th>To</th><th>Service / Phase</th><th>Model flow / power</th><th>DN / ID</th><th>Material / Class</th><th>Design P / T</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr data-line-row="BG-101"><td><button class="engineering-tag-link" data-line-select="BG-101">BG-101</button></td><td>LC-101 / BG-HDR-101</td><td>K-101 suction</td><td>Raw biogas · Gas</td><td id="lineflow-BG-101">250 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-102"><td><button class="engineering-tag-link" data-line-select="BG-102">BG-102</button></td><td>K-101 discharge</td><td>Flare / process split</td><td>Booster gas · Gas</td><td id="lineflow-BG-102">250 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="FG-101"><td><button class="engineering-tag-link" data-line-select="FG-101">FG-101</button></td><td>BG-102 branch</td><td>CV-101 / FL-101</td><td>Flare gas · Gas</td><td id="lineflow-FG-101">13 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-103A"><td><button class="engineering-tag-link" data-line-select="BG-103A">BG-103A</button></td><td>V-101 outlet</td><td>F-101 inlet</td><td>Raw process gas · Gas</td><td id="lineflow-BG-103A">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-103B"><td><button class="engineering-tag-link" data-line-select="BG-103B">BG-103B</button></td><td>F-101 outlet</td><td>E-101 inlet</td><td>Filtered biogas · Gas</td><td id="lineflow-BG-103B">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="BG-104"><td><button class="engineering-tag-link" data-line-select="BG-104">BG-104</button></td><td>E-101 outlet</td><td>ENG-201 manifold</td><td>Conditioned gas · Gas</td><td id="lineflow-BG-104">238 Nm³/h</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">OPEN ITEM</span></td></tr>
+              <tr data-line-row="CD-101"><td><button class="engineering-tag-link" data-line-select="CD-101">CD-101</button></td><td>V-101 / F-101 / E-101 drains</td><td>V-102</td><td>Condensate · Liquid</td><td id="lineflow-CD-101">TBD</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">DRAIN BASIS TBD</span></td></tr>
+              <tr data-line-row="CD-102"><td><button class="engineering-tag-link" data-line-select="CD-102">CD-102</button></td><td>BG-HDR-101 low point</td><td>DP-101</td><td>Condensate · Liquid</td><td id="lineflow-CD-102">TBD</td><td>TBD</td><td>TBD</td><td>TBD / TBD</td><td><span class="data-status pending">DRAIN BASIS TBD</span></td></tr>
+              <tr data-line-row="EL-301"><td><button class="engineering-tag-link" data-line-select="EL-301">EL-301</button></td><td>GEN-201</td><td>TR-301</td><td>Generator output · Electrical</td><td id="lineflow-EL-301">466 kWe</td><td>Conductor TBD</td><td>Cable / bus spec TBD</td><td>Voltage / insulation TBD</td><td><span class="data-status pending">ELECTRICAL TBD</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="engineering-line-layout">
+          <section class="engineering-document-card">
+            <span>01 · INTERACTIVE CHECK</span><h4>คำนวณความเร็วในท่อก๊าซเบื้องต้น</h4>
+            <p>เลือก Line ID แล้วเปลี่ยนสมมติฐานเพื่อดูว่าเส้นผ่านศูนย์กลางภายในส่งผลต่อความเร็วของก๊าซอย่างไร</p>
+            <div class="engineering-input-grid">
+              <label class="engineering-field"><span>Line ID สำหรับคำนวณ</span>
+                <select id="lineSizingLine" data-line-sizing>
+                  <option value="BG-101">BG-101 · Header to K-101</option>
+                  <option value="BG-102">BG-102 · K-101 discharge</option>
+                  <option value="FG-101">FG-101 · Flare branch</option>
+                  <option value="BG-103A">BG-103A · KO inlet</option>
+                  <option value="BG-103B">BG-103B · Filter to Cooler</option>
+                  <option value="BG-104">BG-104 · Cooler to Engine</option>
+                </select>
+              </label>
+              <label class="engineering-field"><span>Pressure at calculation point · kPa(g)</span><input id="lineSizingPressure" data-line-sizing type="number" step="0.1" min="-100" max="500" value="4.5"></label>
+              <label class="engineering-field"><span>Gas temperature · °C</span><input id="lineSizingTemperature" data-line-sizing type="number" step="0.5" min="-100" max="300" value="25"></label>
+              <label class="engineering-field"><span>Internal diameter, Dᵢ · mm</span><input id="lineSizingID" data-line-sizing type="number" step="1" min="1" max="2000" value="100"></label>
+              <label class="engineering-field"><span>Target velocity · m/s (user study input)</span><input id="lineSizingTarget" data-line-sizing type="number" step="0.5" min="0.1" max="100" value="10"></label>
+            </div>
+            <div class="engineering-note"><b>ค่าตั้งต้นเพื่อฝึก:</b> Dᵢ = 100 mm, Pressure = 4.5 kPa(g), Temperature = 25 °C และ Target = 10 m/s เป็นตัวอย่างที่ผู้ใช้แก้ไขได้ ไม่ใช่ Design Basis ของโครงการ</div>
+          </section>
+          <section class="engineering-document-card">
+            <span>02 · CALCULATION OUTPUT</span><h4>ผลการคำนวณจากสมมติฐาน</h4>
+            <div class="engineering-calc-result-grid">
+              <div><small>Standard flow · Qₙ</small><b id="lineSizingStandardFlow">250.0</b><span>Nm³/h</span></div>
+              <div><small>Actual flow · Qₐ</small><b id="lineSizingActualFlow">258.5</b><span>m³/h</span></div>
+              <div><small>Calculated velocity · v</small><b id="lineSizingVelocity">9.1</b><span>m/s</span></div>
+              <div><small>Required internal ID</small><b id="lineSizingRequiredID">95.7</b><span>mm at target velocity</span></div>
+            </div>
+            <div class="engineering-calculation-status" id="lineSizingStatus" data-severity="ok">ความเร็วไม่เกินค่าเป้าหมายที่ผู้ใช้กำหนด</div>
+            <p class="engineering-formula-explain" id="lineSizingFlowSource">Flow source: Simulator total gas flow · 250 Nm³/h</p>
+            <p class="engineering-formula-explain">Qₐ = Qₙ × (Tₐ / Tₙ) × (Pₙ / Pₐ), assuming ideal gas (Z = 1)</p>
+            <p class="engineering-formula-explain">v = Qₐ / 3600 ÷ (πDᵢ² / 4) · Dᵢ,required = √(4Qₐ / (πvtarget))</p>
+            <p class="engineering-footnote">ใช้ Tₙ = 273.15 K และ Pₙ = 101.325 kPa(a) เป็นฐานคำนวณ Nm³ แบบจำลองนี้ใช้ Pₐ = 101.325 + ค่า Gauge และสมมติ Z = 1 ไม่รวมความดันตกคร่อม การเปลี่ยนองค์ประกอบก๊าซ ความชื้นจริง หรือ Compressibility ดังนั้นเป็น Screening Calculator เพื่อเรียนรู้เท่านั้น ไม่ใช่ Pipe Sizing Package</p>
+          </section>
+        </div>
+        <div class="engineering-note warning"><b>สิ่งที่ต้องทำก่อนออกแบบท่อจริง:</b> ยืนยัน Flow Case (Normal / Minimum / Maximum / Start-up), composition, molecular weight, operating &amp; design P/T, gas compressibility, dew point, corrosion / H₂S / siloxane compatibility, pressure-drop allowance, noise, line class, code, supports, slope, drain pockets และ tie-in / isometric</div>
+      </section>
+      <section id="engineering-view-datasheets" class="engineering-view">
+        <div class="engineering-section-heading">
+          <div><span>EQUIPMENT DATA / VENDOR DOCUMENT REGISTER</span><h3>Equipment Datasheets &amp; Design Inputs</h3><p>เลือก Tag เพื่อดูข้อมูลที่แบบจำลองมีอยู่ ข้อมูลสำหรับจัดซื้อ/ออกแบบที่ยังขาด และเอกสารที่ต้องขอจากผู้ผลิต</p></div>
+          <div class="pid-titleblock-mini"><small>DOCUMENT REGISTER</small><b>LFG-DS-001</b><small>REVISION 41 · PRELIMINARY</small></div>
+        </div>
+        <div class="engineering-datasheet-layout">
+          <aside class="engineering-document-card engineering-datasheet-selector">
+            <span>SELECT EQUIPMENT TAG</span><h4>เลือกเครื่องจักร</h4>
+            <label class="engineering-field"><span>Equipment Tag</span>
+              <select id="datasheetEquipment">
+                <option value="blower">K-101 · Gas Booster</option>
+                <option value="knockout">V-101 · Knockout Drum</option>
+                <option value="filter">F-101 · Gas Filter</option>
+                <option value="cooler">E-101 · Gas Cooler</option>
+                <option value="flare">FL-101 · Flare System</option>
+                <option value="engine">ENG-201 · Gas Engine</option>
+                <option value="generator">GEN-201 · Generator</option>
+                <option value="transformer">TR-301 · Transformer</option>
+              </select>
+            </label>
+            <div class="engineering-document-actions">
+              <button type="button" data-datasheet-action="pid">เปิดบน P&amp;ID</button>
+              <button type="button" data-datasheet-action="3d">เปิดอุปกรณ์ใน 3D</button>
+            </div>
+            <div class="engineering-note"><b>สถานะเอกสาร:</b> TRAINING / PRELIMINARY — ไม่มี Vendor Datasheet หรือข้อมูลรับรองผู้ผลิตแนบอยู่ในเว็บไซต์นี้</div>
+          </aside>
+          <section class="engineering-document-card engineering-datasheet-detail">
+            <div class="engineering-datasheet-title">
+              <div><small id="datasheetCategory">ROTATING EQUIPMENT</small><h4 id="datasheetTag">K-101</h4><b id="datasheetName">Gas booster / blower</b></div>
+              <span id="datasheetStatus" class="data-status pending">MODEL / DESIGN TBD</span>
+            </div>
+            <p id="datasheetPurpose">สร้างความดันต่างเพื่อดูดก๊าซจาก Header และส่งผ่านชุดปรับสภาพ</p>
+            <div class="engineering-datasheet-block"><h5>ค่าที่อ่านได้จากแบบจำลอง (Live model data)</h5><p id="datasheetModelValues">Gas flow: 250 Nm³/h · PT-101 model indication: 4.5 kPa(g) model indication</p></div>
+            <div class="engineering-datasheet-block"><h5>ข้อมูลที่ต้องกำหนดใน Engineering Design</h5><ul id="datasheetRequired"><li>Flow range / flow cases</li><li>Operating and design pressure</li></ul></div>
+            <div class="engineering-datasheet-block"><h5>เอกสารที่ต้องขอจากผู้ผลิต / Vendor</h5><ul id="datasheetVendor"><li>Certified datasheet</li><li>Outline / GA drawing</li><li>Operating manual</li></ul></div>
+            <div class="engineering-note warning"><b>หลักการใช้งาน:</b> ค่า Model เป็นเพียงค่าที่ตั้งใน Simulator ไม่ได้แปลว่าเป็น Rated Capacity หรือ Design Condition ของอุปกรณ์ ข้อมูลที่ยังไม่มีต้องคงสถานะ TBD จนกว่าจะมี Design Basis และเอกสารผู้ผลิตรองรับ</div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <footer class="engineering-desk-footer"><span>DOCUMENT STATUS: TRAINING / CONCEPT ONLY</span><span>SIZE / MATERIAL / DESIGN PRESSURE / DESIGN TEMPERATURE: TBD</span><span id="engineeringFooterStatus">MODEL NOT CONNECTED TO FIELD PLC / SCADA</span></footer>
+  </section>
+  <section class="viewport">
+    <div id="scene" class="scene" aria-label="โมเดลโรงงาน 3 มิติ"></div>
+    <div class="scene-vignette"></div>
+    <div class="scene-heading">
+      <span class="eyebrow">PROCESS MODEL / LFG-02</span>
+      <h1>โรงผลิตพลังงานจากก๊าซหลุมฝังกลบ</h1>
+      <p>โรงงานจำลองที่เดินเข้าไปสำรวจเครื่องจักรและพื้นที่ภายในได้</p>
+    </div>
+    <section id="process-tour-card" class="process-tour-card hidden" aria-live="polite">
+      <div class="tour-card-topline">
+        <span id="tourPhaseLabel">กำลังเตรียมกระบวนการ</span>
+        <span id="tourCompactTitle" class="tour-compact-title">กระบวนการผลิตพลังงาน</span>
+        <span id="tourStepCount">STEP 01 / 08</span>
+        <button type="button" class="tour-toggle" data-tour-toggle aria-expanded="true" aria-controls="process-tour-card" aria-label="พับคำอธิบาย">－ พับคำอธิบาย</button>
+      </div>
+      <h2 id="tourTitle">กระบวนการผลิตพลังงาน</h2>
+      <p id="tourDescription">กล้องจะพาไปดูอุปกรณ์ตามลำดับการทำงาน</p>
+
+      <div class="tour-machine-card">
+        <div class="tour-machine-head">
+          <div>
+            <small>เครื่องจักร / ระบบที่กำลังอธิบาย</small>
+            <b id="tourMachineName">ระบบผลิตพลังงาน</b>
+            <span id="tourMachineType">PROCESS EQUIPMENT</span>
+          </div>
+          <span class="tour-machine-index" id="tourMachineIndex">01</span>
+        </div>
+        <p id="tourMachineWhat">คำอธิบายว่าอุปกรณ์นี้คืออะไร</p>
+        <p class="tour-machine-role"><strong>หน้าที่ในระบบ:</strong> <span id="tourMachineRole">หน้าที่ของอุปกรณ์</span></p>
+        <div class="tour-io-grid">
+          <div><small>สิ่งที่รับเข้า</small><b id="tourMachineInput">วัตถุดิบ / พลังงานขาเข้า</b></div>
+          <div><small>สิ่งที่ส่งออก</small><b id="tourMachineOutput">ผลิตภัณฑ์ / พลังงานขาออก</b></div>
+        </div>
+        <p class="tour-route-line"><strong>ลำดับการทำงาน:</strong> <span id="tourMachineRoute">ลำดับการทำงานของอุปกรณ์</span></p>
+      </div>
+
+      <div class="tour-part-focus">
+        <small id="tourPartLabel">หลักการทำงาน</small>
+        <b id="tourPartTitle">ภาพรวมระบบ</b>
+        <p id="tourPartDescription">ระบบจะเน้นชิ้นส่วนที่กำลังอธิบายให้เห็นชัดเจน</p>
+        <div class="tour-part-explain">
+          <p><strong>คืออะไร:</strong> <span id="tourPartWhat">คำอธิบายชิ้นส่วน</span></p>
+          <p><strong>ทำหน้าที่:</strong> <span id="tourPartRole">หน้าที่ของชิ้นส่วน</span></p>
+          <p><strong>จุดสังเกตบนโมเดล:</strong> <span id="tourPartLook">รายละเอียดที่ควรสังเกต</span></p>
+        </div>
+      </div>
+      <p class="tour-machine-note" id="tourMachineNote">ข้อควรรู้ของระบบ</p>
+    </section>
+    <div id="walk-hud" class="walk-hud hidden" aria-live="polite">
+      <div class="walk-mode-switch" aria-label="เลือกมุมมองตัวละคร">
+        <button type="button" data-walk-view="first" aria-label="เปลี่ยนเป็นมุมมองบุคคลที่ 1" aria-pressed="false">บุคคลที่ 1</button>
+        <button type="button" data-walk-view="third" aria-label="เปลี่ยนเป็นมุมมองบุคคลที่ 3" aria-pressed="true" class="active">บุคคลที่ 3</button>
+      </div>
+      <div class="walk-crosshair"></div>
+      <div class="walk-hint"><b>FACTORY EXPLORER · FIRST / THIRD PERSON</b><span id="walkHint">เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · กด V หรือ 1 / 3 เพื่อสลับมุมมอง</span></div>
+      <button class="walk-interact" data-action="walk-interact">E · สำรวจเครื่องจักร</button>
+      <button class="walk-exit" data-action="walk-exit">ออกจากโหมดเดิน ×</button>
+    </div>
+    <div class="scene-tools">
+      <button class="small-tool" data-action="top">TOP</button>
+      <button class="small-tool" data-action="side">SIDE</button>
+      <button class="small-tool" data-action="reset">FIT</button>
+    </div>
+    <div class="scene-legend">
+      <span><i class="legend-dot gas"></i> ก๊าซชีวภาพ</span>
+      <span><i class="legend-dot power"></i> พลังงานไฟฟ้า</span>
+      <span><i class="legend-dot flare"></i> ก๊าซส่วนเกิน</span>
+      <span><i class="legend-dot road"></i> รถสัญจร</span>
+    </div>
+    <div class="scene-footer"><span>WASD เดิน · เมาส์หันมอง · SPACE กระโดด · E สำรวจ · V / 1 / 3 สลับมุมมอง</span><span id="sceneStatus">WORLD SIMULATION READY</span></div>
+    <div id="loading" class="loading">กำลังประกอบโรงงานและสภาพแวดล้อม 3 มิติ…</div>
+    <div id="exploded-hint" class="exploded-hint hidden"><b>EXPLODED VIEW</b><div class="exploded-nav"><button type="button" data-exploded-nav="prev" aria-label="เครื่องก่อนหน้า">‹ เครื่องก่อนหน้า</button><span id="explodedIndex">01 / 07</span><button type="button" data-exploded-nav="next" aria-label="เครื่องถัดไป">เครื่องถัดไป ›</button><button type="button" data-exploded-nav="close">✕ กลับภาพรวม</button></div></div>
+  </section>
+
+  <button type="button" id="panelScrim" class="panel-scrim" data-action="panel-close" aria-label="แตะเพื่อปิดแผงข้อมูล" aria-hidden="true" tabindex="-1"></button>
+  <aside id="infoPanel" class="info-panel is-closed" aria-label="แผงข้อมูลอุปกรณ์" aria-hidden="true" inert>
+    <div class="panel-topline"><div><span>รายละเอียดระบบ</span><span class="panel-index" id="panelIndex">00 / 07</span></div><button type="button" id="panelCloseButton" class="panel-close" data-action="panel-close" aria-label="ปิดแผงข้อมูล">×</button></div>
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="components">อุปกรณ์</button>
+      <button class="panel-tab" data-tab="simulator">ทดลองค่า</button>
+      <button class="panel-tab" data-tab="guide">คู่มือ</button>
+      <button class="panel-tab" data-tab="instrumentation">I&amp;C</button>
+    </div>
+
+    <section id="tab-components" class="panel-page active">
+      <div class="section-intro"><div class="selected-type" id="detailTag">SYSTEM OVERVIEW</div><h2 id="detailTitle">ภาพรวมระบบ</h2><p id="detailSummary" class="detail-summary">เลือกเครื่องจักรจากรายการ หรือคลิกอุปกรณ์ในโมเดลเพื่ออ่านคำอธิบาย</p></div>
+      <div class="component-list" id="componentList"></div>
+      <div class="detail-divider"></div>
+      <div class="detail-section"><div class="section-label">หน้าที่และหลักการ <span>FUNCTION</span></div><p id="detailFunction">รวบรวมก๊าซจากหลุมฝังกลบ ปรับปรุงคุณภาพ และเปลี่ยนพลังงานในก๊าซเป็นพลังงานไฟฟ้า</p></div>
+      <div class="detail-section"><div class="section-label">ชิ้นส่วนสำคัญ <span>COMPONENTS</span></div><ul id="detailEquipment"><li>ระบบรวบรวมก๊าซ</li><li>ชุดปรับปรุงคุณภาพก๊าซ</li><li>เครื่องยนต์และเครื่องกำเนิดไฟฟ้า</li></ul></div>
+      <div class="detail-live-grid">
+        <div class="detail-live-cell"><small id="detailMetric1Label">ค่าจำลอง</small><b id="detailMetric1">—</b><span id="detailMetric1Unit">—</span></div>
+        <div class="detail-live-cell"><small id="detailMetric2Label">ค่าจำลอง</small><b id="detailMetric2">—</b><span id="detailMetric2Unit">—</span></div>
+      </div>
+      <div id="part-explorer" class="part-explorer hidden">
+        <div class="part-heading"><b>แยกชิ้นส่วนอุปกรณ์</b><span id="partCount">0 PARTS</span></div>
+        <p>เลือกชิ้นส่วนเพื่อดูข้อมูลและหมุนสำรวจเฉพาะชิ้นได้</p>
+        <div id="partList" class="part-list"></div>
+        <div class="part-rotation">
+          <span>หมุนชิ้นส่วนที่เลือก</span>
+          <div><button data-rotate="-x">X−</button><button data-rotate="+x">X+</button><button data-rotate="-y">Y−</button><button data-rotate="+y">Y+</button><button data-rotate="-z">Z−</button><button data-rotate="+z">Z+</button><button data-rotate="reset">รีเซ็ต</button></div>
+        </div>
+        <div class="part-detail-card"><small id="partType">PART DETAIL</small><b id="partTitle">เลือกชิ้นส่วน</b><p id="partDescription">รายละเอียดชิ้นส่วนที่เลือกจะแสดงที่นี่</p></div>
+      </div>
+      <div class="detail-actions">
+        <button id="explodeButton" class="outline-button" data-action="explode">แยกชิ้นส่วนเพื่อสำรวจ</button>
+        <button class="solid-button" data-action="focus">โฟกัสอุปกรณ์ <span>↗</span></button>
+      </div>
+    </section>
+
+    <section id="tab-simulator" class="panel-page">
+      <div class="section-intro"><div class="selected-type">LIVE PARAMETERS</div><h2>ทดลองปรับค่าจำลอง</h2><p class="detail-summary">ปรับตัวเลขเพื่อดูผลต่อกำลังไฟฟ้า ปริมาณก๊าซ และการไหลในโมเดลได้ทันที</p></div>
+      <div class="sim-controls">
+        <label class="sim-control"><span>อัตราการไหลก๊าซ <b id="flowValue">250</b></span><small>Nm³/h</small><input id="flowInput" type="range" min="50" max="1200" step="10" value="250"><div class="range-bounds"><span>50</span><span>1,200</span></div><input id="flowNumber" class="number-input" type="number" min="50" max="1200" step="10" value="250"></label>
+        <label class="sim-control"><span>มีเทนในก๊าซ <b id="methaneValue">52</b></span><small>% CH₄</small><input id="methaneInput" type="range" min="30" max="70" step="1" value="52"><div class="range-bounds"><span>30%</span><span>70%</span></div><input id="methaneNumber" class="number-input" type="number" min="30" max="70" step="1" value="52"></label>
+        <label class="sim-control"><span>ความดันก๊าซ <b id="pressureValue">4.5</b></span><small>kPa</small><input id="pressureInput" type="range" min="1" max="15" step="0.1" value="4.5"><div class="range-bounds"><span>1</span><span>15</span></div><input id="pressureNumber" class="number-input" type="number" min="1" max="15" step="0.1" value="4.5"></label>
+        <label class="sim-control"><span>ประสิทธิภาพเครื่องยนต์ <b id="efficiencyValue">38</b></span><small>%</small><input id="efficiencyInput" type="range" min="25" max="45" step="1" value="38"><div class="range-bounds"><span>25%</span><span>45%</span></div><input id="efficiencyNumber" class="number-input" type="number" min="25" max="45" step="1" value="38"></label>
+        <label class="sim-control"><span>สัดส่วนก๊าซส่งเข้า Flare <b id="flareValue">5</b></span><small>% ของก๊าซ</small><input id="flareInput" type="range" min="0" max="50" step="1" value="5"><div class="range-bounds"><span>0%</span><span>50%</span></div><input id="flareNumber" class="number-input" type="number" min="0" max="50" step="1" value="5"></label>
+        <label class="sim-control"><span>กำลังไฟฟ้าที่ใช้ภายในโรงงาน <b id="auxPowerValue">35</b></span><small>kW</small><input id="auxPowerInput" type="range" min="0" max="150" step="1" value="35"><div class="range-bounds"><span>0</span><span>150</span></div><input id="auxPowerNumber" class="number-input" type="number" min="0" max="150" step="1" value="35"></label>
+        <label class="sim-control"><span>อุณหภูมิก๊าซหลัง Cooler <b id="gasTempValue">25.0</b></span><small>°C</small><input id="gasTempInput" type="range" min="10" max="45" step="0.5" value="25"><div class="range-bounds"><span>10</span><span>45</span></div><input id="gasTempNumber" class="number-input" type="number" min="10" max="45" step="0.5" value="25"></label>
+        <label class="sim-control"><span>ระดับคอนเดนเสทในถัง <b id="condensateValue">34</b></span><small>%</small><input id="condensateInput" type="range" min="0" max="100" step="1" value="34"><div class="range-bounds"><span>0%</span><span>100%</span></div><input id="condensateNumber" class="number-input" type="number" min="0" max="100" step="1" value="34"></label>
+        <label class="sim-control"><span>อุณหภูมิน้ำหล่อเย็นเครื่องยนต์ <b id="coolantTempValue">88.0</b></span><small>°C</small><input id="coolantTempInput" type="range" min="70" max="110" step="0.5" value="88"><div class="range-bounds"><span>70</span><span>110</span></div><input id="coolantTempNumber" class="number-input" type="number" min="70" max="110" step="0.5" value="88"></label>
+      </div>
+      <div class="result-heading"><span>ผลคำนวณโดยประมาณ</span><small>SIMULATED OUTPUT</small></div>
+      <div class="result-grid">
+        <div class="result-card"><small>พลังงานเคมีในก๊าซ (Fuel input)</small><b id="fuelEnergyOutput">1,228</b><span>kWth</span></div>
+        <div class="result-card"><small>กำลังไฟฟ้ารวม (Gross)</small><b id="powerOutput">466</b><span>kW</span></div>
+        <div class="result-card featured"><small>กำลังไฟฟ้าสุทธิ (Net)</small><b id="netPowerOutput">431</b><span>kW</span></div>
+        <div class="result-card"><small>พลังงานส่วนที่ไม่แสดงเป็นไฟฟ้า</small><b id="conversionLossOutput">761</b><span>kWth</span></div>
+        <div class="result-card"><small>ก๊าซเข้าเครื่องยนต์</small><b id="engineGasOutput">238</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>ก๊าซไป Flare</small><b id="flareGasOutput">13</b><span>Nm³/h</span></div>
+        <div class="result-card"><small>ไฟฟ้าที่ใช้ภายใน</small><b id="auxPowerOutput">35</b><span>kW</span></div>
+      </div>
+      <section class="energy-balance" aria-label="สมดุลพลังงานโดยประมาณ">
+        <div class="energy-balance-heading"><b>สมดุลพลังงาน</b><small>FUEL → GENERATION → EXPORT</small></div>
+        <div class="energy-balance-row">
+          <div class="energy-balance-label"><span>พลังงานเคมีในก๊าซที่เข้าเครื่องยนต์</span><b><span id="energyFuelLabel">1,228</span> kWth</b></div>
+          <div class="energy-balance-track" role="img" aria-label="สัดส่วนพลังงานเชื้อเพลิงที่เปลี่ยนเป็นไฟฟ้าและส่วนที่ไม่แสดงเป็นไฟฟ้า">
+            <span id="energyGrossSegment" class="energy-segment energy-gross"></span>
+            <span id="energyOtherSegment" class="energy-segment energy-other"></span>
+          </div>
+          <div class="energy-balance-caption">
+            <span>แปลงเป็นไฟฟ้ารวม <b id="energyEfficiencyLabel">38%</b></span>
+            <span>ส่วนต่าง <b id="energyUnconvertedLabel">62%</b></span>
+          </div>
+        </div>
+        <div class="energy-balance-row">
+          <div class="energy-balance-label"><span>การจัดสรรกำลังไฟฟ้ารวม</span><b><span id="energyGrossPowerLabel">466</span> kW</b></div>
+          <div class="energy-balance-track" role="img" aria-label="สัดส่วนกำลังไฟฟ้าสุทธิและไฟฟ้าที่ใช้ภายในโรงงาน">
+            <span id="energyNetSegment" class="energy-segment energy-net"></span>
+            <span id="energyAuxSegment" class="energy-segment energy-aux"></span>
+          </div>
+          <div class="energy-balance-caption">
+            <span>จ่ายออกสุทธิ <b id="energyNetShare">92.5%</b></span>
+            <span>ใช้ภายใน <b id="energyAuxShare">7.5%</b></span>
+          </div>
+        </div>
+        <p id="energyBalanceNote" class="energy-balance-note">Gross = Auxiliary + Net</p>
+      </section>
+      <button class="reset-sim" data-action="reset-sim">คืนค่าเริ่มต้น</button>
+      <p class="simulation-note">Fuel input = ก๊าซเข้าเครื่องยนต์ × สัดส่วนมีเทน × LHV 9.94 kWh/Nm³; Gross = Fuel input × ประสิทธิภาพไฟฟ้า; Net = Gross − Auxiliary (แต่ไม่ต่ำกว่า 0) ส่วนพลังงานที่ไม่แสดงเป็นไฟฟ้าเป็นเพียงส่วนต่างจากประสิทธิภาพที่กำหนด ไม่ใช่การจำลองไอเสีย ระบบหล่อเย็น หรือการสูญเสียรายอุปกรณ์ ค่า LHV และ Auxiliary เป็นสมมติฐานเพื่อการเรียนรู้ ไม่ใช่ข้อมูลรับรองของเครื่องจักรจริง</p>
+    </section>
+
+    <section id="tab-instrumentation" class="panel-page">
+      <div class="section-intro"><div class="selected-type">INSTRUMENTATION &amp; CONTROL</div><h2>เครื่องมือวัดและระบบเตือน</h2><p class="detail-summary">เลือก Tag เพื่อโฟกัสตำแหน่งบนโมเดล ตรวจค่าปัจจุบัน และดูสถานะเตือนของอุปกรณ์</p></div>
+      <div class="instrument-system-summary">
+        <div><small>สถานะระบบ</small><b id="instrumentSystemState" data-severity="normal">ALL INSTRUMENTS NORMAL</b></div>
+        <div class="instrument-alarm-counter"><b id="instrumentAlarmCount">0</b><small>ACTIVE ALARMS</small></div>
+      </div>
+      <div class="instrument-section-title"><b>รายการ Instrument Tag</b><small>LIVE READINGS</small></div>
+      <div id="instrumentList" class="instrument-list"></div>
+      <div class="instrument-detail">
+        <div class="instrument-detail-top"><small id="instrumentDetailTag">PT-101 · PRESSURE TRANSMITTER</small><span id="instrumentDetailStatus" data-severity="normal">NORMAL</span></div>
+        <b id="instrumentDetailTitle">เลือกเครื่องมือวัด</b>
+        <div id="instrumentDetailValue" class="instrument-detail-value">—</div>
+        <div class="instrument-detail-grid">
+          <div><small>ช่วงปกติของแบบจำลอง</small><b id="instrumentDetailNormal">—</b></div>
+          <div><small>ตำแหน่งติดตั้ง</small><b id="instrumentDetailLocation">—</b></div>
+        </div>
+        <p><strong>วัตถุประสงค์:</strong> <span id="instrumentDetailPurpose">—</span></p>
+        <p id="instrumentDetailDescription">รายละเอียดเครื่องมือวัด</p>
+        <p class="instrument-action-note"><strong>แนวทางตรวจสอบ:</strong> <span id="instrumentDetailAction">—</span></p>
+      </div>
+      <div class="instrument-section-title"><b>Alarm Summary</b><small>PRIORITY MONITORING</small></div>
+      <div id="alarmList" class="alarm-list"><div class="alarm-empty">กำลังอ่านค่าสัญญาณจากอุปกรณ์</div></div>
+      <section class="engine-interlock" aria-labelledby="engineInterlockTitle">
+        <div class="engine-interlock-heading">
+          <div><small>ENGINE CONTROL · TRAINING LOGIC</small><h3 id="engineInterlockTitle">ระบบอนุญาตเดินเครื่องและ Interlock</h3></div>
+          <span id="engineControlState" data-state="stopped" role="status" aria-live="polite">STOPPED</span>
+        </div>
+        <div class="engine-permissive-summary">
+          <span>START PERMISSIVE</span><b id="enginePermissiveSummary" data-ready="true">6/6 READY</b>
+        </div>
+        <div id="enginePermissiveList" class="engine-permissive-list" aria-label="รายการเงื่อนไขอนุญาตเดินเครื่อง"></div>
+        <div class="engine-sequence">
+          <div class="engine-sequence-label"><b>ลำดับเริ่มเดินเครื่อง</b><small id="engineSequenceStatus">รอคำสั่งเริ่มเดินเครื่อง</small></div>
+          <div class="engine-sequence-track"><i id="engineSequenceProgress"></i></div>
+        </div>
+        <p id="engineControlMessage" class="engine-control-message" aria-live="polite">เครื่องยนต์อยู่ในสถานะ STOPPED · ตรวจสอบเงื่อนไขก่อนเริ่ม</p>
+        <p id="engineTripReason" class="engine-trip-reason">ไม่มี Trip ค้างอยู่</p>
+        <div class="engine-control-actions">
+          <button id="engineStartButton" type="button" data-engine-control="start">▶ เริ่มเครื่องยนต์</button>
+          <button id="engineStopButton" type="button" data-engine-control="stop" disabled>■ หยุดเครื่องยนต์</button>
+          <button id="engineTripResetButton" type="button" data-engine-control="reset" disabled>↻ Reset Trip</button>
+        </div>
+        <p class="engine-interlock-note">เมื่อสถานะ RUNNING แล้ว หากสัญญาณถึงระดับ Critical ระบบจะจำลอง Trip แบบค้างสถานะ (Latched) และต้องแก้สาเหตุก่อน Reset ค่าเงื่อนไขทั้งหมดเป็นเกณฑ์สาธิต ไม่ใช่ Setpoint โรงงานจริง และไม่ใช่ระบบ Safety PLC</p>
+      </section>
+      <p class="instrument-caution">ค่า PT / FT / TT / LT และตำแหน่ง CV ในหน้านี้เป็นสัญญาณจำลองที่ผูกกับตัวแปรทดลอง ไม่ใช่ข้อมูลจาก PLC หรือเครื่องมือภาคสนามจริง ค่า Gross/Net เป็นกำลังที่คำนวณสมมติเมื่อเครื่องยนต์เดินเครื่อง ส่วน Interlock เป็นลำดับควบคุมเพื่อการเรียนรู้เท่านั้น ไม่ได้สั่งระบบก๊าซหรืออุปกรณ์จริง</p>
+    </section>
+
+    <section id="tab-guide" class="panel-page">
+      <div class="section-intro"><div class="selected-type">PROCESS WALKTHROUGH</div><h2>ลำดับการทำงาน</h2><p class="detail-summary">กดแต่ละขั้นตอนเพื่อโฟกัสอุปกรณ์และอ่านคำอธิบายประกอบ</p></div>
+      <div id="guideList" class="guide-list"></div>
+      <div class="guide-note"><b>การใช้งานโมเดล</b><p>ใช้ปุ่มแยกชิ้นส่วนเพื่อดูองค์ประกอบของเครื่องจักร หมุนมุมมองด้วยเมาส์ และใช้ปุ่ม X/Y/Z เพื่อหมุนชิ้นส่วนที่เลือกทีละแกน</p></div>
+    </section>
+  </aside>
+</section>
+
+<footer class="control-bar">
+  <div class="process-state"><span class="state-light"></span><span id="processLabel">พร้อมสาธิตกระบวนการ</span></div>
+  <div class="timeline"><span>LANDFILL</span><div class="timeline-track"><b id="timelineProgress"></b></div><span>POWER</span></div>
+  <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
+</footer>
+</main>
+<script type="module" src="./app.js?v=20261225-46"></script>
+</body>
+</html>

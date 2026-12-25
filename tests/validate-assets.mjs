@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'experience.html'), 'utf8');\nconst landing = fs.readFileSync(path.join(root, 'index.html'), 'utf8');\nconst embedCss = fs.readFileSync(path.join(root, 'embed.css'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
@@ -224,3 +224,10 @@ console.log('REV 43 drawer accessibility, backdrop and viewport-resize checks pa
 
 if (!css.includes('top:0;right:0;bottom:0;left:64px') || !css.includes('.panel-scrim{left:52px}')) throw new Error('REV 43 tool rail must remain accessible while the inspector scrim is open.');
 console.log('REV 43 tool-rail accessibility beside the inspector backdrop passed.');
+
+if (!landing.includes('<title>Landfill to Energy')) throw new Error('Main landing page title is missing.');
+for (const required of ['id="process"','id="systems"','id="faq"','src="./experience.html?embed=1"','href="./experience.html"','data-story-step']) {
+  if (!landing.includes(required)) throw new Error('Missing landing page feature: ' + required);
+}
+if (!embedCss.includes('html.embed-mode .viewport') || !embedCss.includes('html.embed-mode .topbar')) throw new Error('Canvas-only embedded 3D layout is missing.');
+console.log('Story landing page and embedded 3D experience checks passed.');

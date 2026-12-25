@@ -31,7 +31,7 @@ page.on('console', message => {
 });
 
 try {
-  const response = await page.goto('http://127.0.0.1:4173/index.html', {
+  const response = await page.goto('http://127.0.0.1:4173/experience.html', {
     waitUntil: 'domcontentloaded',
     timeout: 60000
   });
@@ -441,5 +441,22 @@ try {
   console.log('Tour panel: fold, keep state during step changes, and unfold');
   console.log('Responsive shell: full-viewport, contextual drawer backdrop, focus return and viewport resize checks');
 } finally {
+
+  const landingPage = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const landingResponse = await landingPage.goto('http://127.0.0.1:4173/index.html', {
+    waitUntil: 'domcontentloaded',
+    timeout: 30000
+  });
+  assert.equal(landingResponse?.status(), 200, 'Story landing page must return HTTP 200');
+  await landingPage.waitForSelector('.hero h1', { timeout: 10000 });
+  assert.ok(await landingPage.locator('.hero h1').isVisible(), 'Landing hero headline must be visible');
+  assert.equal(await landingPage.locator('#plantFrame').getAttribute('src'), './experience.html?embed=1',
+    'Landing page must embed the canvas-only 3D plant model');
+  assert.equal(await landingPage.locator('[data-story-step]').count(), 3,
+    'Landing page must present the three main process stages');
+  await landingPage.locator('.faq-list details summary').first().click();
+  assert.ok(await landingPage.locator('.faq-list details').first().evaluate(el => el.open),
+    'Landing page FAQ must open natively');
+  await landingPage.close();
   await browser.close();
 }
