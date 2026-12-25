@@ -273,7 +273,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-50') || !html.includes('app.js?v=20261225-51')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-51') || !html.includes('app.js?v=20261225-52')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
