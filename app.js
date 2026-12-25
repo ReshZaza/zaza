@@ -2737,6 +2737,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 
 
 let engineeringDeskOpen=false,engineeringSelection=null,engineeringTab='pid';
+let inspectorOpenBeforeEngineering=false;
 const PID_ASSETS={
   landfill:{tag:'LC-101',name:'Landfill wells & gas collection header',type:'GAS COLLECTION',componentId:'landfill',service:'รวบรวมก๊าซชีวภาพจากหลุมฝังกลบและส่งเข้าท่อ Header',input:'ก๊าซจาก Wellfield / ขยะอินทรีย์ย่อยสลายแบบไม่ใช้ออกซิเจน',output:'Raw biogas ไปยัง BG-HDR-101',note:'ต้องตรวจ Wellfield layout, extraction rate, vacuum balance, condensate trap, cover integrity และ gas quality'},
   header:{tag:'BG-HDR-101',name:'Raw biogas header & pipework',type:'PROCESS PIPING',componentId:'pipe',service:'รวมและลำเลียงก๊าซดิบจากหลุมฝังกลบไปยัง Blower suction',input:'ก๊าซจาก LC-101',output:'ก๊าซเข้าสู่ K-101',note:'Pipe DN, schedule, material, design pressure, design temperature, corrosion allowance, support spacing และ pressure drop ยังไม่ได้คำนวณ'},
@@ -3001,6 +3002,7 @@ function openEngineeringSelectionIn3D(){
   }
 }
 function openEngineeringDesk(){
+  if(!engineeringDeskOpen)inspectorOpenBeforeEngineering=inspectorOpen;
   setInspectorOpen(false);
   if(exploded)exitExploded(true);
   if(walkMode)exitWalkMode();
@@ -3014,10 +3016,13 @@ function openEngineeringDesk(){
   requestAnimationFrame(()=>resize());
 }
 function closeEngineeringDesk(){
+  const restoreInspector=inspectorOpenBeforeEngineering;
+  inspectorOpenBeforeEngineering=false;
   engineeringDeskOpen=false;
   $('engineeringDesk')?.classList.add('hidden');
   document.querySelector('[data-action="engineering"]')?.classList.remove('active');
   requestAnimationFrame(()=>resize());
+  if(restoreInspector)setInspectorOpen(true,{focus:true});
 }
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&engineeringDeskOpen){closeEngineeringDesk();return;}
