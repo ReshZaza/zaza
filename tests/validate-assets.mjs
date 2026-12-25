@@ -207,7 +207,7 @@ if (!html.includes('viewport-fit=cover') || !html.includes('data-action="fullscr
 if (!html.includes('class="info-panel is-closed"') || !html.includes('data-action="panel-close"')) throw new Error('Inspector must start as a closed contextual drawer.');
 if (!css.includes('height:100dvh') || !css.includes('width:100vw;max-width:none') || !css.includes('position:fixed;inset:0;') || !css.includes('.info-panel.is-open') || !css.includes('grid-template-columns:64px minmax(0,1fr)')) throw new Error('REV 42 full-screen responsive viewport and inspector drawer styles are missing.');
 if (!css.includes('.engineering-table th{padding:12px;font-size:11px') || !css.includes('.engineering-note{margin-top:14px;padding:12px 14px;font-size:12px')) throw new Error('Engineering document typography must be increased to readable sizes.');
-for (const required of ['function setInspectorOpen(open)','function toggleAppFullscreen()','function updateFullscreenButton()','if(action===\'panel\')','if(action===\'fullscreen\')','setInspectorOpen(true)']) if (!app.includes(required)) throw new Error('REV 42 responsive control behaviour is missing: '+required);
+for (const required of ['function setInspectorOpen(open,{focus=false,restoreFocus=false}={})','function toggleAppFullscreen()','function updateFullscreenButton()','if(action===\'panel\')','if(action===\'fullscreen\')','setInspectorOpen(true)']) if (!app.includes(required)) throw new Error('REV 42 responsive control behaviour is missing: '+required);
 console.log('REV 42 full-screen layout, inspector drawer and readable type checks passed.');
 
 if (!css.includes('position:fixed;inset:0;') || !css.includes('@media(max-width:380px)')) throw new Error('REV 42.1 fixed viewport and compact mobile header styles are missing.');
