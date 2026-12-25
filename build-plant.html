@@ -36,6 +36,21 @@
 @media(max-width:700px){.site-head{height:62px}.head-links{gap:12px}.head-links a:not(.head-cta){display:none}.hero{grid-template-columns:1fr;gap:15px;padding-top:55px}.hero h1{font-size:clamp(58px,15vw,88px)}.hero-copy{max-width:540px}.builder-topline{align-items:start;flex-direction:column}.mode-switch{align-self:flex-start}.builder-grid{grid-template-columns:1fr}.visual-panel{grid-row:1;min-height:56vh;height:520px}.options-panel{grid-row:2;border-right:0;border-top:1px solid var(--line)}.focus-caption{bottom:52px}.summary-row{grid-template-columns:1fr 1fr}.equipment-grid{grid-template-columns:1fr 1fr}.section-heading{align-items:start;flex-direction:column}.note-section{flex-direction:column}}
 @media(max-width:420px){.brand-copy b{font-size:9px}.brand-copy small{font-size:7px}.head-cta{padding:9px 10px;font-size:8px}.wrap{padding-inline:14px}.hero h1{font-size:57px}.visual-panel{height:460px;min-height:460px}.visual-top,.visual-bottom{left:10px;right:10px}.visual-meta{font-size:7px}.pill{font-size:7px;padding:6px}.rotate-button{font-size:8px;padding:6px}.focus-caption{left:10px;right:10px;bottom:50px}.focus-caption div{max-width:82%;padding:9px}.focus-caption strong{font-size:17px}.summary-cell{padding:12px}.summary-cell b{font-size:16px}.summary-actions{flex-direction:column}.equipment-grid{grid-template-columns:1fr}.route-name{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.loader-dot{animation:none}.route-card,.model-loader,.progress-track b{transition:none}}
+
+/* REV 46 — calm transitions for route, step and focused-equipment changes */
+@keyframes builderContentEnter{
+ from{opacity:.28;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.builder-content-enter{animation:builderContentEnter .23s cubic-bezier(.2,.75,.25,1) both}
+.mode-switch button{transition:background .2s ease,color .2s ease,transform .2s ease}
+.mode-switch button:hover{transform:translateY(-1px)}
+.step-row[aria-current="step"]{box-shadow:inset 3px 0 0 var(--green)}
+.focus-caption div{transition:box-shadow .2s ease}
+@media(prefers-reduced-motion:reduce){
+ .builder-content-enter{animation:none!important}
+ .mode-switch button{transition:none}
+}
 </style></head><body>
 <header class="site-head"><a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span class="brand-copy"><b>LANDFILL TO ENERGY</b><small>INTERACTIVE PLANT BUILDER</small></span></a><nav class="head-links" aria-label="เมนู"><a href="./index.html">หน้าแรก</a><a href="./experience.html">Engineering Lab</a><a class="head-cta" href="./experience.html?tour=1">Process Tour ↗</a></nav></header>
 <main class="wrap">
@@ -104,6 +119,13 @@ let frameReady=false,routeId='power',stepIndex=0,autoRotateEnabled=!reduceMotion
 const activeRoute=()=>routes[routeId];
 const post=(type,data={})=>{if(frameReady&&frame?.contentWindow)frame.contentWindow.postMessage({type,...data},location.origin);};
 function updateRotateUI(){rotateModel.checked=autoRotateEnabled;rotateToggle.setAttribute('aria-pressed',String(autoRotateEnabled));rotateToggle.textContent=autoRotateEnabled?'Ⅱ หยุดหมุน':'↻ หมุนอัตโนมัติ';}
+function animateBuilderEntry(node){
+ if(reduceMotion||!node)return;
+ node.classList.remove('builder-content-enter');
+ void node.offsetWidth;
+ node.classList.add('builder-content-enter');
+ node.addEventListener('animationend',()=>node.classList.remove('builder-content-enter'),{once:true});
+}
 function setRotate(enabled){autoRotateEnabled=!!enabled&&!reduceMotion;updateRotateUI();post('lfg-story-rotate',{enabled:autoRotateEnabled});}
 function renderSteps(){
  const route=activeRoute();
@@ -114,11 +136,17 @@ function renderSteps(){
  document.getElementById('stepProgress').style.width=((stepIndex+1)/route.main.length*100)+'%';
  document.getElementById('prevStep').disabled=stepIndex===0;document.getElementById('nextStep').disabled=stepIndex===route.main.length-1;
  document.getElementById('summaryRoute').textContent=route.title;document.getElementById('summaryDescription').textContent=route.description;document.getElementById('summaryCount').textContent=String(route.main.length).padStart(2,'0')+' systems';document.getElementById('summaryCountNote').textContent=routeId==='recovery'?'รวม Flare ซึ่งเป็นปลายทางหลักของเส้นทาง Gas Recovery':'ไม่รวม Flare ซึ่งแสดงเป็นแขนงความปลอดภัยของระบบ Gas to Power';document.getElementById('branchTitle').textContent=routeId==='recovery'?'Primary destination · Flare':'Safety branch · Flare';document.getElementById('branchDescription').textContent=routeId==='recovery'?'เส้นทางนี้ส่งก๊าซจาก Blower ไปยัง Flare เพื่อเผาทำลายอย่างควบคุม ไม่มีขั้นตอนปรับก๊าซสำหรับเครื่องยนต์หรือ Generator':'แขนงจัดการก๊าซส่วนเกินหรือช่วงหยุดเครื่อง ไม่ใช่อุปกรณ์ที่ก๊าซต้องไหลผ่านแบบอนุกรมไปยัง Generator';
+ animateBuilderEntry(stepList);
 }
 function renderFocus(id){
  const item=equipment[id];
- if(!item){focusTag.textContent='SITE OVERVIEW';focusTitle.textContent='Landfill Gas Plant';focusDesc.textContent='ภาพรวมพื้นที่และชุดอุปกรณ์ทั้งหมด';document.getElementById('summaryFocus').textContent='Site overview';document.getElementById('summaryFocusMeta').textContent='FULL FACILITY';return;}
+ const caption=document.querySelector('.focus-caption > div');
+ if(!item){
+  focusTag.textContent='SITE OVERVIEW';focusTitle.textContent='Landfill Gas Plant';focusDesc.textContent='ภาพรวมพื้นที่และชุดอุปกรณ์ทั้งหมด';document.getElementById('summaryFocus').textContent='Site overview';document.getElementById('summaryFocusMeta').textContent='FULL FACILITY';
+  animateBuilderEntry(caption);return;
+ }
  focusTitle.textContent=item.title;focusTag.textContent=item.tag;focusDesc.textContent=item.desc;document.getElementById('summaryFocus').textContent=item.title;document.getElementById('summaryFocusMeta').textContent=item.tag;visualStatus.textContent='FOCUS · '+item.tag;
+ animateBuilderEntry(caption);
 }
 function syncRoute(){const route=activeRoute();post('lfg-builder-route',{main:route.main,branch:route.branch});}
 function focusStep(index){
@@ -127,7 +155,7 @@ function focusStep(index){
  renderSteps();renderFocus(id);post('lfg-builder-focus',{target:id});
 }
 function selectRoute(id){
- if(!routes[id])return;routeId=id;stepIndex=0;routeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.route===id)));syncRoute();focusStep(0);
+ if(!routes[id])return;routeId=id;stepIndex=0;routeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.route===id)));animateBuilderEntry(document.querySelector('.route-options'));syncRoute();focusStep(0);
 }
 function setView(mode){
  currentView=mode;document.querySelectorAll('[data-view-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewMode===mode)));
