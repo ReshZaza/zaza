@@ -275,7 +275,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-57') || !html.includes('app.js?v=20261225-62')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-58') || !html.includes('app.js?v=20261225-63')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
@@ -419,3 +419,20 @@ for (const required of [
   'Inspector backdrop must return to normal close behavior after walking'
 ]) if (!smokeSource.includes(required)) throw new Error('REV 48 browser coverage missing: '+required);
 console.log('REV 48 walk HUD remains interactive with the inspector open and restores the inspector backdrop after exit.');
+
+
+// REV 49 — Place the walk exit in the top bar so the inspector drawer cannot cover it.
+for (const required of [
+  "classList.add('walk-mode-active')",
+  "classList.remove('walk-mode-active')",
+  'class="header-action walk-exit-header"'
+]) if (!app.includes(required) && !html.includes(required)) throw new Error('REV 49 accessible walk exit action is missing: '+required);
+for (const required of [
+  '.app-shell.walk-mode-active .walk-exit-header{display:inline-flex}',
+  '.app-shell.walk-mode-active .walk-launch{display:none}'
+]) if (!css.includes(required)) throw new Error('REV 49 walk header styling is missing: '+required);
+for (const required of [
+  'A walk exit action must remain visible in the top bar above the mobile inspector drawer',
+  'The top-bar walk exit action must hide after leaving walk mode'
+]) if (!smokeSource.includes(required)) throw new Error('REV 49 browser coverage missing: '+required);
+console.log('REV 49 walk exit remains accessible outside the mobile inspector drawer.');
