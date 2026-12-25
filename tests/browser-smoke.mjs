@@ -566,14 +566,17 @@ try {
   await embedPage.evaluate(() => window.postMessage({ type: 'lfg-story-focus', target: 'treatment' }, location.origin));
   await embedPage.waitForFunction(() =>
     document.documentElement.dataset.storyTarget === 'treatment' &&
+    document.documentElement.dataset.storyCameraState === 'idle' &&
     document.documentElement.dataset.storyAutoRotate === 'on'
-  , null, { timeout: 10000 });
+  , null, { timeout: 15000 });
   await embedPage.evaluate(() => window.postMessage({type:'lfg-builder-route',main:['landfill','pipe','blower','treatment','engine','transformer'],branch:['flare']},location.origin));
   await embedPage.waitForFunction(()=>document.documentElement.dataset.builderRoute==='landfill,pipe,blower,treatment,engine,transformer,flare',null,{timeout:5000});
   await embedPage.evaluate(()=>window.postMessage({type:'lfg-builder-focus',target:'transformer'},location.origin));
   await embedPage.waitForFunction(()=>document.documentElement.dataset.builderFocus==='transformer',null,{timeout:5000});
+  await embedPage.waitForFunction(()=>document.documentElement.dataset.storyCameraState==='idle',null,{timeout:10000});
   await embedPage.evaluate(()=>window.postMessage({type:'lfg-builder-overview'},location.origin));
   await embedPage.waitForFunction(()=>document.documentElement.dataset.builderFocus==='overview',null,{timeout:5000});
+  await embedPage.waitForFunction(()=>document.documentElement.dataset.storyCameraState==='idle',null,{timeout:10000});
   await embedPage.close();
   await browser.close();
 }
