@@ -3226,15 +3226,35 @@ function setBuilderRouteHighlights(mainIds=[],branchIds=[]){
   document.documentElement.dataset.builderRoute=[...mainIds,...branchIds].join(',');
 }
 function updateBuilderRouteHighlights(){builderRouteHelpers.forEach(helper=>helper.update());}
+function setStoryCameraTransition(move){
+  if(storyCameraTransition?.fallbackTimer!==undefined)window.clearTimeout(storyCameraTransition.fallbackTimer);
+  storyCameraTransition=move;
+  document.documentElement.dataset.storyCameraState='moving';
+  // Keep the embedded preview recoverable if a backgrounded/throttled tab pauses RAF.
+  move.fallbackTimer=window.setTimeout(()=>finishStoryCameraTransition(move),Math.max(3500,move.duration*2000));
+}
+function finishStoryCameraTransition(move){
+  if(!move||storyCameraTransition!==move)return;
+  if(move.fallbackTimer!==undefined)window.clearTimeout(move.fallbackTimer);
+  camera.position.copy(move.toPosition);
+  controls.target.copy(move.toTarget);
+  controls.minDistance=move.minDistance;
+  controls.maxDistance=move.maxDistance;
+  controls.enabled=true;
+  storyCameraTransition=null;
+  document.documentElement.dataset.storyCameraState='idle';
+  setStoryAutoRotate(true);
+}
 function beginStoryOverviewMove(){
   if(!storyEmbedMode)return;
   clearStoryAutoRotateTimer();setStoryAutoRotate(false);
-  storyCameraTransition={
+  const move={
     elapsed:0,duration:1.15,fromPosition:camera.position.clone(),toPosition:new THREE.Vector3(68,50,-82),
     fromTarget:controls.target.clone(),toTarget:new THREE.Vector3(-11,.65,0),
     minDistance:controls.minDistance,maxDistance:controls.maxDistance
   };
   controls.enabled=false;
+  setStoryCameraTransition(move);
 }
 function clearStoryAutoRotateTimer(){
   if(storyAutoRotateTimer!==null){window.clearTimeout(storyAutoRotateTimer);storyAutoRotateTimer=null;}
@@ -3264,15 +3284,14 @@ function beginStoryCameraMove(id){
   const radius=Math.max(1.6,sphere.radius);
   const direction=new THREE.Vector3(.92,.48,-1.28).normalize();
   const distance=Math.max(8.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.9);
-  storyCameraTransition={
+  const move={
     elapsed:0,duration:1.25,
     fromPosition:camera.position.clone(),toPosition:target.clone().addScaledVector(direction,distance),
     fromTarget:controls.target.clone(),toTarget:target,
-    minDistance:controls.minDistance,maxDistance:controls.maxDistance
+    minDistance:Math.max(2,radius*.72),maxDistance:Math.max(70,radius*10)
   };
   controls.enabled=false;
-  controls.minDistance=Math.max(2,radius*.72);
-  controls.maxDistance=Math.max(70,radius*10);
+  setStoryCameraTransition(move);
 }
 function updateStoryCameraTransition(dt){
   const move=storyCameraTransition;if(!move)return;
@@ -3282,15 +3301,7 @@ function updateStoryCameraTransition(dt){
   camera.position.lerpVectors(move.fromPosition,move.toPosition,eased);
   controls.target.lerpVectors(move.fromTarget,move.toTarget,eased);
   camera.lookAt(controls.target);
-  if(raw>=1){
-    camera.position.copy(move.toPosition);
-    controls.target.copy(move.toTarget);
-    controls.minDistance=move.minDistance;
-    controls.maxDistance=move.maxDistance;
-    controls.enabled=true;
-    storyCameraTransition=null;
-    setStoryAutoRotate(true);
-  }
+  if(raw>=1)finishStoryCameraTransition(move);
 }
 function focusPart(p){
   if(!p)return;
