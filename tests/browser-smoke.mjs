@@ -168,6 +168,8 @@ try {
   await page.locator('#engineStopButton').click();
   assert.equal(await page.locator('#engineControlState').textContent(), 'STOPPED',
     'Manual stop must return the engine controller to STOPPED');
+  assert.equal(await page.locator('[data-tab="simulator"]').evaluate(node=>getComputedStyle(node.parentElement).position), 'sticky',
+    'Inspector tabs must remain anchored while the long equipment panel is scrolled');
 
   await page.locator('[data-tab="simulator"]').click();
   const grossBefore = Number((await page.locator('#powerOutput').textContent())?.replaceAll(',', ''));
