@@ -408,7 +408,7 @@ console.log('REV 47 actual power state, process tour transport, engineering refe
 // REV 48 — Keep the walk HUD reachable while the inspector remains open.
 for (const required of [
   "scrim.classList.toggle('walk-through',inspectorOpen&&walkMode)",
-  "scrim.classList.remove('walk-through')",
+  "$('panelScrim')?.classList.remove('walk-through')",
   '.panel-scrim.is-open.walk-through{opacity:0;pointer-events:none}'
 ]) {
   if (!app.includes(required) && !css.includes(required)) throw new Error('REV 48 walk / inspector overlay handling is missing: '+required);
