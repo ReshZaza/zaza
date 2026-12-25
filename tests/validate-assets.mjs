@@ -271,3 +271,6 @@ for (const token of [
   "type:'lfg-story-selection'",
 ]) if (!app.includes(token)) throw new Error('Process Tour cutaway / preview equipment selection is incomplete: '+token);
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
+
+if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
+if (!html.includes('style.css?v=20261225-50') || !html.includes('app.js?v=20261225-50')) throw new Error('Engineering Lab cache versions must be deterministic.');

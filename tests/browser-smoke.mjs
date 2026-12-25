@@ -464,6 +464,37 @@ try {
   await landingPage.locator('.faq-list details summary').first().click();
   assert.ok(await landingPage.locator('.faq-list details').first().evaluate(el => el.open),
     'Landing page FAQ must open natively');
+
+  const rotateToggle = landingPage.locator('#storyRotateToggle');
+  await rotateToggle.click();
+  assert.equal(await rotateToggle.getAttribute('aria-pressed'), 'false',
+    'Landing page must allow pausing the 3D auto-rotation');
+  await rotateToggle.click();
+  assert.equal(await rotateToggle.getAttribute('aria-pressed'), 'true',
+    'Landing page must allow resuming the 3D auto-rotation');
+
+  await landingPage.setViewportSize({ width: 390, height: 844 });
+  const mobileMenu = landingPage.locator('#menuToggle');
+  await mobileMenu.click();
+  assert.equal(await mobileMenu.getAttribute('aria-expanded'), 'true',
+    'Mobile navigation must open accessibly');
+  await mobileMenu.click();
+  assert.equal(await mobileMenu.getAttribute('aria-expanded'), 'false',
+    'Mobile navigation must close accessibly');
+  const width390 = await landingPage.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  assert.ok(width390.document <= width390.viewport + 1,
+    'Landing page must not overflow horizontally at 390px');
+
+  await landingPage.setViewportSize({ width: 320, height: 568 });
+  const width320 = await landingPage.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  assert.ok(width320.document <= width320.viewport + 1,
+    'Landing page must not overflow horizontally at 320px');
   await landingPage.close();
 
   const embedPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
