@@ -261,3 +261,13 @@ for (const token of [
   'controls.autoRotateSpeed=.48'
 ]) if (!app.includes(token)) throw new Error('Story auto-rotation preference / parent control is incomplete: '+token);
 for (const token of ['id="storyRotateToggle"','storyRotateToggle','sendStoryRotation()','lfg-story-rotate']) if (!landing.includes(token)) throw new Error('Landing preview rotation control is missing: '+token);
+
+for (const token of [
+  "initialHallShellVisible:hallObstructionShell.visible",
+  "hallObstructionShell.visible=false",
+  "document.documentElement.dataset.processTourCutaway='on'",
+  "hallObstructionShell.visible=s.initialHallShellVisible",
+  "document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on'",
+  "type:'lfg-story-selection'",
+]) if (!app.includes(token)) throw new Error('Process Tour cutaway / preview equipment selection is incomplete: '+token);
+if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');

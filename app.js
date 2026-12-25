@@ -3258,7 +3258,14 @@ function selectComponent(c){
   stopProcessTour(false);
   clearInstrumentHelper();selectedInstrument=null;
   if(exploded)exitExploded();
-  updateComponentPanel(c);if(!walkMode)focusComponent(c);
+  updateComponentPanel(c);
+  if(storyEmbedMode){
+    window.parent.postMessage({type:'lfg-story-selection',title:c.title,tag:c.tag},window.location.origin);
+    focusComponent(c);
+    $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
+    return;
+  }
+  if(!walkMode)focusComponent(c);
   setTab('components');setInspectorOpen(true);
   $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
 }
@@ -3766,7 +3773,10 @@ function startProcessTour(){
   processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,
     initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),
     initialDamping:controls.enableDamping,initialEnabled:controls.enabled,
-    initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance};
+    initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance,
+    initialHallShellVisible:hallObstructionShell.visible};
+  hallObstructionShell.visible=false;
+  document.documentElement.dataset.processTourCutaway='on';
   controls.enabled=false;controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=160;
   $('sceneStatus').textContent='PROCESS TOUR STARTED';beginTourStep(0);setTourButton();
 }
@@ -3778,6 +3788,8 @@ function stopProcessTour(restoreCamera=false){
   $('process-tour-card')?.classList.add('hidden');resetTourCard();
   controls.enableDamping=s.initialDamping;controls.enabled=s.initialEnabled;
   controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
+  hallObstructionShell.visible=s.initialHallShellVisible;
+  document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on';
   if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
   setTourButton();
 }
@@ -3844,6 +3856,8 @@ function updateProcessTour(dt){
     controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
     restoreSceneFadeImmediately();clearTourHighlight();
     s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
+    hallObstructionShell.visible=s.initialHallShellVisible;
+    document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on';
     processTour=null;setTourButton();
     $('process-tour-card').classList.add('hidden');resetTourCard();
     $('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';

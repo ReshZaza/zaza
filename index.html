@@ -255,7 +255,7 @@ button{color:inherit}
         <iframe id="plantFrame" title="โมเดลสามมิติโรงไฟฟ้าก๊าซหลุมฝังกลบแบบโต้ตอบ" src="./experience.html?embed=1" loading="lazy" allow="fullscreen"></iframe>
         <div class="model-loading" id="modelLoading"><span><i class="loading-dot"></i>กำลังเตรียมโมเดล 3 มิติ</span></div>
       </div>
-      <div class="visual-bottom"><span class="visual-label">AUTO ROTATE · DRAG TO INSPECT</span><a href="./experience.html">OPEN FULL 3D LAB ↗</a></div>
+      <div class="visual-bottom"><span class="visual-label" id="storySelectionLabel" aria-live="polite">AUTO ROTATE · DRAG / CLICK TO INSPECT</span><a href="./experience.html">OPEN FULL 3D LAB ↗</a></div>
     </div>
   </div>
 </section>
@@ -362,12 +362,15 @@ button{color:inherit}
   const frame = document.getElementById('plantFrame');
   const loader = document.getElementById('modelLoading');
   const rotateToggle = document.getElementById('storyRotateToggle');
+  const selectionLabel = document.getElementById('storySelectionLabel');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frameReady = false;
   let activeModelTarget = 'landfill';
   let autoRotateEnabled = !reduceMotion;
   const sendStoryFocus = target => {
     activeModelTarget = target;
+    const labels = { landfill:'STAGE 01 · GAS COLLECTION', treatment:'STAGE 02 · GAS CONDITIONING', engine:'STAGE 03 · POWER GENERATION' };
+    if (selectionLabel) selectionLabel.textContent = labels[target] || 'AUTO ROTATE · DRAG / CLICK TO INSPECT';
     if (frameReady && frame?.contentWindow) frame.contentWindow.postMessage({ type: 'lfg-story-focus', target }, window.location.origin);
   };
   const updateRotateToggle = () => {
@@ -385,6 +388,13 @@ button{color:inherit}
     if (frameReady && frame?.contentWindow) frame.contentWindow.postMessage({ type:'lfg-story-rotate', enabled:autoRotateEnabled }, window.location.origin);
   };
   updateRotateToggle();
+  window.addEventListener('message', event => {
+    if (event.source !== frame?.contentWindow || event.origin !== window.location.origin) return;
+    if (event.data?.type !== 'lfg-story-selection') return;
+    const title = String(event.data.title || '').trim().slice(0, 72);
+    const tag = String(event.data.tag || '').trim().slice(0, 40);
+    if (selectionLabel && title) selectionLabel.textContent = tag ? 'SELECTED · ' + title + ' / ' + tag : 'SELECTED · ' + title;
+  });
   rotateToggle?.addEventListener('click', () => {
     if (reduceMotion) return;
     autoRotateEnabled = !autoRotateEnabled;

@@ -412,8 +412,11 @@ try {
   await page.locator('[data-action="tour"]').first().click();
   await page.waitForFunction(() => {
     const card = document.querySelector('#process-tour-card');
-    return card && !card.classList.contains('hidden');
+    return card && !card.classList.contains('hidden') &&
+      document.documentElement.dataset.processTourCutaway === 'on';
   }, { timeout: 10000 });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'on',
+    'Process Tour must hide hall walls to prevent camera obstruction');
 
   const toggle = page.locator('[data-tour-toggle]');
   await toggle.click();
@@ -431,6 +434,10 @@ try {
   );
   assert.ok((await page.locator('#tourMachineName').textContent())?.trim().length > 0,
     'Expanded tour card must show the active equipment name');
+  await page.locator('[data-action="reset"]').first().click();
+  await page.waitForFunction(() => document.documentElement.dataset.processTourCutaway === 'off', null, { timeout: 5000 });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'off',
+    'Resetting Process Tour must restore the hall enclosure');
 
   assert.deepEqual(runtimeErrors, [], 'No browser runtime errors are allowed');
 
