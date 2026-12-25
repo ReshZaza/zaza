@@ -325,7 +325,7 @@ function addPlantInstrumentation(){
     description:'ตำแหน่งวาล์วจำลองเชื่อมกับตัวเลื่อนสัดส่วนก๊าซส่งเข้า Flare โดย 0% หมายถึงปิดตามโมเดล และ 100% หมายถึงเปิดเต็มช่วงการเคลื่อนที่ที่กำหนด',
     action:'ตรวจสอบคำสั่งเปิด/ปิด ตำแหน่งก้านวาล์ว และสัญญาณ Position Feedback โดยยึดลำดับความปลอดภัยของระบบจริง',
     limits:null,
-    read:s=>s.engineRunning?s.flareShare*2:100
+    read:s=>s.flareShare*2
   });
   const enginePanel=components.find(c=>c.id==='engine')?.parts.find(p=>p.id==='control');
   if(enginePanel)addAlarmBeacon(enginePanel);
@@ -3017,7 +3017,7 @@ function renderEngineeringLiveData(){
     pidTT101Value:formatEngineeringNumber(s.gasTemperature,1)+' °C',
     pidLT101Value:formatEngineeringNumber(s.condensate)+' %',
     pidTT201Value:formatEngineeringNumber(s.coolant,1)+' °C',
-    pidCV101Value:formatEngineeringNumber(s.engineRunning?s.flareShare*2:100)+' %',
+    pidCV101Value:formatEngineeringNumber(s.flareShare*2)+' %',
     pidTotalGas:formatEngineeringNumber(s.flow),
     pidEngineGas:formatEngineeringNumber(s.actualEngineGas),
     pidFlareGas:formatEngineeringNumber(s.actualFlareGas),
