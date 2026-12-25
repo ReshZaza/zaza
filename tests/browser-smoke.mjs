@@ -424,6 +424,10 @@ try {
   }, { timeout: 10000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'on',
     'Process Tour must hide hall walls to prevent camera obstruction');
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'true',
+    'Process Tour must close the inspector that would otherwise cover the 3D scene');
+  assert.equal(await page.locator('#panelScrim').getAttribute('aria-hidden'), 'true',
+    'Process Tour must remove the inspector scrim so its controls remain clickable');
   const manualCutaway = page.locator('[data-action="wall-cutaway"]');
   assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'false',
     'Manual Cutaway must remain independently off when Process Tour starts');
@@ -448,6 +452,8 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.processTourCutaway === 'off', null, { timeout: 5000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'off',
     'Resetting Process Tour must restore the hall enclosure');
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'), 'false',
+    'Resetting Process Tour must restore the inspector state that was open before the tour');
   await manualCutaway.evaluate(el => el.click());
   assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'true',
     'Engineering Lab must provide a separate manual Cutaway toggle');
