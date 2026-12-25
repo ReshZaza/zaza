@@ -417,6 +417,9 @@ try {
   }, { timeout: 10000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'on',
     'Process Tour must hide hall walls to prevent camera obstruction');
+  const manualCutaway = page.locator('[data-action="wall-cutaway"]');
+  assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'false',
+    'Manual Cutaway must remain independently off when Process Tour starts');
 
   const toggle = page.locator('[data-tour-toggle]');
   await toggle.click();
@@ -438,6 +441,16 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.processTourCutaway === 'off', null, { timeout: 5000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.processTourCutaway), 'off',
     'Resetting Process Tour must restore the hall enclosure');
+  await manualCutaway.evaluate(el => el.click());
+  assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'true',
+    'Engineering Lab must provide a separate manual Cutaway toggle');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.hallCutaway), 'on',
+    'Manual Cutaway must hide the hall enclosure');
+  await manualCutaway.evaluate(el => el.click());
+  assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'false',
+    'Manual Cutaway must restore the hall enclosure');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.hallCutaway), 'off',
+    'Manual Cutaway must restore the original hall view');
 
   assert.deepEqual(runtimeErrors, [], 'No browser runtime errors are allowed');
 

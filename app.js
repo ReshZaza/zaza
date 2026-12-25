@@ -73,6 +73,7 @@ const world=new THREE.Group();scene.add(world);
 const env=new THREE.Group();world.add(env);
 const plant=new THREE.Group();world.add(plant);
 const hallObstructionShell=new THREE.Group();hallObstructionShell.name='facility-hall-obstruction-shell';plant.add(hallObstructionShell);
+let hallCutawayActive=false;
 const flowGroup=new THREE.Group();world.add(flowGroup);
 const components=[];
 const instruments=[];
@@ -2499,6 +2500,11 @@ document.querySelectorAll('[data-walk-view]').forEach(button=>{
 function enterWalkMode(){
   if(walkMode)return;
   stopProcessTour(false);
+  if(hallCutawayActive){
+    hallCutawayActive=false;
+    hallObstructionShell.visible=true;
+    document.documentElement.dataset.hallCutaway='off';
+  }
   if(exploded)exitExploded();
   walkReturn={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),fov:camera.fov};
   walkYaw=Math.PI;walkPitch=.02;jumpVelocity=0;jumpOffset=0;playerGrounded=true;
@@ -2506,6 +2512,7 @@ function enterWalkMode(){
   playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
   controls.enabled=false;walkMode=true;$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
+  syncHallCutawayButton();
   camera.fov=60;camera.updateProjectionMatrix();
   updateWalkViewButtons();
   setWalkHint('เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · เลือกมุมมองได้จากปุ่มมุมซ้ายบน');
@@ -2525,6 +2532,7 @@ function exitWalkMode(){
     camera.fov=walkReturn.fov;controls.target.copy(walkReturn.target);walkReturn=null;
   }else camera.fov=42;
   camera.updateProjectionMatrix();controls.update();$('sceneStatus').textContent='OVERVIEW MODE';
+  syncHallCutawayButton();
 }
 function walkFloorHeight(x,z){
   if(x>=-19.2&&x<=21.2&&z>=-3.8&&z<=9.8)return .10;
@@ -3427,6 +3435,26 @@ function setView(which){
   else{camera.position.set(76,70,82);controls.target.set(0,.35,0);}
   controls.update();
 }
+function syncHallCutawayButton(){
+  const button=document.querySelector('[data-action="wall-cutaway"]');
+  if(!button)return;
+  button.classList.toggle('active',hallCutawayActive);
+  button.setAttribute('aria-pressed',String(hallCutawayActive));
+  button.textContent=hallCutawayActive?'WALLS OFF':'CUTAWAY';
+  button.disabled=walkMode||!!processTour;
+}
+function toggleHallCutaway(){
+  if(storyEmbedMode||processTour)return;
+  if(walkMode){
+    $('sceneStatus').textContent='ออกจากโหมดเดินก่อนใช้ Cutaway';
+    return;
+  }
+  hallCutawayActive=!hallCutawayActive;
+  hallObstructionShell.visible=!hallCutawayActive;
+  document.documentElement.dataset.hallCutaway=hallCutawayActive?'on':'off';
+  syncHallCutawayButton();
+  $('sceneStatus').textContent=hallCutawayActive?'CUTAWAY VIEW · WALLS HIDDEN':'FULL HALL VIEW · WALLS RESTORED';
+}
 const TOUR_GUIDES={
   waste:{
     machine:'รถบรรทุกขยะและลานรับขยะ',
@@ -3777,6 +3805,7 @@ function startProcessTour(){
     initialHallShellVisible:hallObstructionShell.visible};
   hallObstructionShell.visible=false;
   document.documentElement.dataset.processTourCutaway='on';
+  syncHallCutawayButton();
   controls.enabled=false;controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=160;
   $('sceneStatus').textContent='PROCESS TOUR STARTED';beginTourStep(0);setTourButton();
 }
@@ -3789,7 +3818,8 @@ function stopProcessTour(restoreCamera=false){
   controls.enableDamping=s.initialDamping;controls.enabled=s.initialEnabled;
   controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
   hallObstructionShell.visible=s.initialHallShellVisible;
-  document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on';
+  document.documentElement.dataset.processTourCutaway='off';
+  syncHallCutawayButton();
   if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
   setTourButton();
 }
@@ -3857,8 +3887,8 @@ function updateProcessTour(dt){
     restoreSceneFadeImmediately();clearTourHighlight();
     s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
     hallObstructionShell.visible=s.initialHallShellVisible;
-    document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on';
-    processTour=null;setTourButton();
+    document.documentElement.dataset.processTourCutaway='off';
+    processTour=null;setTourButton();syncHallCutawayButton();
     $('process-tour-card').classList.add('hidden');resetTourCard();
     $('timelineProgress').style.width='100%';$('processLabel').textContent='กระบวนการทำงานครบแล้ว';
     $('sceneStatus').textContent='PROCESS TOUR COMPLETE';controls.update();
@@ -3947,6 +3977,7 @@ document.addEventListener('click',(e)=>{
   if(action==='overview'){if(walkMode)exitWalkMode();exitExploded();clearInstrumentHelper();selectedInstrument=null;updateComponentPanel(null);setView('fit');}
   if(action==='explode'){if(exploded)exitExploded();else enterExploded(selected);}
   if(action==='labels')setLabels(!labelsOn);
+  if(action==='wall-cutaway'){toggleHallCutaway();return;}
   if(action==='tour')toggleProcessTour();
   if(action==='reset'){stopProcessTour(false);if(walkMode)exitWalkMode();exitExploded();clearInstrumentHelper();selectedInstrument=null;updateComponentPanel(null);setView('fit');}
   if(action==='top'||action==='side')setView(action);
@@ -4005,6 +4036,7 @@ function addSelectionHelper(){
 
 // update the initial inspector and simulation
 setLabels(false);updateMetrics();updateComponentPanel(null);
+document.documentElement.dataset.hallCutaway='off';syncHallCutawayButton();
 
 if(storyEmbedMode){
   hallObstructionShell.visible=false;

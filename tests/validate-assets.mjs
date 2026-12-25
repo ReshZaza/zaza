@@ -274,3 +274,13 @@ if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.da
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
 if (!html.includes('style.css?v=20261225-50') || !html.includes('app.js?v=20261225-51')) throw new Error('Engineering Lab cache versions must be deterministic.');
+
+for (const token of [
+  "function syncHallCutawayButton()",
+  "function toggleHallCutaway()",
+  "hallObstructionShell.visible=!hallCutawayActive",
+  "document.documentElement.dataset.hallCutaway=hallCutawayActive?'on':'off'",
+  "if(hallCutawayActive){",
+  "if(action==='wall-cutaway'){toggleHallCutaway();return;}"
+]) if (!app.includes(token)) throw new Error('Manual Lab Cutaway logic missing: '+token);
+if (!html.includes('data-action="wall-cutaway"') || !css.includes('.small-tool[aria-pressed="true"]')) throw new Error('Manual Cutaway button styling/markup missing.');
