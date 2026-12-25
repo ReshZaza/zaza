@@ -275,7 +275,7 @@ for (const token of [
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
 
 if (html.includes(String.fromCharCode(92)+'n')) throw new Error('Literal backslash-n must not appear between HTML head tags.');
-if (!html.includes('style.css?v=20261225-54') || !html.includes('app.js?v=20261225-59')) throw new Error('Engineering Lab cache versions must be deterministic.');
+if (!html.includes('style.css?v=20261225-55') || !html.includes('app.js?v=20261225-59')) throw new Error('Engineering Lab cache versions must be deterministic.');
 
 for (const token of [
   "function syncHallCutawayButton()",
@@ -354,7 +354,8 @@ for (const token of [
   'font-size:14px;',
   'max-height:min(68vh,680px)',
   '.ui-view-enter{',
-  '@keyframes uiViewEnter'
+  '@keyframes uiViewEnter',
+  '@media(prefers-reduced-motion:reduce)'
 ]) if (!css.includes(token)) throw new Error('Readable Process Tour typography / UI transition styling is missing: '+token);
 for (const token of [
   'ขั้นตอน 01 / 08',
