@@ -16,9 +16,11 @@ scene.fog = new THREE.Fog(sceneTone, 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
 camera.position.set(82, 92, 88);
-const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-renderer.shadowMap.enabled = true;
+const renderer = new THREE.WebGLRenderer({antialias:!builderEmbedMode, alpha:false});
+// The Builder preview is embedded beside live controls: cap its GPU cost while
+// keeping the full-quality shadowed renderer in the standalone Engineering Lab.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, builderEmbedMode?1.15:1.6));
+renderer.shadowMap.enabled = !builderEmbedMode;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -43,7 +45,7 @@ controls.maxPolarAngle=Math.PI*.47;
 scene.add(new THREE.HemisphereLight('#eefaff','#526747',2.0));
 const sun=new THREE.DirectionalLight('#fff4df',3.0);
 sun.position.set(-28,48,22);
-sun.castShadow=true;
+sun.castShadow=!builderEmbedMode;
 sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;
 sun.shadow.camera.near=.5;sun.shadow.camera.far=150;
@@ -4147,6 +4149,7 @@ if(document.documentElement.classList.contains('embed-mode')){
 
 // Viewport sizing and animation
 const clock=new THREE.Clock();
+let lastBuilderRenderTime=0;
 function updateAlarmBeacon(time){
   if(!alarmBeacon)return;
   const blink=.18+.82*(Math.sin(time*8)>0?1:0);
@@ -4178,8 +4181,12 @@ if(typeof ResizeObserver==='function'){
 }
 resize();
 let frames=0,lastFps=performance.now();
-function animate(){
+function animate(timestamp=performance.now()){
   requestAnimationFrame(animate);
+  // Keep the embedded Builder responsive on mid-range devices; standalone Lab
+  // retains the browser's full refresh rate.
+  if(builderEmbedMode&&timestamp-lastBuilderRenderTime<1000/30)return;
+  lastBuilderRenderTime=timestamp;
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   updateSceneFade(dt);
   if(!walkMode&&!processTour&&!storyCameraTransition)controls.update();
