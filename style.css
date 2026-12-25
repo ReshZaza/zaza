@@ -1742,3 +1742,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .tour-playback button,.walk-touch-actions button{transition:none}
 }
+
+
+/* REV 49 — Keep the walk exit action outside the mobile inspector drawer. */
+.walk-exit-header{
+  display:none;border-color:rgba(230,145,109,.5);color:#8d4b32;
+  background:rgba(255,247,242,.96);white-space:nowrap;
+}
+.app-shell.walk-mode-active .walk-exit-header{display:inline-flex}
+.app-shell.walk-mode-active .walk-launch{display:none}
+@media(max-width:380px){
+  .app-shell.walk-mode-active .walk-exit-header{min-height:36px;padding:0 8px;font-size:10px}
+}
