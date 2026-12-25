@@ -303,6 +303,9 @@ for (const required of [
 if (!fs.readFileSync(path.join(root,'tests/browser-smoke.mjs'),'utf8').includes("dataset.storyCameraState === 'idle'")) throw new Error('Embedded camera transition completion is not covered by browser smoke tests.');
 console.log('Embedded camera transitions, recovery timeout and observable completion state checks passed.');
 
+if (!buildPlantHtml.includes("const routeStep=activeRoute().main.indexOf(id);if(routeStep>=0){stepIndex=routeStep;renderSteps();}")) throw new Error('Equipment library focus must synchronize the active process step.');
+console.log('Builder equipment-library selection and process-step synchronization checks passed.');
+
 for (const token of [
   "const builderEmbedMode = new URLSearchParams(location.search).has('builder')",
   'function clearBuilderRouteHighlights()','function setBuilderRouteHighlights(mainIds=[],branchIds=[])',
