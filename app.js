@@ -2732,6 +2732,7 @@ updateFullscreenButton();
 function setTab(name){
   document.querySelectorAll('.panel-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   document.querySelectorAll('.panel-page').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  animateUiEntry($('tab-'+name));
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
@@ -2950,6 +2951,7 @@ function setEngineeringTab(tab){
   document.querySelectorAll('[data-engineering-tab]').forEach(button=>button.classList.toggle('active',button.dataset.engineeringTab===tab));
   document.querySelectorAll('.engineering-view').forEach(view=>view.classList.toggle('active',view.id==='engineering-view-'+tab));
   $('engineeringDesk')?.setAttribute('data-active-tab',tab);
+  animateUiEntry($('engineering-view-'+tab));
 }
 function renderEngineeringSelection(selection){
   if(!selection)return;
@@ -3009,6 +3011,7 @@ function openEngineeringDesk(){
   stopProcessTour(false);
   engineeringDeskOpen=true;
   $('engineeringDesk')?.classList.remove('hidden');
+  animateUiEntry($('engineeringDesk'));
   document.querySelector('[data-action="engineering"]')?.classList.add('active');
   if(!engineeringSelection)selectEngineeringAsset('landfill');
   setEngineeringTab('pid');
@@ -3748,6 +3751,13 @@ function updateTourHighlights(time){
   if(tourLight)tourLight.intensity=1.65+1.15*pulse;
   if(tourHalo)tourHalo.material.opacity=.22+.18*pulse;
 }
+function animateUiEntry(node){
+  if(!node||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  node.classList.remove('ui-view-enter');
+  void node.offsetWidth;
+  node.classList.add('ui-view-enter');
+  node.addEventListener('animationend',()=>node.classList.remove('ui-view-enter'),{once:true});
+}
 function toggleTourCard(){
   const card=$('process-tour-card');
   if(!card||card.classList.contains('hidden'))return;
@@ -3778,7 +3788,7 @@ function showTourCard(step,phase,part=null){
   const guide=step.guide||TOUR_GUIDES[step.component?.id]||{};
   card.classList.remove('hidden');card.dataset.phase=phase;
   $('tourPhaseLabel').textContent=phase;
-  $('tourStepCount').textContent='STEP '+String((processTour?.index??0)+1).padStart(2,'0')+' / '+String(processTour?.steps?.length||8).padStart(2,'0');
+  $('tourStepCount').textContent='ขั้นตอน '+String((processTour?.index??0)+1).padStart(2,'0')+' / '+String(processTour?.steps?.length||8).padStart(2,'0');
   $('tourTitle').textContent=step.title;
   $('tourCompactTitle').textContent=step.title;
   $('tourDescription').textContent=step.description||step.component?.summary||'';
@@ -3809,6 +3819,8 @@ function showTourCard(step,phase,part=null){
     $('tourPartRole').textContent=guide.role||step.detail||'ทำหน้าที่เชื่อมต่อกระบวนการตามลำดับ';
     $('tourPartLook').textContent=guide.route||'สังเกตทิศทางการไหลและจุดเชื่อมต่อกับอุปกรณ์ถัดไป';
   }
+  animateUiEntry(card.querySelector('.tour-machine-card'));
+  animateUiEntry(card.querySelector('.tour-part-focus'));
 }
 function beginTourStep(index){
   const s=processTour;if(!s)return;
