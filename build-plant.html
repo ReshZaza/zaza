@@ -136,7 +136,7 @@ function setView(mode){
 }
 routeButtons.forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.route)));
 document.getElementById('prevStep').addEventListener('click',()=>focusStep(stepIndex-1));document.getElementById('nextStep').addEventListener('click',()=>focusStep(stepIndex+1));
-document.querySelectorAll('[data-component-focus]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.componentFocus;if(!equipment[id])return;currentView='process';document.querySelectorAll('[data-view-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.viewMode==='process')));renderFocus(id);syncRoute();post('lfg-builder-focus',{target:id});}));
+document.querySelectorAll('[data-component-focus]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.componentFocus;if(!equipment[id])return;currentView='process';document.querySelectorAll('[data-view-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.viewMode==='process')));const routeStep=activeRoute().main.indexOf(id);if(routeStep>=0){stepIndex=routeStep;renderSteps();}renderFocus(id);syncRoute();post('lfg-builder-focus',{target:id});}));
 document.querySelectorAll('[data-view-mode]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.viewMode)));
 document.getElementById('overviewButton').addEventListener('click',()=>setView('site'));
 showTags.addEventListener('change',()=>post('lfg-builder-labels',{enabled:showTags.checked}));rotateModel.addEventListener('change',()=>setRotate(rotateModel.checked));rotateToggle.addEventListener('click',()=>setRotate(!autoRotateEnabled));
