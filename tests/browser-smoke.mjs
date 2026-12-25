@@ -49,6 +49,14 @@ try {
     '3D canvas must have a usable viewport size');
   assert.ok(canvas.width > 1200,
     '3D canvas should occupy the main screen width while the inspector drawer is closed');
+  await page.setViewportSize({width:1280,height:720});
+  await page.waitForTimeout(150);
+  const resizedCanvas=await page.locator('#scene canvas').boundingBox();
+  const resizedScene=await page.locator('#scene').boundingBox();
+  assert.ok(resizedCanvas&&resizedScene&&Math.abs(resizedCanvas.width-resizedScene.width)<=1&&Math.abs(resizedCanvas.height-resizedScene.height)<=1,
+    '3D canvas must track the scene container after the browser viewport resizes');
+  await page.setViewportSize({width:1440,height:960});
+  await page.waitForTimeout(150);
   assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
     'Inspector drawer must start closed so the 3D model gets the full work area');
   await page.locator('[data-action="panel"]').click();
@@ -56,9 +64,21 @@ try {
     'Header information action must open the inspector drawer');
   assert.equal(await page.locator('[data-action="panel"]').getAttribute('aria-expanded'),'true',
     'Inspector toggle must expose its expanded state to assistive technology');
+  assert.equal(await page.locator('#panelScrim').getAttribute('aria-hidden'),'false',
+    'Opening the inspector must show an accessible scene backdrop');
+  assert.equal(await page.locator('#infoPanel').evaluate(node=>node.inert),false,
+    'Opening the inspector must make its controls available to keyboard and assistive technology');
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'panelCloseButton',
+    'Opening the inspector from the toolbar must move focus into the panel');
+  await page.locator('#panelScrim').click({position:{x:80,y:400}});
+  assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
+    'Clicking outside the inspector on the scene backdrop must close the panel');
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-action')),'panel',
+    'Closing the inspector from its backdrop must return focus to the toolbar toggle');
+  await page.locator('[data-action="panel"]').click();
   await page.locator('[data-action="panel-close"]').click();
   assert.equal(await page.locator('#infoPanel').getAttribute('aria-hidden'),'true',
-    'Inspector close button must close the drawer');
+    'Panel close button must close the drawer');
   assert.ok(await page.locator('[data-action="fullscreen"]').count()===1,
     'A dedicated full-screen action must be present in the main toolbar');
 
@@ -417,7 +437,7 @@ try {
   console.log(portAuditMessage);
   console.log('Simulator: gross/net power and adjustable auxiliary load');
   console.log('Tour panel: fold, keep state during step changes, and unfold');
-  console.log('Responsive shell: full-viewport, contextual inspector drawer and mobile overflow checks');
+  console.log('Responsive shell: full-viewport, contextual drawer backdrop, focus return and viewport resize checks');
 } finally {
   await browser.close();
 }

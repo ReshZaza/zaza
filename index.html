@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Landfill Gas to Energy | Interactive 3D Engineering</title>
-<link rel="stylesheet" href="./style.css?v=20261225-45">
+<link rel="stylesheet" href="./style.css?v=20261225-46">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -17,7 +17,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 42 · IMMERSIVE RESPONSIVE LAYOUT</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 43 · REFINED INTERACTION & RESPONSIVE UX</span></div>
   <div class="top-right">
     <button type="button" class="header-action panel-toggle" data-action="panel" aria-controls="infoPanel" aria-expanded="false" aria-label="เปิดแผงข้อมูล"><span aria-hidden="true">☷</span><span>ข้อมูล</span></button>
     <button type="button" class="header-action fullscreen-toggle" data-action="fullscreen" aria-pressed="false" aria-label="เข้าสู่โหมดเต็มจอ"><span aria-hidden="true">⛶</span><span class="fullscreen-label">เต็มจอ</span></button>
@@ -42,7 +42,7 @@
         <span class="engineering-desk-mark">ENG</span>
         <div><small>ENGINEERING WORKBENCH · LFG-PID-001</small><h2>ระบบผลิตไฟฟ้าจากก๊าซหลุมฝังกลบ</h2><p>Process &amp; Instrumentation · Training Simulator</p></div>
       </div>
-      <div class="engineering-desk-meta"><span class="engineering-revision">REV 42</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
+      <div class="engineering-desk-meta"><span class="engineering-revision">REV 43</span><span class="engineering-status" id="engineeringSystemStatus" data-state="stopped">STOPPED</span><button type="button" class="engineering-close" data-engineering-action="close">กลับไปโมเดล 3D ×</button></div>
     </header>
     <nav class="engineering-tabs" aria-label="Engineering documents">
       <button class="engineering-tab active" data-engineering-tab="pid" aria-label="P and ID">P&amp;ID</button>
@@ -57,7 +57,7 @@
       <section id="engineering-view-pid" class="engineering-view active">
         <div class="engineering-section-heading">
           <div><span>PROCESS &amp; INSTRUMENTATION DIAGRAM</span><h3>P&amp;ID · ระบบรวบรวมก๊าซและผลิตกำลังไฟฟ้า</h3><p>เลือก Equipment Tag หรือ Instrument Bubble บนแบบเพื่ออ่านหน้าที่ ค่าเดินระบบ และเปิดตำแหน่งอุปกรณ์ในโมเดล 3D</p></div>
-          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 42 · TRAINING</small></div>
+          <div class="pid-titleblock-mini"><small>DRAWING NO.</small><b>LFG-PID-001</b><small>REVISION 43 · TRAINING</small></div>
         </div>
         <div class="pid-workspace">
           <div class="pid-main">
@@ -560,8 +560,9 @@
     <div id="exploded-hint" class="exploded-hint hidden"><b>EXPLODED VIEW</b><div class="exploded-nav"><button type="button" data-exploded-nav="prev" aria-label="เครื่องก่อนหน้า">‹ เครื่องก่อนหน้า</button><span id="explodedIndex">01 / 07</span><button type="button" data-exploded-nav="next" aria-label="เครื่องถัดไป">เครื่องถัดไป ›</button><button type="button" data-exploded-nav="close">✕ กลับภาพรวม</button></div></div>
   </section>
 
-  <aside id="infoPanel" class="info-panel is-closed" aria-label="แผงข้อมูลอุปกรณ์" aria-hidden="true">
-    <div class="panel-topline"><div><span>รายละเอียดระบบ</span><span class="panel-index" id="panelIndex">00 / 07</span></div><button type="button" class="panel-close" data-action="panel-close" aria-label="ปิดแผงข้อมูล">×</button></div>
+  <button type="button" id="panelScrim" class="panel-scrim" data-action="panel-close" aria-label="แตะเพื่อปิดแผงข้อมูล" aria-hidden="true" tabindex="-1"></button>
+  <aside id="infoPanel" class="info-panel is-closed" aria-label="แผงข้อมูลอุปกรณ์" aria-hidden="true" inert>
+    <div class="panel-topline"><div><span>รายละเอียดระบบ</span><span class="panel-index" id="panelIndex">00 / 07</span></div><button type="button" id="panelCloseButton" class="panel-close" data-action="panel-close" aria-label="ปิดแผงข้อมูล">×</button></div>
     <div class="panel-tabs">
       <button class="panel-tab active" data-tab="components">อุปกรณ์</button>
       <button class="panel-tab" data-tab="simulator">ทดลองค่า</button>
@@ -709,6 +710,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261225-45"></script>
+<script type="module" src="./app.js?v=20261225-46"></script>
 </body>
 </html>

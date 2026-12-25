@@ -255,3 +255,13 @@ The browser test is also run by GitHub Actions. It checks that the 3D canvas loa
 - ยึด App Shell กับขอบหน้าจอด้วย Fixed Viewport และ Dynamic Viewport Height เพื่อไม่ให้เอกสารหลักเลื่อนเกินจอบนอุปกรณ์ที่มีแถบ Browser เปลี่ยนขนาด
 - ย่อ Header ให้เหมาะกับมือถือจอเล็ก 320 px โดยเก็บปุ่มข้อมูล, เต็มจอ และเดินสำรวจไว้
 - เพิ่ม Browser Smoke Test สำหรับจอ 320 × 568, มือถือแนวตั้ง 390 × 844 และแนวนอน 844 × 390
+
+
+## REV 43 — Contextual drawer interaction and viewport polish
+
+- เพิ่ม Scene Backdrop เมื่อเปิดแผงข้อมูล เพื่อให้แตะ/คลิกพื้นที่นอกแผงเพื่อปิดได้ และลดการกดผิดฉากระหว่างอ่านข้อมูล
+- ปรับสถานะ inert / aria-hidden ของแผงตามการเปิด/ปิด ไม่ให้โฟกัสคีย์บอร์ดหลุดเข้าองค์ประกอบที่ซ่อนอยู่
+- เมื่อเปิดแผงจากปุ่ม Header จะย้าย Focus ไปที่ปุ่มปิด และคืน Focus กลับปุ่มต้นทางเมื่อปิดด้วย Backdrop, ปุ่ม X หรือ Escape
+- เพิ่มการปรับขนาด Renderer ด้วย ResizeObserver, Window Resize, Orientation Change และ Visual Viewport เพื่อรองรับ Fullscreen / หมุนมือถือ / Browser UI เปลี่ยนความสูง
+- ปิด Engineering Workbench โดยอัตโนมัติเมื่อเปิด เพื่อไม่ให้ Drawer ซ้อนกับ Document Workspace
+- เพิ่ม Browser Smoke Test ตรวจ Backdrop, Focus Return และ Canvas resize หลังเปลี่ยนขนาดหน้าต่าง

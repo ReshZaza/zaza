@@ -2631,23 +2631,43 @@ window.addEventListener('keydown',e=>{
 });
 
 // Inspector and navigation
-let inspectorOpen=false;
-function setInspectorOpen(open){
-  inspectorOpen=!!open;
+let inspectorOpen=false,panelReturnFocus=null;
+function setInspectorOpen(open,{focus=false,restoreFocus=false}={}){
+  const next=!!open;
   const panel=$('infoPanel');
+  const scrim=$('panelScrim');
   const toggle=document.querySelector('[data-action="panel"]');
+  if(next&&!inspectorOpen&&focus)panelReturnFocus=document.activeElement;
+  inspectorOpen=next;
   if(panel){
     panel.classList.toggle('is-open',inspectorOpen);
     panel.classList.toggle('is-closed',!inspectorOpen);
     panel.setAttribute('aria-hidden',String(!inspectorOpen));
+    panel.inert=!inspectorOpen;
+  }
+  if(scrim){
+    scrim.classList.toggle('is-open',inspectorOpen);
+    scrim.setAttribute('aria-hidden',String(!inspectorOpen));
+    scrim.tabIndex=-1;
   }
   if(toggle){
     toggle.setAttribute('aria-expanded',String(inspectorOpen));
     toggle.setAttribute('aria-label',inspectorOpen?'ปิดแผงข้อมูล':'เปิดแผงข้อมูล');
     toggle.classList.toggle('active',inspectorOpen);
   }
+  if(inspectorOpen&&focus){
+    requestAnimationFrame(()=> $('panelCloseButton')?.focus({preventScroll:true}));
+  }else if(!inspectorOpen&&restoreFocus){
+    const target=panelReturnFocus?.isConnected?panelReturnFocus:toggle;
+    if(target&&typeof target.focus==='function')target.focus({preventScroll:true});
+    panelReturnFocus=null;
+  }
 }
-function toggleInspectorPanel(){setInspectorOpen(!inspectorOpen);}
+function toggleInspectorPanel(){setInspectorOpen(!inspectorOpen,{focus:!inspectorOpen,restoreFocus:inspectorOpen});}
+function syncFullscreenLayout(){
+  updateFullscreenButton();
+  scheduleResize();
+}
 function updateFullscreenButton(){
   const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
   const button=document.querySelector('[data-action="fullscreen"]');
@@ -2684,8 +2704,8 @@ async function toggleAppFullscreen(){
     console.warn('Fullscreen request was not granted:',error?.message||error);
   }finally{updateFullscreenButton();}
 }
-document.addEventListener('fullscreenchange',updateFullscreenButton);
-document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+document.addEventListener('fullscreenchange',syncFullscreenLayout);
+document.addEventListener('webkitfullscreenchange',syncFullscreenLayout);
 setInspectorOpen(false);
 updateFullscreenButton();
 function setTab(name){
@@ -2960,6 +2980,7 @@ function openEngineeringSelectionIn3D(){
   }
 }
 function openEngineeringDesk(){
+  setInspectorOpen(false);
   if(exploded)exitExploded(true);
   if(walkMode)exitWalkMode();
   stopProcessTour(false);
@@ -2979,7 +3000,7 @@ function closeEngineeringDesk(){
 }
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&engineeringDeskOpen){closeEngineeringDesk();return;}
-  if(event.key==='Escape'&&inspectorOpen){setInspectorOpen(false);return;}
+  if(event.key==='Escape'&&inspectorOpen){event.preventDefault();setInspectorOpen(false,{restoreFocus:true});return;}
   if(!engineeringDeskOpen||(event.key!=='Enter'&&event.key!==' '))return;
   const instrumentNode=event.target.closest('#pidSvg [data-pid-instrument]');
   if(instrumentNode){event.preventDefault();selectEngineeringInstrument(instrumentNode.dataset.pidInstrument);return;}
@@ -3817,7 +3838,7 @@ document.addEventListener('click',(e)=>{
   if(!button)return;
   const action=button.dataset.action;
   if(action==='panel'){toggleInspectorPanel();return;}
-  if(action==='panel-close'){setInspectorOpen(false);return;}
+  if(action==='panel-close'){setInspectorOpen(false,{restoreFocus:true});return;}
   if(action==='fullscreen'){toggleAppFullscreen();return;}
   if(action==='engineering')openEngineeringDesk();
   if(action==='walk')enterWalkMode();
@@ -3898,9 +3919,27 @@ function updateAlarmBeacon(time){
 }
 function resize(){
   const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+  if(!Number.isFinite(w)||!Number.isFinite(h))return;
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);labelRenderer.setSize(w,h);
 }
-window.addEventListener('resize',resize);resize();
+let resizeQueued=false;
+function scheduleResize(){
+  if(resizeQueued)return;
+  resizeQueued=true;
+  requestAnimationFrame(()=>{
+    resizeQueued=false;
+    resize();
+  });
+}
+window.addEventListener('resize',scheduleResize,{passive:true});
+window.addEventListener('orientationchange',scheduleResize,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleResize,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleResize,{passive:true});
+if(typeof ResizeObserver==='function'){
+  const viewportResizeObserver=new ResizeObserver(scheduleResize);
+  viewportResizeObserver.observe(host);
+}
+resize();
 let frames=0,lastFps=performance.now();
 function animate(){
   requestAnimationFrame(animate);

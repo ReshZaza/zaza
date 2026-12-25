@@ -213,3 +213,11 @@ console.log('REV 42 full-screen layout, inspector drawer and readable type check
 if (!css.includes('position:fixed;inset:0;') || !css.includes('@media(max-width:380px)')) throw new Error('REV 42.1 fixed viewport and compact mobile header styles are missing.');
 if (!css.includes('@media(max-width:380px)') || !css.includes('position:fixed;inset:0;')) throw new Error('REV 42.1 compact mobile and fixed viewport styles are missing.');
 console.log('REV 42.1 compact / portrait / landscape viewport checks passed.');
+
+
+if (!html.includes('id="panelScrim"') || !html.includes('id="panelCloseButton"') || !html.includes('class="info-panel is-closed" inert')) throw new Error('REV 43 contextual inspector drawer markup is incomplete.');
+for (const token of ['function setInspectorOpen(open,{focus=false,restoreFocus=false}={})','function scheduleResize()','new ResizeObserver(scheduleResize)','window.visualViewport?.addEventListener(\'resize\',scheduleResize']) if (!app.includes(token)) throw new Error('REV 43 drawer accessibility / viewport resize implementation missing: '+token);
+if (!app.includes('setInspectorOpen(false,{restoreFocus:true})') || !app.includes('setInspectorOpen(!inspectorOpen,{focus:!inspectorOpen,restoreFocus:inspectorOpen})')) throw new Error('REV 43 inspector focus restoration behavior is missing.');
+if (!css.includes('.panel-scrim.is-open') || !css.includes('prefers-reduced-motion:reduce')) throw new Error('REV 43 drawer backdrop and reduced-motion styling are missing.');
+if (!browser.includes('Clicking outside the inspector') || !browser.includes('return focus to the toolbar toggle') || !browser.includes('canvas must track the scene container')) throw new Error('REV 43 browser interaction regression tests are missing.');
+console.log('REV 43 drawer accessibility, backdrop and viewport-resize checks passed.');
