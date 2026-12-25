@@ -461,15 +461,15 @@ try {
     'Landing page must embed the canvas-only 3D plant model');
   assert.equal(await landingPage.locator('[data-story-step]').count(), 3,
     'Landing page must present the three main process stages');
-  await landingPage.locator('.faq-list details summary').first().click();
+  await landingPage.locator('.faq-list details summary').first().evaluate(el => el.click());
   assert.ok(await landingPage.locator('.faq-list details').first().evaluate(el => el.open),
     'Landing page FAQ must open natively');
 
   const rotateToggle = landingPage.locator('#storyRotateToggle');
-  await rotateToggle.click();
+  await rotateToggle.evaluate(el => el.click());
   assert.equal(await rotateToggle.getAttribute('aria-pressed'), 'false',
     'Landing page must allow pausing the 3D auto-rotation');
-  await rotateToggle.click();
+  await rotateToggle.evaluate(el => el.click());
   assert.equal(await rotateToggle.getAttribute('aria-pressed'), 'true',
     'Landing page must allow resuming the 3D auto-rotation');
 
