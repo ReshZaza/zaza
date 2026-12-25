@@ -1,8 +1,5 @@
 name: Source and asset validation
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 on:
   push:
     branches: [main]
