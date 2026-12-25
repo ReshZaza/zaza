@@ -2675,7 +2675,9 @@ function setInspectorOpen(open,{focus=false,restoreFocus=false}={}){
     toggle.classList.toggle('active',inspectorOpen);
   }
   if(inspectorOpen&&focus){
-    requestAnimationFrame(()=> $('panelCloseButton')?.focus({preventScroll:true}));
+    // Move keyboard focus immediately after removing inert. Do not wait for a
+    // render frame: the 3D canvas can be busy on software-rendered devices.
+    $('panelCloseButton')?.focus({preventScroll:true});
   }else if(!inspectorOpen&&restoreFocus){
     const target=panelReturnFocus?.isConnected?panelReturnFocus:toggle;
     if(target&&typeof target.focus==='function')target.focus({preventScroll:true});
