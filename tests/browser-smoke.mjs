@@ -89,6 +89,8 @@ try {
 
   await page.locator('[data-action="panel"]').click();
   await page.locator('[data-tab="instrumentation"]').click();
+  assert.equal(await page.locator('#tab-instrumentation').evaluate(node=>getComputedStyle(node).animationName), 'uiViewEnter',
+    'Switching inspector tabs must animate the new panel content');
   assert.equal(await page.locator('[data-instrument]').count(), 6,
     'Six tagged instruments and control devices must be listed');
   await page.locator('[data-instrument="PT-101"]').click();
@@ -428,10 +430,29 @@ try {
     'Process Tour must close the inspector that would otherwise cover the 3D scene');
   assert.equal(await page.locator('#panelScrim').getAttribute('aria-hidden'), 'true',
     'Process Tour must remove the inspector scrim so its controls remain clickable');
-  const manualCutaway = page.locator('[data-action="wall-cutaway"]');
+  assert.match(await page.locator('#tourStepCount').textContent(), /ขั้นตอน/,
+    'Process Tour step count must use clear Thai wording');
+  const desktopTourFonts=await page.evaluate(()=>{
+    const size=id=>Number.parseFloat(getComputedStyle(document.getElementById(id)).fontSize);
+    return {title:size('tourTitle'),description:size('tourDescription'),machine:size('tourMachineWhat'),part:size('tourPartDescription')};
+  });
+  assert.ok(desktopTourFonts.title>=20&&desktopTourFonts.description>=13&&desktopTourFonts.machine>=13&&desktopTourFonts.part>=12,
+    'Process Tour text must be comfortably readable on desktop');
+  const manualCutaway = page.locator('[data-action="wall-cutaway"]);
   assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'false',
     'Manual Cutaway must remain independently off when Process Tour starts');
 
+  await page.setViewportSize({width:390,height:844});
+  const mobileTour=await page.evaluate(()=>{
+    const size=id=>Number.parseFloat(getComputedStyle(document.getElementById(id)).fontSize);
+    const rect=document.getElementById('process-tour-card').getBoundingClientRect();
+    return {title:size('tourTitle'),description:size('tourDescription'),machine:size('tourMachineWhat'),part:size('tourPartDescription'),left:rect.left,right:rect.right,width:rect.width};
+  });
+  assert.ok(mobileTour.title>=18&&mobileTour.description>=12&&mobileTour.machine>=12&&mobileTour.part>=11,
+    'Process Tour typography must remain readable on a 390px mobile screen');
+  assert.ok(mobileTour.left>=0&&mobileTour.right<=391&&mobileTour.width>300,
+    'Process Tour card must fit inside the mobile viewport');
+  await page.setViewportSize({width:1440,height:960});
   const toggle = page.locator('[data-tour-toggle]');
   await toggle.click();
   await page.waitForFunction(() =>
@@ -534,6 +555,8 @@ try {
   assert.equal(await builderPage.locator('#plantBuilderFrame').getAttribute('src'), './experience.html?embed=1&builder=1',
     'Builder must embed the live 3D plant model');
   await builderPage.locator('[data-route="recovery"]').evaluate(el => el.click());
+  assert.equal(await builderPage.locator('.route-options').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+    'Switching process routes must animate the route selection area');
   assert.equal(await builderPage.locator('[data-route="recovery"]').getAttribute('aria-pressed'), 'true', 'Gas Recovery route must be selectable');
   assert.match(await builderPage.locator('#summaryRoute').textContent(), /Gas recovery/, 'Route summary must update');
   assert.equal(await builderPage.locator('[data-route-step]').count(), 4, 'Recovery route must show four primary steps including Flare');
@@ -541,6 +564,10 @@ try {
   assert.match(await builderPage.locator('#summaryCountNote').textContent(), /ปลายทางหลัก/, 'Recovery route note must identify Flare as the primary destination');
   await builderPage.waitForFunction(() => document.querySelector('#plantBuilderFrame')?.contentDocument?.documentElement?.dataset.builderRoute === 'landfill,pipe,blower,flare', null, { timeout: 30000 });
   await builderPage.locator('#nextStep').evaluate(el => el.click());
+  assert.equal(await builderPage.locator('#stepList').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+    'Changing process steps must animate the step list');
+  assert.equal(await builderPage.locator('.focus-caption > div').evaluate(node=>getComputedStyle(node).animationName), 'builderContentEnter',
+    'Changing equipment focus must animate the focus description');
   assert.match(await builderPage.locator('#summaryFocus').textContent(), /ระบบท่อ/, 'Step navigation must update focus');
   await builderPage.locator('[data-route="power"]').evaluate(el => el.click());
   assert.equal(await builderPage.locator('[data-route-step]').count(), 6, 'Power route must show six main stages');
