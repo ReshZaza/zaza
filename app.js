@@ -2533,7 +2533,7 @@ function enterWalkMode(){
   walkView='third';
   playerAvatar.root.position.set(5,walkFloorHeight(5,6.5),6.5);
   playerAvatar.root.rotation.y=walkYaw;playerAvatar.root.visible=true;playerAvatar.moveAmount=0;
-  controls.enabled=false;walkMode=true;$('panelScrim')?.classList.toggle('walk-through',inspectorOpen);$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
+  controls.enabled=false;walkMode=true;document.querySelector('.app-shell')?.classList.add('walk-mode-active');$('panelScrim')?.classList.toggle('walk-through',inspectorOpen);$('walk-hud').classList.remove('hidden');host.closest('.viewport')?.classList.add('walking');
   syncHallCutawayButton();
   camera.fov=60;camera.updateProjectionMatrix();
   updateWalkViewButtons();
@@ -2549,7 +2549,7 @@ function enterWalkMode(){
 function exitWalkMode(){
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
-  walkMode=false;walkTransition=null;$('panelScrim')?.classList.remove('walk-through');walkKeys.clear();resetWalkTouchControls();playerAvatar.root.visible=false;
+  walkMode=false;walkTransition=null;document.querySelector('.app-shell')?.classList.remove('walk-mode-active');$('panelScrim')?.classList.remove('walk-through');walkKeys.clear();resetWalkTouchControls();playerAvatar.root.visible=false;
   $('walk-hud').classList.add('hidden');host.closest('.viewport')?.classList.remove('walking');controls.enabled=true;
   if(walkReturn){
     camera.position.copy(walkReturn.position);camera.quaternion.copy(walkReturn.quaternion);
