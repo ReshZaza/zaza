@@ -403,3 +403,19 @@ for (const required of ['Actual generation must remain zero while the training e
   if (!browserSmokeSource.includes(required)) throw new Error('REV 47 browser coverage missing: '+required);
 }
 console.log('REV 47 actual power state, process tour transport, engineering references and touch controls checks passed.');
+
+
+// REV 48 — Keep the walk HUD reachable while the inspector remains open.
+for (const required of [
+  "scrim.classList.toggle('walk-through',inspectorOpen&&walkMode)",
+  "scrim.classList.remove('walk-through')",
+  '.panel-scrim.is-open.walk-through{opacity:0;pointer-events:none}'
+]) {
+  if (!app.includes(required) && !css.includes(required)) throw new Error('REV 48 walk / inspector overlay handling is missing: '+required);
+}
+for (const required of [
+  'Inspector must remain open and usable while walking when it was already open',
+  'Inspector backdrop must enter walk-through mode so it cannot block walk HUD controls',
+  'Inspector backdrop must return to normal close behavior after walking'
+]) if (!smokeSource.includes(required)) throw new Error('REV 48 browser coverage missing: '+required);
+console.log('REV 48 walk HUD remains interactive with the inspector open and restores the inspector backdrop after exit.');
