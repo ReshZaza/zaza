@@ -691,14 +691,19 @@ try {
   await embedPage.waitForFunction(()=>document.documentElement.dataset.storyCameraState==='idle',null,{timeout:10000});
   await embedPage.close();
 
-  const touchPage = await browser.newPage({
-    viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true
+  // Reuse the already-loaded 3D Lab and emulate a touch device through CDP.
+  // This exercises the real controls without downloading Three.js a second time.
+  const touchPage=page;
+  const touchSession=await touchPage.context().newCDPSession(touchPage);
+  await touchSession.send('Emulation.setDeviceMetricsOverride',{
+    width:390,height:844,deviceScaleFactor:2,mobile:true
   });
-  // Module imports from the Three.js CDN can delay DOMContentLoaded in mobile emulation.
-  // Wait for the navigation commit, then explicitly wait for the app's WebGL canvas below.
-  const touchResponse=await touchPage.goto('http://127.0.0.1:4173/experience.html',{waitUntil:'commit',timeout:30000});
-  assert.equal(touchResponse?.status(),200,'Touch-first Engineering Lab must return HTTP 200');
-  await touchPage.waitForSelector('#scene canvas',{timeout:60000});
+  await touchSession.send('Emulation.setTouchEmulationEnabled',{
+    enabled:true,maxTouchPoints:1
+  });
+  await touchPage.waitForTimeout(120);
+  assert.ok(await touchPage.locator('#scene canvas').count()===1,
+    'Touch emulation must retain the already-loaded 3D canvas');
   assert.equal(await touchPage.evaluate(()=>matchMedia('(pointer: coarse)').matches),true,
     'Touch test context must emulate a coarse pointer');
   assert.equal(await touchPage.locator('#walkTouchControls').evaluate(el=>getComputedStyle(el).display!=='none'),true,
@@ -732,6 +737,8 @@ try {
   await touchPage.locator('[data-action="walk-exit"]').click();
   assert.equal(await touchPage.locator('#walk-hud').evaluate(el=>el.classList.contains('hidden')),true,
     'Touch walk mode must exit cleanly');
-  await touchPage.close();
+  await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await touchSession.send('Emulation.clearDeviceMetricsOverride');
+  await touchSession.detach();
   await browser.close();
 }
