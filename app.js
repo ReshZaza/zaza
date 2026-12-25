@@ -116,6 +116,7 @@ let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 let storyCameraTransition=null;
 let builderRouteHelpers=[];
 const walkKeys=new Set();
+const walkTouchState={movePointer:null,lookPointer:null,moveX:0,moveY:0,lookX:0,lookY:0,run:false,jumpRequested:false};
 const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=18;
 const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
 const walkColliders=[];
@@ -324,7 +325,7 @@ function addPlantInstrumentation(){
     description:'ตำแหน่งวาล์วจำลองเชื่อมกับตัวเลื่อนสัดส่วนก๊าซส่งเข้า Flare โดย 0% หมายถึงปิดตามโมเดล และ 100% หมายถึงเปิดเต็มช่วงการเคลื่อนที่ที่กำหนด',
     action:'ตรวจสอบคำสั่งเปิด/ปิด ตำแหน่งก้านวาล์ว และสัญญาณ Position Feedback โดยยึดลำดับความปลอดภัยของระบบจริง',
     limits:null,
-    read:s=>s.flareShare*2
+    read:s=>s.engineRunning?s.flareShare*2:100
   });
   const enginePanel=components.find(c=>c.id==='engine')?.parts.find(p=>p.id==='control');
   if(enginePanel)addAlarmBeacon(enginePanel);
@@ -2520,7 +2521,9 @@ function enterWalkMode(){
   syncHallCutawayButton();
   camera.fov=60;camera.updateProjectionMatrix();
   updateWalkViewButtons();
-  setWalkHint('เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · เลือกมุมมองได้จากปุ่มมุมซ้ายบน');
+  setWalkHint(window.matchMedia('(pointer: coarse)').matches
+    ?'ใช้จอยด้านซ้ายเพื่อเดิน · ปัดด้านขวาเพื่อหมุนกล้อง · ปุ่มกระโดด / วิ่ง / สำรวจอยู่ด้านขวา'
+    :'เริ่มในโถงเครื่องจักร · คลิกฉากเพื่อจับเมาส์ · เลือกมุมมองได้จากปุ่มมุมซ้ายบน');
   const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone();
   updateWalkCamera(0,true);
   const toPosition=camera.position.clone(),toQuaternion=camera.quaternion.clone();
@@ -2530,7 +2533,7 @@ function enterWalkMode(){
 function exitWalkMode(){
   if(!walkMode)return;
   if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
-  walkMode=false;walkTransition=null;walkKeys.clear();playerAvatar.root.visible=false;
+  walkMode=false;walkTransition=null;walkKeys.clear();resetWalkTouchControls();playerAvatar.root.visible=false;
   $('walk-hud').classList.add('hidden');host.closest('.viewport')?.classList.remove('walking');controls.enabled=true;
   if(walkReturn){
     camera.position.copy(walkReturn.position);camera.quaternion.copy(walkReturn.quaternion);
@@ -2551,11 +2554,13 @@ function walkBlocked(x,z){
 }
 function moveWalkPlayer(dt,time){
   const locked=document.pointerLockElement===renderer.domElement;
-  const forwardInput=locked?((walkKeys.has('KeyW')||walkKeys.has('ArrowUp')?1:0)-(walkKeys.has('KeyS')||walkKeys.has('ArrowDown')?1:0)):0;
-  const sideInput=locked?((walkKeys.has('KeyD')||walkKeys.has('ArrowRight')?1:0)-(walkKeys.has('KeyA')||walkKeys.has('ArrowLeft')?1:0)):0;
+  const keyboardForward=locked?((walkKeys.has('KeyW')||walkKeys.has('ArrowUp')?1:0)-(walkKeys.has('KeyS')||walkKeys.has('ArrowDown')?1:0)):0;
+  const keyboardSide=locked?((walkKeys.has('KeyD')||walkKeys.has('ArrowRight')?1:0)-(walkKeys.has('KeyA')||walkKeys.has('ArrowLeft')?1:0)):0;
+  const forwardInput=THREE.MathUtils.clamp(keyboardForward-walkTouchState.moveY,-1,1);
+  const sideInput=THREE.MathUtils.clamp(keyboardSide+walkTouchState.moveX,-1,1);
   const moving=forwardInput!==0||sideInput!==0;
   const length=Math.hypot(forwardInput,sideInput)||1;
-  const sprint=walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight');
+  const sprint=walkTouchState.run||walkKeys.has('ShiftLeft')||walkKeys.has('ShiftRight');
   const speed=sprint?6.5:4.0;
   if(moving){
     const forward=walkForwardVector();
@@ -2568,8 +2573,8 @@ function moveWalkPlayer(dt,time){
     if(!walkBlocked(playerAvatar.root.position.x,nz))playerAvatar.root.position.z=nz;
   }
   playerAvatar.root.rotation.y=walkYaw;
-  if(playerGrounded&&locked&&walkKeys.has('Space')){
-    jumpVelocity=7.0;playerGrounded=false;walkKeys.delete('Space');
+  if(playerGrounded&&((locked&&walkKeys.has('Space'))||walkTouchState.jumpRequested)){
+    jumpVelocity=7.0;playerGrounded=false;walkKeys.delete('Space');walkTouchState.jumpRequested=false;
   }
   const floor=walkFloorHeight(playerAvatar.root.position.x,playerAvatar.root.position.z);
   if(!playerGrounded){
@@ -2582,6 +2587,78 @@ function moveWalkPlayer(dt,time){
   animateHumanoid(playerAvatar,time);
   updateWalkCamera(dt);
 }
+function resetWalkTouchControls(){
+  walkTouchState.movePointer=null;walkTouchState.lookPointer=null;
+  walkTouchState.moveX=0;walkTouchState.moveY=0;walkTouchState.lookX=0;walkTouchState.lookY=0;
+  walkTouchState.run=false;walkTouchState.jumpRequested=false;
+  const stick=$('walkTouchMoveStick');if(stick)stick.style.transform='translate(0px,0px)';
+  document.querySelectorAll('[data-walk-touch-action]').forEach(button=>button.dataset.pressed='false');
+  document.documentElement.dataset.walkTouchMove='idle';
+  document.documentElement.dataset.walkTouchLook='idle';
+}
+function captureTouchPointer(node,event){try{node.setPointerCapture(event.pointerId);}catch(_error){}}
+function updateWalkTouchMove(event){
+  const pad=$('walkTouchMovePad');if(!pad)return;
+  const rect=pad.getBoundingClientRect(),radius=Math.max(1,Math.min(rect.width,rect.height)*.34);
+  const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+  const length=Math.hypot(dx,dy),scale=length>radius?radius/length:1;
+  walkTouchState.moveX=THREE.MathUtils.clamp(dx*scale/radius,-1,1);
+  walkTouchState.moveY=THREE.MathUtils.clamp(dy*scale/radius,-1,1);
+  const stick=$('walkTouchMoveStick');
+  if(stick)stick.style.transform='translate('+(walkTouchState.moveX*radius)+'px,'+(walkTouchState.moveY*radius)+'px)';
+  document.documentElement.dataset.walkTouchMove='active';
+}
+const walkTouchMovePad=$('walkTouchMovePad');
+walkTouchMovePad?.addEventListener('pointerdown',event=>{
+  if(!walkMode)return;
+  event.preventDefault();walkTouchState.movePointer=event.pointerId;captureTouchPointer(walkTouchMovePad,event);updateWalkTouchMove(event);
+});
+walkTouchMovePad?.addEventListener('pointermove',event=>{
+  if(event.pointerId!==walkTouchState.movePointer)return;
+  event.preventDefault();updateWalkTouchMove(event);
+});
+const releaseWalkTouchMove=event=>{
+  if(event.pointerId!==walkTouchState.movePointer)return;
+  walkTouchState.movePointer=null;walkTouchState.moveX=0;walkTouchState.moveY=0;
+  const stick=$('walkTouchMoveStick');if(stick)stick.style.transform='translate(0px,0px)';
+  document.documentElement.dataset.walkTouchMove='idle';
+};
+walkTouchMovePad?.addEventListener('pointerup',releaseWalkTouchMove);
+walkTouchMovePad?.addEventListener('pointercancel',releaseWalkTouchMove);
+walkTouchMovePad?.addEventListener('lostpointercapture',releaseWalkTouchMove);
+const walkTouchLookPad=$('walkTouchLookPad');
+walkTouchLookPad?.addEventListener('pointerdown',event=>{
+  if(!walkMode)return;
+  event.preventDefault();walkTouchState.lookPointer=event.pointerId;
+  walkTouchState.lookX=event.clientX;walkTouchState.lookY=event.clientY;captureTouchPointer(walkTouchLookPad,event);
+});
+walkTouchLookPad?.addEventListener('pointermove',event=>{
+  if(event.pointerId!==walkTouchState.lookPointer)return;
+  event.preventDefault();
+  const dx=event.clientX-walkTouchState.lookX,dy=event.clientY-walkTouchState.lookY;
+  walkTouchState.lookX=event.clientX;walkTouchState.lookY=event.clientY;
+  walkYaw+=dx*.0042;walkPitch=Math.max(-.55,Math.min(.72,walkPitch-dy*.0032));
+  if(playerAvatar)playerAvatar.root.rotation.y=walkYaw;
+  document.documentElement.dataset.walkTouchLook='active';
+});
+const releaseWalkTouchLook=event=>{
+  if(event.pointerId!==walkTouchState.lookPointer)return;
+  walkTouchState.lookPointer=null;document.documentElement.dataset.walkTouchLook='idle';
+};
+walkTouchLookPad?.addEventListener('pointerup',releaseWalkTouchLook);
+walkTouchLookPad?.addEventListener('pointercancel',releaseWalkTouchLook);
+walkTouchLookPad?.addEventListener('lostpointercapture',releaseWalkTouchLook);
+document.querySelectorAll('[data-walk-touch-action]').forEach(button=>{
+  const action=button.dataset.walkTouchAction;
+  button.addEventListener('pointerdown',event=>{
+    if(!walkMode)return;
+    event.preventDefault();captureTouchPointer(button,event);button.dataset.pressed='true';
+    if(action==='run')walkTouchState.run=true;
+    if(action==='jump')walkTouchState.jumpRequested=true;
+  });
+  const release=()=>{button.dataset.pressed='false';if(action==='run')walkTouchState.run=false;};
+  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+});
 function inspectInFront(){
   if(!walkMode)return;
   const origin=playerAvatar.root.position.clone().add(v(0,1.62,0));
@@ -2605,7 +2682,7 @@ function inspectInFront(){
   $('sceneStatus').textContent='ยังไม่พบอุปกรณ์ในแนวที่มอง · เข้าใกล้เครื่องจักรแล้วกด E';
 }
 renderer.domElement.addEventListener('click',()=>{
-  if(walkMode&&document.pointerLockElement!==renderer.domElement&&!walkTransition)renderer.domElement.requestPointerLock();
+  if(walkMode&&!window.matchMedia('(pointer: coarse)').matches&&document.pointerLockElement!==renderer.domElement&&!walkTransition)renderer.domElement.requestPointerLock();
 });
 document.addEventListener('pointerlockchange',()=>{
   if(!walkMode)return;
@@ -2765,6 +2842,32 @@ const ENGINEERING_LINES=[
   {tag:'CD-102',from:'BG-HDR-101 low point',to:'DP-101',service:'Condensate',phase:'Liquid',flowKey:null},
   {tag:'EL-301',from:'GEN-201',to:'TR-301',service:'Generator output',phase:'Electrical',flowKey:'gross'}
 ];
+function auditEngineeringReferences(){
+  const errors=[];
+  const componentIds=new Set(components.map(component=>component.id));
+  const equipmentTags=Object.values(PID_ASSETS).map(asset=>asset.tag);
+  if(new Set(equipmentTags).size!==equipmentTags.length)errors.push('Duplicate equipment tag in PID_ASSETS');
+  Object.entries(PID_ASSETS).forEach(([key,asset])=>{
+    if(!componentIds.has(asset.componentId))errors.push(key+' points to missing 3D component '+asset.componentId);
+    if(!asset.tag||!asset.input||!asset.output)errors.push(key+' has incomplete equipment reference data');
+  });
+  const lineTags=ENGINEERING_LINES.map(line=>line.tag);
+  if(new Set(lineTags).size!==lineTags.length)errors.push('Duplicate Line ID in ENGINEERING_LINES');
+  const allowedFlowKeys=new Set(['total','flare','engine','gross',null]);
+  const pidText=$('pidSvg')?.textContent||'';
+  ENGINEERING_LINES.forEach(line=>{
+    if(!line.tag||!line.from||!line.to||!line.service||!line.phase)errors.push((line.tag||'UNNAMED LINE')+' has incomplete Line List fields');
+    if(!allowedFlowKeys.has(line.flowKey))errors.push(line.tag+' has an unsupported model-flow mapping');
+    if(!document.querySelector('[data-line-row="'+line.tag+'"]'))errors.push(line.tag+' is missing from the Line List table');
+    if(!pidText.includes(line.tag))errors.push(line.tag+' is missing from the P&ID drawing');
+  });
+  if(!pipeJointAudit.length||pipeJointAudit.some(joint=>joint.gap>.025))errors.push('3D pipe-joint geometry audit did not pass');
+  if(!equipmentPortAudit.length||equipmentPortAudit.some(port=>!port.inside))errors.push('3D equipment-port bounds audit did not pass');
+  if(errors.length)throw new Error('ENGINEERING REFERENCE AUDIT FAILED · '+errors.join(' · '));
+  document.documentElement.dataset.engineeringAudit='passed';
+  console.info('ENGINEERING REFERENCE AUDIT PASSED · '+Object.keys(PID_ASSETS).length+' equipment references · '+ENGINEERING_LINES.length+' Line IDs');
+}
+auditEngineeringReferences();
 const EQUIPMENT_DATASHEETS={
   blower:{
     required:['Normal / minimum / maximum gas flow cases','Suction and discharge pressure; differential head','Gas composition, density, moisture and contaminant limits','Operating temperature range and turndown','Driver power, voltage, frequency and starting method','Seal arrangement, hazardous-area rating, vibration limits'],
@@ -2830,7 +2933,16 @@ function getEngineeringSnapshot(){
   const engineGas=flow*(1-flareShare/100),flareGas=flow*flareShare/100;
   const methaneGas=engineGas*methane/100,fuelInput=methaneGas*9.94;
   const gross=fuelInput*efficiency/100,net=Math.max(0,gross-auxiliary);
-  return {flow,methane,pressure,efficiency,flareShare,auxiliary,gasTemperature,condensate,coolant,engineGas,flareGas,methaneGas,fuelInput,gross,net};
+  const engineRunning=engineControlState==='running';
+  const actualGross=engineRunning?gross:0;
+  const actualNet=engineRunning?Math.max(0,actualGross-auxiliary):0;
+  const actualEngineGas=engineRunning?engineGas:0;
+  // Training assumption: collected gas is routed to the flare while the engine is stopped.
+  const actualFlareGas=engineRunning?flareGas:flow;
+  const actualPowerDeficit=engineRunning?Math.max(0,auxiliary-actualGross):0;
+  return {flow,methane,pressure,efficiency,flareShare,auxiliary,gasTemperature,condensate,coolant,
+    engineGas,flareGas,methaneGas,fuelInput,gross,net,engineRunning,actualGross,actualNet,
+    actualEngineGas,actualFlareGas,actualPowerDeficit};
 }
 
 function engineeringLineFlow(line,s){
@@ -2905,10 +3017,10 @@ function renderEngineeringLiveData(){
     pidTT101Value:formatEngineeringNumber(s.gasTemperature,1)+' °C',
     pidLT101Value:formatEngineeringNumber(s.condensate)+' %',
     pidTT201Value:formatEngineeringNumber(s.coolant,1)+' °C',
-    pidCV101Value:formatEngineeringNumber(s.flareShare*2)+' %',
+    pidCV101Value:formatEngineeringNumber(s.engineRunning?s.flareShare*2:100)+' %',
     pidTotalGas:formatEngineeringNumber(s.flow),
-    pidEngineGas:formatEngineeringNumber(s.engineGas),
-    pidFlareGas:formatEngineeringNumber(s.flareGas),
+    pidEngineGas:formatEngineeringNumber(s.actualEngineGas),
+    pidFlareGas:formatEngineeringNumber(s.actualFlareGas),
     pidEngineStateCard:engineControlState.toUpperCase(),
     pidEngineState:engineControlState.toUpperCase(),
     pidAlarmState:currentAlarmCount+' ALARMS',
@@ -2920,6 +3032,10 @@ function renderEngineeringLiveData(){
     balanceGross:formatEngineeringNumber(s.gross),
     balanceAux:formatEngineeringNumber(s.auxiliary),
     balanceNet:formatEngineeringNumber(s.net),
+    balanceActualEngineGas:formatEngineeringNumber(s.actualEngineGas),
+    balanceActualFlareGas:formatEngineeringNumber(s.actualFlareGas),
+    balanceActualGross:formatEngineeringNumber(s.actualGross),
+    balanceActualNet:formatEngineeringNumber(s.actualNet),
     envelopePT101:formatEngineeringNumber(s.pressure,1)+' kPa',
     envelopeFT101:formatEngineeringNumber(s.flow)+' Nm³/h',
     envelopeTT101:formatEngineeringNumber(s.gasTemperature,1)+' °C',
@@ -2933,10 +3049,19 @@ function renderEngineeringLiveData(){
   const eq={
     balanceGasEquation:s.flow.toFixed(0)+' = '+s.engineGas.toFixed(1)+' + '+s.flareGas.toFixed(1)+' Nm³/h',
     balanceFuelEquation:'Fuel Input = '+s.methaneGas.toFixed(1)+' × 9.94 = '+s.fuelInput.toFixed(1)+' kWth',
-    balancePowerEquation:'Gross = '+s.gross.toFixed(1)+' kWe · Net = '+s.net.toFixed(1)+' kWe',
+    balancePowerEquation:'Potential Gross = '+s.gross.toFixed(1)+' kWe · Potential Net = '+s.net.toFixed(1)+' kWe',
     balanceAccounting:s.gross.toFixed(1)+' = '+Math.min(s.auxiliary,s.gross).toFixed(1)+' + '+s.net.toFixed(1)+' kWe'
   };
   Object.entries(eq).forEach(([id,value])=>setEngineeringText(id,value));
+  const actualPowerMessage=!s.engineRunning
+    ?'เครื่องยนต์ STOPPED · Actual Generation และ Net Export เป็น 0 kW ในแบบจำลอง ส่วน Potential ยังแสดงจากค่าก๊าซที่ตั้งไว้'
+    :s.actualPowerDeficit>0
+      ?'เครื่องยนต์ RUNNING · โหลดช่วยเดินเครื่องสูงกว่ากำลังผลิตจริง '+formatEngineeringNumber(s.actualPowerDeficit)+' kW จึงไม่มีไฟฟ้าสุทธิส่งออก'
+      :'เครื่องยนต์ RUNNING · Actual Generation = '+formatEngineeringNumber(s.actualGross)+' kW และ Actual Net Export = '+formatEngineeringNumber(s.actualNet)+' kW';
+  setEngineeringText('actualPowerOutput',formatEngineeringNumber(s.actualGross));
+  setEngineeringText('actualNetPowerOutput',formatEngineeringNumber(s.actualNet));
+  setEngineeringText('actualPowerNote',actualPowerMessage);
+  setEngineeringText('actualPowerBalanceNote',actualPowerMessage);
   instruments.forEach(ins=>{
     const bubble=document.querySelector('[data-pid-instrument="'+ins.tag+'"]');
     if(bubble&&ins.alarm)bubble.dataset.severity=ins.alarm.severity;
@@ -3063,6 +3188,11 @@ function updateMetrics(){
   const fuelEnergy=engineGas*(methane/100)*9.94;
   const power=fuelEnergy*(efficiency/100);
   const netPower=Math.max(0,power-auxiliaryPower);
+  const engineRunning=engineControlState==='running';
+  const actualGross=engineRunning?power:0;
+  const actualNet=engineRunning?Math.max(0,actualGross-auxiliaryPower):0;
+  const actualEngineGas=engineRunning?engineGas:0;
+  const actualFlareGas=engineRunning?flareGas:flow;
   const unconvertedEnergy=Math.max(0,fuelEnergy-power);
   const auxiliaryUsed=Math.min(auxiliaryPower,power);
   const powerDeficit=Math.max(0,auxiliaryPower-power);
@@ -3085,6 +3215,8 @@ function updateMetrics(){
   $('conversionLossOutput').textContent=Math.round(unconvertedEnergy).toLocaleString('en-US');
   $('powerOutput').textContent=Math.round(power).toLocaleString('en-US');
   $('netPowerOutput').textContent=Math.round(netPower).toLocaleString('en-US');
+  $('actualPowerOutput').textContent=Math.round(actualGross).toLocaleString('en-US');
+  $('actualNetPowerOutput').textContent=Math.round(actualNet).toLocaleString('en-US');
   $('auxPowerOutput').textContent=Math.round(auxiliaryPower).toLocaleString('en-US');
   $('energyGrossPowerLabel').textContent=Math.round(power).toLocaleString('en-US');
   $('energyEfficiencyLabel').textContent=efficiency+'%';
@@ -3102,13 +3234,13 @@ function updateMetrics(){
   $('flareGasOutput').textContent=Math.round(flareGas).toLocaleString('en-US');
   particles.forEach((p,i)=>{
     if(i<41){p.speed=.045*Math.max(.35,flow/250)*(.75+pressure/18);p.mesh.visible=true;}
-    else if(i<49){p.speed=.035*Math.max(.15,flareGas/13);p.mesh.visible=flareGas>.1;}
-    else if(i<59){p.speed=.055*Math.max(.2,power/465);p.mesh.visible=power>1;}
+    else if(i<49){p.speed=.035*Math.max(.15,actualFlareGas/13);p.mesh.visible=actualFlareGas>.1;}
+    else if(i<59){p.speed=.055*Math.max(.2,actualGross/465);p.mesh.visible=actualGross>1;}
     else{p.speed=.02;p.mesh.visible=true;}
   });
   const flareUnit=components.find(c=>c.id==='flare');
-  if(flareUnit?.flame){flareUnit.flame.visible=flareGas>.1;flareUnit.flameInner.visible=flareGas>.1;}
-  updateInstrumentationReadings({flow,methane,pressure,efficiency,flareShare,auxiliaryPower,engineGas,flareGas,gasTemperature,condensateLevel,coolantTemperature});
+  if(flareUnit?.flame){flareUnit.flame.visible=actualFlareGas>.1;flareUnit.flameInner.visible=actualFlareGas>.1;}
+  updateInstrumentationReadings({flow,methane,pressure,efficiency,flareShare,auxiliaryPower,engineGas:actualEngineGas,flareGas:actualFlareGas,gasTemperature,condensateLevel,coolantTemperature,engineRunning});
   renderEngineeringLiveData();
   if(selected)updateComponentPanel(selected);
   $('processLabel').textContent='Gross '+Math.round(power).toLocaleString('en-US')+' / Net '+Math.round(netPower).toLocaleString('en-US')+' kW · ก๊าซ '+Math.round(flow)+' Nm³/h';
@@ -3683,11 +3815,40 @@ function getTourPose(step,zoom=1){
   const distance=Math.max(6.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.72*zoom);
   return {position:target.clone().addScaledVector(direction,distance),target};
 }
+function syncProcessTourControls(){
+  const s=processTour;
+  const previous=document.querySelector('[data-tour-control="prev"]');
+  const next=document.querySelector('[data-tour-control="next"]');
+  const pause=document.querySelector('[data-tour-control="pause"]');
+  const exit=document.querySelector('[data-tour-control="exit"]');
+  const speed=$('tourSpeed');
+  if(previous)previous.disabled=!s||(s.index===0&&s.phase!=='return');
+  if(next)next.disabled=!s||s.phase==='return';
+  if(pause){
+    pause.disabled=!s;
+    pause.textContent=s?.paused?'▶ ทำงานต่อ':'Ⅱ พักนำชม';
+    pause.setAttribute('aria-pressed',String(!!s&&!s.paused));
+  }
+  if(exit)exit.disabled=!s;
+  if(speed){speed.disabled=!s;if(s)speed.value=String(s.speed||1);}
+  document.documentElement.dataset.processTourState=!s?'idle':s.paused?'paused':'running';
+}
 function setTourButton(){
-  const b=$('processTourButton');if(!b)return;
-  b.textContent=!processTour?'▶ เริ่มกระบวนการ':processTour.paused?'▶ ทำงานต่อ':'Ⅱ หยุดนำชม';
-  b.classList.toggle('active',!!processTour&&!processTour.paused);
-  b.setAttribute('aria-pressed',String(!!processTour&&!processTour.paused));
+  const b=$('processTourButton');
+  if(b){
+    b.textContent=!processTour?'▶ เริ่มกระบวนการ':processTour.paused?'▶ ทำงานต่อ':'Ⅱ หยุดนำชม';
+    b.classList.toggle('active',!!processTour&&!processTour.paused);
+    b.setAttribute('aria-pressed',String(!!processTour&&!processTour.paused));
+  }
+  syncProcessTourControls();
+}
+function navigateProcessTour(direction){
+  const s=processTour;if(!s)return;
+  let target;
+  if(direction<0)target=s.phase==='return'?s.steps.length-1:Math.max(0,s.index-1);
+  else target=s.phase==='return'?s.steps.length:Math.min(s.steps.length,s.index+1);
+  beginTourStep(target);
+  setTourButton();
 }
 function restoreComponentPartPositions(c){
   if(!c)return;
@@ -3828,6 +3989,7 @@ function beginTourStep(index){
   if(s.step)restoreComponentPartPositions(s.step.component);
   if(index>=s.steps.length){
     s.phase='return';s.elapsed=0;s.duration=1.9;
+    syncProcessTourControls();
     s.fromPosition=camera.position.clone();s.fromTarget=controls.target.clone();
     s.toPosition=s.initialPosition.clone();s.toTarget=s.initialTarget.clone();
     $('timelineProgress').style.width='100%';$('processLabel').textContent='ครบทุกขั้นตอน · กลับสู่ภาพรวม';
@@ -3850,6 +4012,8 @@ function beginTourStep(index){
     return;
   }
   const step=s.steps[index];s.index=index;s.step=step;s.partIndex=0;
+  document.documentElement.dataset.processTourStep=String(index+1);
+  syncProcessTourControls();
   // One continuous camera move straight to the inspection framing. Hold this exact view
   // through the complete exploded explanation; never make a second push-pull zoom.
   s.close=getTourPose(step,.82);
@@ -3875,7 +4039,7 @@ function startProcessTour(){
   if(initialInspectorOpen)setInspectorOpen(false);
   playing=true;$('playButton').innerHTML='<span>Ⅱ</span> หยุดภาพเคลื่อนไหว';
   resetTourCard();
-  processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,
+  processTour={steps:getTourSteps(),index:0,step:null,partIndex:0,phase:'approach',elapsed:0,duration:1.5,paused:false,speed:Number($('tourSpeed')?.value)||1,
     initialPosition:camera.position.clone(),initialTarget:controls.target.clone(),
     initialDamping:controls.enableDamping,initialEnabled:controls.enabled,
     initialMinDistance:controls.minDistance,initialMaxDistance:controls.maxDistance,
@@ -3896,6 +4060,7 @@ function stopProcessTour(restoreCamera=false){
   controls.minDistance=s.initialMinDistance;controls.maxDistance=s.initialMaxDistance;
   hallObstructionShell.visible=s.initialHallShellVisible;
   document.documentElement.dataset.processTourCutaway='off';
+  delete document.documentElement.dataset.processTourStep;
   syncHallCutawayButton();
   if(restoreCamera){camera.position.copy(s.initialPosition);controls.target.copy(s.initialTarget);controls.update();}
   setTourButton();
@@ -3909,7 +4074,7 @@ function toggleProcessTour(){
 }
 function updateProcessTour(dt){
   const s=processTour;if(!s||s.paused)return;
-  s.elapsed+=dt;
+  s.elapsed+=dt*(s.speed||1);
   const raw=Math.min(1,s.elapsed/s.duration);
   // Move the camera only when entering a machine or returning to the overview.
   // Explode, inspect, hold, and collapse are explanation phases: keep the inspection
@@ -3966,6 +4131,7 @@ function updateProcessTour(dt){
     s.steps.forEach(step=>{if(step.component)restoreComponentPartPositions(step.component);});
     hallObstructionShell.visible=s.initialHallShellVisible;
     document.documentElement.dataset.processTourCutaway='off';
+    delete document.documentElement.dataset.processTourStep;
     processTour=null;setTourButton();syncHallCutawayButton();
     $('process-tour-card').classList.add('hidden');resetTourCard();
     if(s.initialInspectorOpen)setInspectorOpen(true,{focus:true});
@@ -3983,6 +4149,15 @@ function rotateSelectedPart(axis){
 document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click',()=>rotateSelectedPart(b.dataset.rotate)));
 
 document.addEventListener('click',(e)=>{
+  const tourControl=e.target.closest('[data-tour-control]');
+  if(tourControl){
+    const action=tourControl.dataset.tourControl;
+    if(action==='prev')navigateProcessTour(-1);
+    else if(action==='next')navigateProcessTour(1);
+    else if(action==='pause')toggleProcessTour();
+    else if(action==='exit')stopProcessTour(true);
+    return;
+  }
   const tourToggle=e.target.closest('[data-tour-toggle]');
   if(tourToggle){toggleTourCard();return;}
   const lineSelectButton=e.target.closest('[data-line-select]');
@@ -4071,6 +4246,19 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
   if(event.target.id==='lineSizingLine')renderLineSizing();
   if(event.target.id==='datasheetEquipment')renderEquipmentDatasheet();
+  if(event.target.id==='tourSpeed'&&processTour){
+    processTour.speed=THREE.MathUtils.clamp(Number(event.target.value)||1,.5,2);
+    document.documentElement.dataset.processTourSpeed=String(processTour.speed);
+  }
+});
+window.addEventListener('keydown',event=>{
+  if(!processTour)return;
+  const target=event.target;
+  if(target instanceof HTMLElement&&target.matches('input,textarea,select,[contenteditable="true"]'))return;
+  if(event.code==='ArrowLeft'){event.preventDefault();navigateProcessTour(-1);}
+  else if(event.code==='ArrowRight'){event.preventDefault();navigateProcessTour(1);}
+  else if(event.code==='Space'){event.preventDefault();toggleProcessTour();}
+  else if(event.code==='Escape'){event.preventDefault();stopProcessTour(true);}
 });
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
