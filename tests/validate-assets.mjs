@@ -267,7 +267,7 @@ for (const token of [
   "hallObstructionShell.visible=false",
   "document.documentElement.dataset.processTourCutaway='on'",
   "hallObstructionShell.visible=s.initialHallShellVisible",
-  "document.documentElement.dataset.processTourCutaway=hallObstructionShell.visible?'off':'on'",
+  "document.documentElement.dataset.processTourCutaway='off'",
   "type:'lfg-story-selection'",
 ]) if (!app.includes(token)) throw new Error('Process Tour cutaway / preview equipment selection is incomplete: '+token);
 if (!landing.includes('id="storySelectionLabel"') || !landing.includes("event.data?.type !== 'lfg-story-selection'")) throw new Error('Story preview equipment selection label is missing.');
