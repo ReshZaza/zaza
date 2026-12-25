@@ -438,7 +438,7 @@ try {
   });
   assert.ok(desktopTourFonts.title>=20&&desktopTourFonts.description>=13&&desktopTourFonts.machine>=13&&desktopTourFonts.part>=12,
     'Process Tour text must be comfortably readable on desktop');
-  const manualCutaway = page.locator('[data-action="wall-cutaway"]);
+  const manualCutaway = page.locator('[data-action="wall-cutaway"]');
   assert.equal(await manualCutaway.getAttribute('aria-pressed'), 'false',
     'Manual Cutaway must remain independently off when Process Tour starts');
 
