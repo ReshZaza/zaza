@@ -295,6 +295,8 @@ for (const token of [
 for (const required of [
   'function setStoryCameraTransition(move)',
   'function finishStoryCameraTransition(move)',
+  'const restoreMinDistance=storyCameraTransition?.minDistance??controls.minDistance',
+  'const restoreMaxDistance=storyCameraTransition?.maxDistance??controls.maxDistance',
   "document.documentElement.dataset.storyCameraState='moving'",
   "document.documentElement.dataset.storyCameraState='idle'",
   'move.fallbackTimer=window.setTimeout(()=>finishStoryCameraTransition(move)',
