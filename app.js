@@ -3250,10 +3250,12 @@ function finishStoryCameraTransition(move){
 function beginStoryOverviewMove(){
   if(!storyEmbedMode)return;
   clearStoryAutoRotateTimer();setStoryAutoRotate(false);
+  const restoreMinDistance=storyCameraTransition?.minDistance??controls.minDistance;
+  const restoreMaxDistance=storyCameraTransition?.maxDistance??controls.maxDistance;
   const move={
     elapsed:0,duration:1.15,fromPosition:camera.position.clone(),toPosition:new THREE.Vector3(68,50,-82),
     fromTarget:controls.target.clone(),toTarget:new THREE.Vector3(-11,.65,0),
-    minDistance:controls.minDistance,maxDistance:controls.maxDistance
+    minDistance:restoreMinDistance,maxDistance:restoreMaxDistance
   };
   controls.enabled=false;
   setStoryCameraTransition(move);
@@ -3286,11 +3288,13 @@ function beginStoryCameraMove(id){
   const radius=Math.max(1.6,sphere.radius);
   const direction=new THREE.Vector3(.92,.48,-1.28).normalize();
   const distance=Math.max(8.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.9);
+  const restoreMinDistance=storyCameraTransition?.minDistance??controls.minDistance;
+  const restoreMaxDistance=storyCameraTransition?.maxDistance??controls.maxDistance;
   const move={
     elapsed:0,duration:1.25,
     fromPosition:camera.position.clone(),toPosition:target.clone().addScaledVector(direction,distance),
     fromTarget:controls.target.clone(),toTarget:target,
-    minDistance:controls.minDistance,maxDistance:controls.maxDistance
+    minDistance:restoreMinDistance,maxDistance:restoreMaxDistance
   };
   controls.enabled=false;
   controls.minDistance=Math.max(2,radius*.72);
