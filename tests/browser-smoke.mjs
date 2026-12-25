@@ -691,7 +691,9 @@ try {
   const touchPage = await browser.newPage({
     viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true
   });
-  const touchResponse=await touchPage.goto('http://127.0.0.1:4173/experience.html',{waitUntil:'domcontentloaded',timeout:30000});
+  // Module imports from the Three.js CDN can delay DOMContentLoaded in mobile emulation.
+  // Wait for the navigation commit, then explicitly wait for the app's WebGL canvas below.
+  const touchResponse=await touchPage.goto('http://127.0.0.1:4173/experience.html',{waitUntil:'commit',timeout:30000});
   assert.equal(touchResponse?.status(),200,'Touch-first Engineering Lab must return HTTP 200');
   await touchPage.waitForSelector('#scene canvas',{timeout:60000});
   assert.equal(await touchPage.evaluate(()=>matchMedia('(pointer: coarse)').matches),true,
