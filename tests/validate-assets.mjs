@@ -304,6 +304,9 @@ for (const token of [
   'experience.html?embed=1&amp;builder=1','lfg-builder-route','lfg-builder-focus',
   'lfg-builder-overview','lfg-builder-labels'
 ]) if (!buildPlantHtml.includes(token)) throw new Error('Build Your Plant configurator is incomplete: '+token);
+if (!buildPlantHtml.includes("main:['landfill','pipe','blower','flare'],branch:[]") || !buildPlantHtml.includes("main:['landfill','pipe','blower','treatment','engine','transformer'],branch:['flare']")) throw new Error('Gas Recovery / Gas to Power Flare routing is not distinguished correctly.');
+for (const token of ['id="summaryCountNote"','id="branchTitle"','id="branchDescription"',"routeId==='recovery'?'รวม Flare ซึ่งเป็นปลายทางหลัก","routeId==='recovery'?'Primary destination · Flare'"]) if (!buildPlantHtml.includes(token)) throw new Error('Route-specific Flare destination explanation is missing: '+token);
+console.log('Gas Recovery Flare endpoint and Gas to Power safety branch logic checks passed.');
 for (const required of [
   'function setStoryCameraTransition(move)',
   'function finishStoryCameraTransition(move)',
