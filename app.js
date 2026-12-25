@@ -72,6 +72,7 @@ const M={
 const world=new THREE.Group();scene.add(world);
 const env=new THREE.Group();world.add(env);
 const plant=new THREE.Group();world.add(plant);
+const hallObstructionShell=new THREE.Group();hallObstructionShell.name='facility-hall-obstruction-shell';plant.add(hallObstructionShell);
 const flowGroup=new THREE.Group();world.add(flowGroup);
 const components=[];
 const instruments=[];
@@ -117,6 +118,9 @@ let playerAvatar=null,walkYaw=Math.PI,walkPitch=.12,jumpVelocity=0,jumpOffset=0,
 let lastWalkAmount=0;
 let sceneFadeTargets=[],sceneFadeLabels=[],sceneFadeProgress=0,sceneFadeTransition=null;
 let landfillDumpSystem=null,processTour=null;
+const storyEmbedMode=document.documentElement.classList.contains('embed-mode');
+const storyMotionAllowed=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let storyAutoRotateTimer=null;
 let tourComponentHelper=null,tourPartHelper=null,tourLight=null,tourHalo=null;
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
@@ -2064,7 +2068,7 @@ function animateHumanoid(actor,time,dt=0){
 }
 
 function addWalkWall(x,z,width,depth,height=6,y=3){
-  box(plant,[x,y,z],[width,height,depth],M.white);
+  box(hallObstructionShell,[x,y,z],[width,height,depth],M.white);
   walkColliders.push({minX:x-width/2,maxX:x+width/2,minZ:z-depth/2,maxZ:z+depth/2});
 }
 function addFacilityHall(){
@@ -2089,18 +2093,18 @@ function addFacilityHall(){
   addWalkWall(-8.725,10,21.55,.42);
   addWalkWall(14.725,10,13.55,.42);
   // Rear service doorway leads directly to the outdoor flare pad.
-  box(plant,[8.5,2.55,-4],[.22,5.1,.55],M.white);
-  box(plant,[15.5,2.55,-4],[.22,5.1,.55],M.white);
-  box(plant,[12,5.15,-4],[7.2,.25,.55],M.steelDark);
+  box(hallObstructionShell,[8.5,2.55,-4],[.22,5.1,.55],M.white);
+  box(hallObstructionShell,[15.5,2.55,-4],[.22,5.1,.55],M.white);
+  box(hallObstructionShell,[12,5.15,-4],[7.2,.25,.55],M.steelDark);
   // Entrance frame and open double-door threshold.
-  box(plant,[2.05,2.55,10],[.22,5.1,.55],M.white);
-  box(plant,[7.95,2.55,10],[.22,5.1,.55],M.white);
-  box(plant,[5,5.15,10],[6.1,.25,.55],M.steelDark);
-  box(plant,[5,.19,10.15],[5.5,.08,1.1],M.dark,false);
+  box(hallObstructionShell,[2.05,2.55,10],[.22,5.1,.55],M.white);
+  box(hallObstructionShell,[7.95,2.55,10],[.22,5.1,.55],M.white);
+  box(hallObstructionShell,[5,5.15,10],[6.1,.25,.55],M.steelDark);
+  box(hallObstructionShell,[5,.19,10.15],[5.5,.08,1.1],M.dark,false);
   // Side windows, translucent clerestory panels and steel columns.
   for(const z of [-1.5,2.5,6.5]){
-    box(plant,[-19.27,3.1,z],[.035,1.7,2.4],M.glass,false);
-    box(plant,[21.27,3.1,z],[.035,1.7,2.4],M.glass,false);
+    box(hallObstructionShell,[-19.27,3.1,z],[.035,1.7,2.4],M.glass,false);
+    box(hallObstructionShell,[21.27,3.1,z],[.035,1.7,2.4],M.glass,false);
   }
   for(const x of [-18.5,-13,-7,0,7,14,20.5]){
     for(const z of [-3.55,9.55]){
@@ -3156,6 +3160,7 @@ function focusComponent(c){
   const sphere=bounds.getBoundingSphere(new THREE.Sphere());
   const target=sphere.center.clone();
   const radius=Math.max(1.6,sphere.radius);
+  if(storyEmbedMode){clearStoryAutoRotateTimer();setStoryAutoRotate(false);document.documentElement.dataset.storyTarget=id;}
   const distance=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.72;
   const viewDirection=new THREE.Vector3(1,.68,1.22).normalize();
   controls.target.copy(target);
@@ -3163,6 +3168,24 @@ function focusComponent(c){
   controls.minDistance=Math.max(2,radius*.72);
   controls.maxDistance=Math.max(70,radius*10);
   controls.update();
+}
+function setStoryAutoRotate(enabled){
+  if(!storyEmbedMode)return;
+  const active=!!enabled&&storyMotionAllowed&&document.visibilityState==='visible'&&!storyCameraTransition;
+  controls.autoRotate=active;
+  controls.autoRotateSpeed=.48;
+  document.documentElement.dataset.storyAutoRotate=active?'on':'off';
+}
+function clearStoryAutoRotateTimer(){
+  if(storyAutoRotateTimer!==null){window.clearTimeout(storyAutoRotateTimer);storyAutoRotateTimer=null;}
+}
+function scheduleStoryAutoRotateResume(delay=1900){
+  if(!storyEmbedMode||!storyMotionAllowed)return;
+  clearStoryAutoRotateTimer();
+  storyAutoRotateTimer=window.setTimeout(()=>{
+    storyAutoRotateTimer=null;
+    if(!storyCameraTransition&&document.visibilityState==='visible')setStoryAutoRotate(true);
+  },delay);
 }
 function beginStoryCameraMove(id){
   if(!document.documentElement.classList.contains('embed-mode'))return;
@@ -3176,8 +3199,8 @@ function beginStoryCameraMove(id){
   const sphere=bounds.getBoundingSphere(new THREE.Sphere());
   const target=sphere.center.clone();
   const radius=Math.max(1.6,sphere.radius);
-  const direction=new THREE.Vector3(1,.62,1.25).normalize();
-  const distance=Math.max(7.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.76);
+  const direction=new THREE.Vector3(.92,.48,-1.28).normalize();
+  const distance=Math.max(8.5,radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*.5))*.9);
   storyCameraTransition={
     elapsed:0,duration:1.25,
     fromPosition:camera.position.clone(),toPosition:target.clone().addScaledVector(direction,distance),
@@ -3203,6 +3226,7 @@ function updateStoryCameraTransition(dt){
     controls.maxDistance=move.maxDistance;
     controls.enabled=true;
     storyCameraTransition=null;
+    setStoryAutoRotate(true);
   }
 }
 function focusPart(p){
@@ -3950,6 +3974,38 @@ function addSelectionHelper(){
 // update the initial inspector and simulation
 setLabels(false);updateMetrics();updateComponentPanel(null);
 
+if(storyEmbedMode){
+  hallObstructionShell.visible=false;
+  instrumentTagObjects.forEach(object=>{
+    object.visible=false;
+    if(object.element)object.element.style.display='none';
+  });
+  document.documentElement.dataset.storyScene='cutaway';
+  camera.position.set(68,50,-82);
+  controls.target.set(-11,.65,0);
+  controls.update();
+  controls.autoRotateSpeed=.48;
+  controls.addEventListener('start',()=>{
+    clearStoryAutoRotateTimer();
+    setStoryAutoRotate(false);
+  });
+  controls.addEventListener('end',()=>scheduleStoryAutoRotateResume());
+  renderer.domElement.addEventListener('wheel',()=>{
+    clearStoryAutoRotateTimer();
+    setStoryAutoRotate(false);
+    scheduleStoryAutoRotateResume(2100);
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){
+      clearStoryAutoRotateTimer();
+      setStoryAutoRotate(false);
+    }else{
+      scheduleStoryAutoRotateResume(500);
+    }
+  });
+  setStoryAutoRotate(true);
+}
+
 if(document.documentElement.classList.contains('embed-mode')){
   window.addEventListener('message',event=>{
     if(event.source!==window.parent||event.origin!==window.location.origin)return;
@@ -4039,4 +4095,17 @@ function animate(){
 }
 if(coreWorldAssetsPending===0)$('loading').classList.add('hidden');
 animate();
+
+if(new URLSearchParams(location.search).get('tour')==='1'){
+  let tourWaitCount=0;
+  const startRequestedTour=()=>{
+    const loading=$('loading');
+    if(loading&&!loading.classList.contains('hidden')&&tourWaitCount++<60){
+      window.setTimeout(startRequestedTour,250);
+      return;
+    }
+    startProcessTour();
+  };
+  window.setTimeout(startRequestedTour,500);
+}
 

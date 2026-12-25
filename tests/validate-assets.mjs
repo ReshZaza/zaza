@@ -233,3 +233,19 @@ for (const required of ['id="process"','id="systems"','id="faq"','src="./experie
 }
 if (!embedCss.includes('html.embed-mode .viewport') || !embedCss.includes('html.embed-mode .topbar')) throw new Error('Canvas-only embedded 3D layout is missing.');
 console.log('Story landing page and embedded 3D experience checks passed.');
+
+
+for (const required of [
+  "const hallObstructionShell=new THREE.Group()",
+  "hallObstructionShell.visible=false",
+  "document.documentElement.dataset.storyScene='cutaway'",
+  "controls.autoRotateSpeed=.48",
+  "controls.addEventListener('start'",
+  "controls.addEventListener('end'",
+  "function setStoryAutoRotate(enabled)",
+  "function scheduleStoryAutoRotateResume(delay=1900)",
+  "new URLSearchParams(location.search).get('tour')==='1'",
+  "startProcessTour()"
+]) {
+  if (!app.includes(required)) throw new Error('Missing story cutaway / auto-rotation / process-tour feature: ' + required);
+}

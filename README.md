@@ -1,5 +1,11 @@
 # Landfill to Energy — 3D Engineering Experience
 
+หน้าแรกเป็นเว็บไซต์ Storytelling พร้อมโมเดล 3D ที่หมุนอัตโนมัติและโฟกัสอุปกรณ์ตามการเลื่อนหน้า โดยซ่อนผนังอาคารเฉพาะในฉากนำเสนอเพื่อให้เห็นเครื่องจักรชัดเจน
+
+- หน้าแรก: `index.html` — ภาพรวม 3 ช่วงหลักและโมเดล Cutaway
+- Engineering Lab: `experience.html` — โมเดลโรงงานพร้อมอาคาร ระบบสำรวจ และเครื่องมือวิศวกรรม
+- Process Tour: `experience.html?tour=1` — นำชม 8 ขั้นตอนและชิ้นส่วนเครื่องจักรแบบอัตโนมัติ
+
 หน้าแรกเป็นเว็บไซต์นำเสนอแบบ Storytelling และหน้า Engineering Lab แยกสำหรับสำรวจโมเดล 3 มิติ
 - หน้าแรก: `index.html`
 - ห้องทดลอง 3 มิติ: `experience.html`

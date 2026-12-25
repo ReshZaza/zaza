@@ -468,13 +468,24 @@ try {
   await embedPage.waitForSelector('#scene canvas', { timeout: 60000 });
   assert.equal(await embedPage.evaluate(() => document.documentElement.classList.contains('embed-mode')), true,
     'Embedded model must enable canvas-only mode');
+  await embedPage.waitForFunction(() =>
+    document.documentElement.dataset.storyScene === 'cutaway' &&
+    document.documentElement.dataset.storyAutoRotate === 'on'
+  , null, { timeout: 20000 });
+  assert.equal(await embedPage.evaluate(() => document.documentElement.dataset.storyScene), 'cutaway',
+    'Embedded 3D preview must hide the obstructing hall walls');
+  assert.equal(await embedPage.evaluate(() => document.documentElement.dataset.storyAutoRotate), 'on',
+    'Embedded 3D preview must auto-rotate by default');
   assert.equal(await embedPage.locator('.topbar').evaluate(el => getComputedStyle(el).display), 'none',
     'Embedded model must hide the full application header');
   const embeddedCanvas = await embedPage.locator('#scene canvas').boundingBox();
   assert.ok(embeddedCanvas && embeddedCanvas.width > 1000 && embeddedCanvas.height > 500,
     'Embedded canvas must fill the available visual frame');
   await embedPage.evaluate(() => window.postMessage({ type: 'lfg-story-focus', target: 'treatment' }, location.origin));
-  await embedPage.waitForTimeout(1450);
+  await embedPage.waitForFunction(() =>
+    document.documentElement.dataset.storyTarget === 'treatment' &&
+    document.documentElement.dataset.storyAutoRotate === 'on'
+  , null, { timeout: 10000 });
   await embedPage.close();
   await browser.close();
 }
