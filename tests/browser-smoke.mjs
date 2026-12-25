@@ -530,11 +530,16 @@ try {
   await builderPage.locator('[data-route="recovery"]').evaluate(el => el.click());
   assert.equal(await builderPage.locator('[data-route="recovery"]').getAttribute('aria-pressed'), 'true', 'Gas Recovery route must be selectable');
   assert.match(await builderPage.locator('#summaryRoute').textContent(), /Gas recovery/, 'Route summary must update');
-  assert.equal(await builderPage.locator('[data-route-step]').count(), 3, 'Recovery route must show three primary steps');
+  assert.equal(await builderPage.locator('[data-route-step]').count(), 4, 'Recovery route must show four primary steps including Flare');
+  assert.match(await builderPage.locator('[data-route-step="3"] .step-name').textContent(), /Flare/, 'Flare must be the terminal primary step in Gas Recovery');
+  assert.match(await builderPage.locator('#summaryCountNote').textContent(), /ปลายทางหลัก/, 'Recovery route note must identify Flare as the primary destination');
+  await builderPage.waitForFunction(() => document.querySelector('#plantBuilderFrame')?.contentDocument?.documentElement?.dataset.builderRoute === 'landfill,pipe,blower,flare', null, { timeout: 30000 });
   await builderPage.locator('#nextStep').evaluate(el => el.click());
   assert.match(await builderPage.locator('#summaryFocus').textContent(), /ระบบท่อ/, 'Step navigation must update focus');
   await builderPage.locator('[data-route="power"]').evaluate(el => el.click());
   assert.equal(await builderPage.locator('[data-route-step]').count(), 6, 'Power route must show six main stages');
+  assert.match(await builderPage.locator('#summaryCountNote').textContent(), /แขนงความปลอดภัย/, 'Power route note must identify Flare as a safety branch');
+  await builderPage.waitForFunction(() => document.querySelector('#plantBuilderFrame')?.contentDocument?.documentElement?.dataset.builderRoute === 'landfill,pipe,blower,treatment,engine,transformer,flare', null, { timeout: 30000 });
   await builderPage.locator('[data-component-focus="transformer"]').evaluate(el => el.click());
   assert.match(await builderPage.locator('#summaryFocus').textContent(), /Transformer/, 'Equipment library selection must update the current focus');
   assert.match(await builderPage.locator('.step-row[aria-current="step"] .step-name').textContent(), /Transformer/, 'Equipment library selection must synchronize the active process step');
