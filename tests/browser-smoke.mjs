@@ -68,6 +68,8 @@ try {
     'Opening the inspector must show an accessible scene backdrop');
   assert.equal(await page.locator('#infoPanel').evaluate(node=>node.inert),false,
     'Opening the inspector must make its controls available to keyboard and assistive technology');
+  await page.waitForFunction(()=>document.activeElement?.id==='panelCloseButton',
+    null,{timeout:3000});
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'panelCloseButton',
     'Opening the inspector from the toolbar must move focus into the panel');
   await page.locator('#panelScrim').click({position:{x:80,y:400}});
