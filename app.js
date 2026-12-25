@@ -2653,6 +2653,61 @@ const PID_ASSETS={
   generator:{tag:'GEN-201',name:'Synchronous generator',type:'ELECTRICAL GENERATION',componentId:'engine',service:'แปลงกำลังเพลาจาก ENG-201 เป็นกำลังไฟฟ้ากระแสสลับ',input:'Mechanical shaft power',output:'Electrical output ไป TR-301',note:'ต้องมี rated kVA, voltage, frequency, power factor, efficiency, excitation, protection relay และ short-circuit data'},
   transformer:{tag:'TR-301',name:'Step-up transformer',type:'POWER DISTRIBUTION',componentId:'transformer',service:'ปรับระดับแรงดันไฟฟ้าก่อนเชื่อมต่อระบบจำหน่ายหรือโหลด',input:'ไฟฟ้าจาก GEN-201 ผ่านระบบสวิตช์เกียร์',output:'ไฟฟ้าไปยังโหลดหรือ Grid',note:'ต้องกำหนด kVA, primary/secondary voltage, vector group, impedance, cooling class, protection, grounding และ utility interconnection'}
 };
+
+const ENGINEERING_LINES=[
+  {tag:'BG-101',from:'LC-101 / BG-HDR-101',to:'K-101 suction',service:'Raw biogas',phase:'Gas',flowKey:'total'},
+  {tag:'BG-102',from:'K-101 discharge',to:'Flare / process split',service:'Booster gas',phase:'Gas',flowKey:'total'},
+  {tag:'FG-101',from:'BG-102 branch',to:'CV-101 / FL-101',service:'Flare gas',phase:'Gas',flowKey:'flare'},
+  {tag:'BG-103A',from:'Process gas branch',to:'V-101 inlet',service:'Raw process gas',phase:'Gas',flowKey:'engine'},
+  {tag:'BG-103B',from:'F-101 outlet',to:'E-101 inlet',service:'Filtered biogas',phase:'Gas',flowKey:'engine'},
+  {tag:'BG-104',from:'E-101 outlet',to:'ENG-201 manifold',service:'Conditioned gas',phase:'Gas',flowKey:'engine'},
+  {tag:'CD-101',from:'V-101 / F-101 / E-101 drains',to:'V-102',service:'Condensate',phase:'Liquid',flowKey:null},
+  {tag:'CD-102',from:'BG-HDR-101 low point',to:'DP-101',service:'Condensate',phase:'Liquid',flowKey:null},
+  {tag:'EL-301',from:'GEN-201',to:'TR-301',service:'Generator output',phase:'Electrical',flowKey:'gross'}
+];
+const EQUIPMENT_DATASHEETS={
+  blower:{
+    required:['Normal / minimum / maximum gas flow cases','Suction and discharge pressure; differential head','Gas composition, density, moisture and contaminant limits','Operating temperature range and turndown','Driver power, voltage, frequency and starting method','Seal arrangement, hazardous-area rating, vibration limits'],
+    vendor:['Certified performance curve at stated gas composition','Motor datasheet and efficiency / power curve','GA drawing, nozzle orientation and baseplate loads','Seal / lubrication details and recommended spares','Installation, operation and maintenance manual'],
+    model:s=>'Model gas flow: '+formatEngineeringNumber(s.flow)+' Nm³/h · PT-101 model indication: '+formatEngineeringNumber(s.pressure,1)+' kPa(g) · Rated head / motor power: TBD'
+  },
+  knockout:{
+    required:['Maximum gas flow and liquid carry-over case','Operating / design pressure and temperature','Gas and liquid physical properties','Required droplet removal size and demister efficiency','Liquid holdup / residence basis and operating levels','Corrosion allowance, material and applicable vessel code'],
+    vendor:['Certified vessel datasheet and design calculations','GA / nozzle schedule and support details','Demister specification and pressure-drop data','Nameplate, inspection and pressure-test records','Operating and maintenance manual'],
+    model:s=>'Model gas flow reference: '+formatEngineeringNumber(s.flow)+' Nm³/h · Condensate level indication: '+formatEngineeringNumber(s.condensate)+' % · Vessel design pressure / volume: TBD'
+  },
+  filter:{
+    required:['Maximum / normal gas flow and composition','Particle size distribution and contaminant loading','Required filtration efficiency / micron rating','Clean and terminal differential pressure','Element material, area and change-out interval','Bypass / isolation and drain arrangement'],
+    vendor:['Filter housing and element certified datasheets','Clean / dirty pressure-drop curves','Element compatibility and replacement part list','GA drawing, nozzle and drain connections','Maintenance and element replacement procedure'],
+    model:s=>'Model gas flow reference: '+formatEngineeringNumber(s.flow)+' Nm³/h · Filtration rating / allowable differential pressure: TBD'
+  },
+  cooler:{
+    required:['Gas inlet pressure, temperature and composition','Gas outlet temperature and target dew point','Mass flow / actual volumetric flow and gas properties','Cooling medium inlet / outlet temperatures and flow','Heat duty, approach temperature and fouling factor','Condensate separation and drain capacity'],
+    vendor:['Thermal rating and guaranteed duty','Process / utility-side pressure-drop calculation','Mechanical datasheet, GA and nozzle schedule','Materials, corrosion allowance and inspection requirements','Utility consumption and maintenance manual'],
+    model:s=>'Model outlet temperature indication TT-101: '+formatEngineeringNumber(s.gasTemperature,1)+' °C · Model gas flow reference: '+formatEngineeringNumber(s.engineGas)+' Nm³/h · Heat duty / UA: TBD'
+  },
+  flare:{
+    required:['Maximum flare flow including upset / engine trip cases','Gas composition, heating value and Wobbe / flame stability basis','Operating / design pressure and turndown','Required destruction / combustion performance','Radiation study, noise and dispersion / siting assessment','Pilot, purge, ignition and flame-detection philosophy'],
+    vendor:['Guaranteed capacity and turndown curve','Radiation contour and stack / burner mechanical datasheet','Pilot / ignition / flame detector specifications','Purge and shutdown sequence documentation','GA drawing, foundation loads and O&M manual'],
+    model:s=>'Current simulated flare branch: '+formatEngineeringNumber(s.flareGas)+' Nm³/h · Design maximum capacity / radiation criteria: TBD'
+  },
+  engine:{
+    required:['Gas flow and fuel quality envelope; methane number','H₂S, siloxane, halide, moisture and particulate limits','Rated electrical output and site derating factors','Combustion air, exhaust back-pressure and emissions limits','Cooling / lubrication / heat-recovery duty','Operating mode, start / stop and protection philosophy'],
+    vendor:['OEM certified engine performance and fuel specification','Gross / net output and heat-rate guarantees','Emissions guarantees and exhaust data','Cooling, ventilation and combustion-air data','Foundation loads, GA drawing and O&M manual'],
+    model:s=>'Simulator engine gas: '+formatEngineeringNumber(s.engineGas)+' Nm³/h · CH₄: '+formatEngineeringNumber(s.methane)+' % · Gross electrical model result: '+formatEngineeringNumber(s.gross)+' kWe · OEM rating: TBD'
+  },
+  generator:{
+    required:['Rated kW / kVA and power factor','Rated terminal voltage, frequency and phase','Efficiency curve and temperature-rise class','Excitation, AVR and short-circuit characteristics','Insulation class, IP rating and hazardous-area requirements','Protection, earthing and grid-parallel requirements'],
+    vendor:['Generator certified datasheet and efficiency curve','Reactance / short-circuit data and excitation details','GA drawing, terminal box and cable entry details','Protection coordination information','Routine test reports and O&M manual'],
+    model:s=>'Simulator gross electrical estimate: '+formatEngineeringNumber(s.gross)+' kWe · Rated kVA / voltage / frequency / PF: TBD'
+  },
+  transformer:{
+    required:['Rated kVA and continuous / cyclic loading','Primary / secondary voltage and system frequency','Vector group, impedance and tap range','Cooling method, temperature rise and insulation level','Neutral earthing and protection philosophy','Utility fault level and interconnection requirements'],
+    vendor:['Certified transformer datasheet and guaranteed losses','Impedance / vector group / tap-changer data','GA drawing, weights, oil volume and foundation loads','Routine / type test reports and nameplate data','Protection, monitoring and maintenance manuals'],
+    model:s=>'Upstream gross electrical estimate: '+formatEngineeringNumber(s.gross)+' kWe · Transformer kVA / ratio / impedance / vector group: TBD'
+  }
+};
+
 const PID_INSTRUMENT_NOTES={
   'PT-101':'อยู่บนท่อก๊าซดิบก่อน Blower ใช้ตรวจแรงดัน/สภาวะดูดของ Header ควรพิจารณาตำแหน่ง Tap, impulse line และ pressure range',
   'FT-101':'อยู่หลัง Blower ใช้ตรวจอัตราการไหลก๊าซที่ผ่านชุดจ่าย ควรพิจารณา flow profile, straight-run, meter technology และ compensation',
@@ -2677,6 +2732,71 @@ function getEngineeringSnapshot(){
   const gross=fuelInput*efficiency/100,net=Math.max(0,gross-auxiliary);
   return {flow,methane,pressure,efficiency,flareShare,auxiliary,gasTemperature,condensate,coolant,engineGas,flareGas,methaneGas,fuelInput,gross,net};
 }
+
+function engineeringLineFlow(line,s){
+  if(line.flowKey==='total')return {value:s.flow,unit:'Nm³/h'};
+  if(line.flowKey==='flare')return {value:s.flareGas,unit:'Nm³/h'};
+  if(line.flowKey==='engine')return {value:s.engineGas,unit:'Nm³/h'};
+  if(line.flowKey==='gross')return {value:s.gross,unit:'kWe'};
+  return null;
+}
+function renderEngineeringLineList(){
+  const s=getEngineeringSnapshot();
+  ENGINEERING_LINES.forEach(line=>{
+    const result=engineeringLineFlow(line,s);
+    setEngineeringText('lineflow-'+line.tag,result?formatEngineeringNumber(result.value,1)+(result.unit==='kWe'?' kWe':' Nm³/h'):'TBD — rate not modelled');
+  });
+  renderLineSizing();
+}
+function renderLineSizing(){
+  const select=$('lineSizingLine');
+  if(!select)return;
+  const line=ENGINEERING_LINES.find(item=>item.tag===select.value)||ENGINEERING_LINES[0];
+  const s=getEngineeringSnapshot(),flow=engineeringLineFlow(line,s);
+  const gauge=Number($('lineSizingPressure')?.value);
+  const tempC=Number($('lineSizingTemperature')?.value);
+  const diameterMm=Number($('lineSizingID')?.value);
+  const target=Number($('lineSizingTarget')?.value);
+  const absolutePressure=101.325+gauge;
+  const temperatureK=tempC+273.15;
+  const valid=!!flow&&Number.isFinite(gauge)&&Number.isFinite(tempC)&&Number.isFinite(diameterMm)&&Number.isFinite(target)&&absolutePressure>0&&temperatureK>0&&diameterMm>0&&target>0;
+  setEngineeringText('lineSizingStandardFlow',flow?formatEngineeringNumber(flow.value,1):'—');
+  setEngineeringText('lineSizingFlowSource',flow?'Flow source: '+line.tag+' · '+formatEngineeringNumber(flow.value,1)+' '+flow.unit+' · Simulator mapping':'Selected line has no model gas-flow value.');
+  if(!valid){
+    setEngineeringText('lineSizingActualFlow','—');
+    setEngineeringText('lineSizingVelocity','—');
+    setEngineeringText('lineSizingRequiredID','—');
+    setEngineeringText('lineSizingStatus','กรอกค่าความดัน อุณหภูมิ เส้นผ่านศูนย์กลาง และ Target ให้ถูกต้อง');
+    if($('lineSizingStatus'))$('lineSizingStatus').dataset.severity='warning';
+    return;
+  }
+  const actualFlow=flow.value*(temperatureK/273.15)*(101.325/absolutePressure);
+  const area=Math.PI*Math.pow(diameterMm/1000,2)/4;
+  const velocity=(actualFlow/3600)/area;
+  const requiredId=Math.sqrt(4*(actualFlow/3600)/(Math.PI*target))*1000;
+  setEngineeringText('lineSizingActualFlow',formatEngineeringNumber(actualFlow,1));
+  setEngineeringText('lineSizingVelocity',formatEngineeringNumber(velocity,2));
+  setEngineeringText('lineSizingRequiredID',formatEngineeringNumber(requiredId,1));
+  const meets=velocity<=target;
+  setEngineeringText('lineSizingStatus',meets?'ความเร็วไม่เกินค่าเป้าหมายที่ผู้ใช้กำหนด':'ความเร็วสูงกว่า Target ที่ตั้งไว้ — ทดลองเพิ่ม Dᵢ');
+  if($('lineSizingStatus'))$('lineSizingStatus').dataset.severity=meets?'ok':'warning';
+}
+function renderEquipmentDatasheet(){
+  const selector=$('datasheetEquipment');
+  if(!selector)return;
+  const key=selector.value||'blower',data=EQUIPMENT_DATASHEETS[key],asset=PID_ASSETS[key];
+  if(!data||!asset)return;
+  const s=getEngineeringSnapshot();
+  setEngineeringText('datasheetCategory',asset.type);
+  setEngineeringText('datasheetTag',asset.tag);
+  setEngineeringText('datasheetName',asset.name);
+  setEngineeringText('datasheetPurpose',asset.service);
+  setEngineeringText('datasheetModelValues',data.model(s));
+  $('datasheetRequired').innerHTML=data.required.map(item=>'<li>'+item+'</li>').join('');
+  $('datasheetVendor').innerHTML=data.vendor.map(item=>'<li>'+item+'</li>').join('');
+  setEngineeringText('datasheetStatus','MODEL / DESIGN TBD');
+}
+
 function renderEngineeringLiveData(){
   const s=getEngineeringSnapshot();
   const values={
@@ -2721,6 +2841,8 @@ function renderEngineeringLiveData(){
     const bubble=document.querySelector('[data-pid-instrument="'+ins.tag+'"]');
     if(bubble&&ins.alarm)bubble.dataset.severity=ins.alarm.severity;
   });
+  renderEngineeringLineList();
+  renderEquipmentDatasheet();
   const statusNode=$('pidEngineState');
   if(statusNode)statusNode.dataset.state=engineControlState;
 }
@@ -3577,6 +3699,21 @@ document.querySelectorAll('[data-rotate]').forEach(b=>b.addEventListener('click'
 document.addEventListener('click',(e)=>{
   const tourToggle=e.target.closest('[data-tour-toggle]');
   if(tourToggle){toggleTourCard();return;}
+  const lineSelectButton=e.target.closest('[data-line-select]');
+  if(lineSelectButton){
+    const lineSelect=$('lineSizingLine');
+    if(lineSelect)lineSelect.value=lineSelectButton.dataset.lineSelect;
+    renderLineSizing();
+    return;
+  }
+  const datasheetActionButton=e.target.closest('[data-datasheet-action]');
+  if(datasheetActionButton){
+    const key=$('datasheetEquipment')?.value||'blower';
+    selectEngineeringAsset(key);
+    if(datasheetActionButton.dataset.datasheetAction==='3d')openEngineeringSelectionIn3D();
+    else setEngineeringTab('pid');
+    return;
+  }
   const engineeringTabButton=e.target.closest('[data-engineering-tab]');
   if(engineeringTabButton){setEngineeringTab(engineeringTabButton.dataset.engineeringTab);return;}
   const engineeringAction=e.target.closest('[data-engineering-action]');
@@ -3636,6 +3773,14 @@ document.addEventListener('click',(e)=>{
   if(action==='focus'){if(exploded&&selectedPart)focusPart(selectedPart);else focusComponent(selected);}
   if(action==='play'){playing=!playing;$('playButton').innerHTML=playing?'<span>Ⅱ</span> หยุดภาพเคลื่อนไหว':'<span>▶</span> เล่นภาพเคลื่อนไหว';$('sceneStatus').textContent=playing?'ANIMATION RUNNING':'ANIMATION PAUSED';}
   if(action==='reset-sim')resetSimulation();
+});
+
+document.addEventListener('input',event=>{
+  if(event.target.matches('[data-line-sizing]'))renderLineSizing();
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='lineSizingLine')renderLineSizing();
+  if(event.target.id==='datasheetEquipment')renderEquipmentDatasheet();
 });
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
