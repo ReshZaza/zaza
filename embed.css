@@ -15,3 +15,7 @@ html.embed-mode .viewport{grid-column:1;grid-row:1;width:100%;height:100%;min-wi
 html.embed-mode .scene{position:absolute;inset:0}
 html.embed-mode .scene canvas{width:100%;height:100%;display:block}
 @media(max-width:760px){html.embed-mode .app-shell{height:100dvh;min-height:0;grid-template-rows:minmax(0,1fr)}html.embed-mode .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}}
+
+/* Warm editorial surface for the Build Your Plant live 3D viewport. */
+html.builder-mode,html.builder-mode body{background:#efede2!important}
+html.builder-mode .app-shell,html.builder-mode .viewport{background:#efede2!important}

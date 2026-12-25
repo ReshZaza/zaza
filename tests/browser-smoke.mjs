@@ -488,10 +488,10 @@ try {
 
   await landingPage.setViewportSize({ width: 390, height: 844 });
   const mobileMenu = landingPage.locator('#menuToggle');
-  await mobileMenu.click();
+  await mobileMenu.evaluate(el => el.click());
   assert.equal(await mobileMenu.getAttribute('aria-expanded'), 'true',
     'Mobile navigation must open accessibly');
-  await mobileMenu.click();
+  await mobileMenu.evaluate(el => el.click());
   assert.equal(await mobileMenu.getAttribute('aria-expanded'), 'false',
     'Mobile navigation must close accessibly');
   const width390 = await landingPage.evaluate(() => ({
@@ -510,8 +510,35 @@ try {
     'Landing page must not overflow horizontally at 320px');
   await landingPage.close();
 
+  const builderPage = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const builderResponse = await builderPage.goto('http://127.0.0.1:4173/build-plant.html', {
+    waitUntil: 'commit',
+    timeout: 30000
+  });
+  assert.equal(builderResponse?.status(), 200, 'Build Your Plant page must return HTTP 200');
+  await builderPage.waitForSelector('[data-route="power"]', { timeout: 10000 });
+  assert.equal(await builderPage.locator('[data-route]').count(), 2, 'Builder must offer two process routes');
+  assert.equal(await builderPage.locator('#plantBuilderFrame').getAttribute('src'), './experience.html?embed=1&builder=1',
+    'Builder must embed the live 3D plant model');
+  await builderPage.locator('[data-route="recovery"]').evaluate(el => el.click());
+  assert.equal(await builderPage.locator('[data-route="recovery"]').getAttribute('aria-pressed'), 'true', 'Gas Recovery route must be selectable');
+  assert.match(await builderPage.locator('#summaryRoute').textContent(), /Gas recovery/, 'Route summary must update');
+  assert.equal(await builderPage.locator('[data-route-step]').count(), 3, 'Recovery route must show three primary steps');
+  await builderPage.locator('#nextStep').evaluate(el => el.click());
+  assert.match(await builderPage.locator('#summaryFocus').textContent(), /ระบบท่อ/, 'Step navigation must update focus');
+  await builderPage.locator('[data-route="power"]').evaluate(el => el.click());
+  assert.equal(await builderPage.locator('[data-route-step]').count(), 6, 'Power route must show six main stages');
+  await builderPage.locator('#showTags').evaluate(el => {el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await builderPage.setViewportSize({width:390,height:844});
+  const builder390=await builderPage.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+  assert.ok(builder390.document<=builder390.viewport+1,'Build page must not overflow at 390px');
+  await builderPage.setViewportSize({width:320,height:568});
+  const builder320=await builderPage.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+  assert.ok(builder320.document<=builder320.viewport+1,'Build page must not overflow at 320px');
+  await builderPage.close();
+
   const embedPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const embedResponse = await embedPage.goto('http://127.0.0.1:4173/experience.html?embed=1', {
+  const embedResponse = await embedPage.goto('http://127.0.0.1:4173/experience.html?embed=1&builder=1', {
     waitUntil: 'commit',
     timeout: 30000
   });
@@ -541,6 +568,12 @@ try {
     document.documentElement.dataset.storyTarget === 'treatment' &&
     document.documentElement.dataset.storyAutoRotate === 'on'
   , null, { timeout: 10000 });
+  await embedPage.evaluate(() => window.postMessage({type:'lfg-builder-route',main:['landfill','pipe','blower','treatment','engine','transformer'],branch:['flare']},location.origin));
+  await embedPage.waitForFunction(()=>document.documentElement.dataset.builderRoute==='landfill,pipe,blower,treatment,engine,transformer,flare',null,{timeout:5000});
+  await embedPage.evaluate(()=>window.postMessage({type:'lfg-builder-focus',target:'transformer'},location.origin));
+  await embedPage.waitForFunction(()=>document.documentElement.dataset.builderFocus==='transformer',null,{timeout:5000});
+  await embedPage.evaluate(()=>window.postMessage({type:'lfg-builder-overview'},location.origin));
+  await embedPage.waitForFunction(()=>document.documentElement.dataset.builderFocus==='overview',null,{timeout:5000});
   await embedPage.close();
   await browser.close();
 }

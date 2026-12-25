@@ -3,14 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed-mode");</script>
+<script>
+const experienceParams=new URLSearchParams(location.search);
+if(experienceParams.has("embed"))document.documentElement.classList.add("embed-mode");
+if(experienceParams.has("builder"))document.documentElement.classList.add("builder-mode");
+</script>
 <meta name="theme-color" content="#07131d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Engineering Lab | Landfill Gas to Energy</title>
 <link rel="stylesheet" href="./style.css?v=20261225-51">
-<link rel="stylesheet" href="./embed.css?v=1">
+<link rel="stylesheet" href="./embed.css?v=2">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
 </script>
@@ -19,7 +23,7 @@
 <main class="app-shell">
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">LFG</span><span><b>LANDFILL GAS</b><small>WASTE-TO-ENERGY · 3D ENGINEERING</small></span></a>
-  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 52 · STORY MODE & MANUAL CUTAWAY</span></div>
+  <div class="top-meta"><span class="live-dot"></span><span>INTERACTIVE PLANT MODEL</span><i></i><span>REV 53 · BUILD YOUR PLANT INTERACTIVE VIEW</span></div>
   <div class="top-right">
     <button type="button" class="header-action panel-toggle" data-action="panel" aria-controls="infoPanel" aria-expanded="false" aria-label="เปิดแผงข้อมูล"><span aria-hidden="true">☷</span><span>ข้อมูล</span></button>
     <button type="button" class="header-action fullscreen-toggle" data-action="fullscreen" aria-pressed="false" aria-label="เข้าสู่โหมดเต็มจอ"><span aria-hidden="true">⛶</span><span class="fullscreen-label">เต็มจอ</span></button>
@@ -713,6 +717,6 @@
   <div class="playback"><button id="processTourButton" class="process-tour-button" data-action="tour" aria-pressed="false">▶ เริ่มกระบวนการ</button><button id="playButton" class="play-button" data-action="play"><span>Ⅱ</span> หยุดภาพเคลื่อนไหว</button><span class="frame-counter">FPS <b id="fps">60</b></span></div>
 </footer>
 </main>
-<script type="module" src="./app.js?v=20261225-52"></script>
+<script type="module" src="./app.js?v=20261225-53"></script>
 </body>
 </html>

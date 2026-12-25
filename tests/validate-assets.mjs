@@ -284,3 +284,17 @@ for (const token of [
   "if(action==='wall-cutaway'){toggleHallCutaway();return;}"
 ]) if (!app.includes(token)) throw new Error('Manual Lab Cutaway logic missing: '+token);
 if (!html.includes('data-action="wall-cutaway"') || !css.includes('.small-tool[aria-pressed="true"]')) throw new Error('Manual Cutaway button styling/markup missing.');
+
+const buildPlantHtml = fs.readFileSync(path.join(root,'build-plant.html'),'utf8');
+for (const token of [
+  'Build your plant','data-route="recovery"','data-route="power"',
+  'data-component-focus="landfill"','data-component-focus="transformer"',
+  'experience.html?embed=1&amp;builder=1','lfg-builder-route','lfg-builder-focus',
+  'lfg-builder-overview','lfg-builder-labels'
+]) if (!buildPlantHtml.includes(token)) throw new Error('Build Your Plant configurator is incomplete: '+token);
+for (const token of [
+  "const builderEmbedMode = new URLSearchParams(location.search).has('builder')",
+  'function clearBuilderRouteHighlights()','function setBuilderRouteHighlights(mainIds=[],branchIds=[])',
+  "event.data?.type==='lfg-builder-route'","event.data?.type==='lfg-builder-focus'","event.data?.type==='lfg-builder-overview'"
+]) if (!app.includes(token)) throw new Error('Build Your Plant 3D integration is incomplete: '+token);
+if (!html.includes('builder-mode')) throw new Error('Engineering Lab builder embed mode is missing.');

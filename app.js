@@ -4,13 +4,15 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (id) => document.getElementById(id);
+const builderEmbedMode = new URLSearchParams(location.search).has('builder');
 const host = $('scene');
 const partExplorerNode = $('part-explorer');
 const partExplorerHome = partExplorerNode?.parentNode;
 const partExplorerHomeNext = partExplorerNode?.nextSibling || null;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#b7d0da');
-scene.fog = new THREE.Fog('#b7d0da', 120, 230);
+const sceneTone = builderEmbedMode ? '#efede2' : '#b7d0da';
+scene.background = new THREE.Color(sceneTone);
+scene.fog = new THREE.Fog(sceneTone, 120, 230);
 
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 280);
 camera.position.set(82, 92, 88);
@@ -110,6 +112,7 @@ let engineControlState='stopped',engineSequenceIndex=0,engineSequenceElapsed=0,e
 let boxHelper=null;
 let walkMode=false,walkTransition=null,walkReturn=null,walkView='third';
 let storyCameraTransition=null;
+let builderRouteHelpers=[];
 const walkKeys=new Set();
 const walkRaycaster=new THREE.Raycaster();walkRaycaster.far=18;
 const walkForward=new THREE.Vector3(),walkRight=new THREE.Vector3();
@@ -3202,6 +3205,37 @@ function setStoryAutoRotatePreference(enabled){
   clearStoryAutoRotateTimer();
   applyStoryAutoRotate();
 }
+function clearBuilderRouteHighlights(){
+  builderRouteHelpers.forEach(helper=>{scene.remove(helper);helper.geometry?.dispose();helper.material?.dispose();});
+  builderRouteHelpers=[];
+}
+function setBuilderRouteHighlights(mainIds=[],branchIds=[]){
+  clearBuilderRouteHighlights();
+  const allowed=new Set(['landfill','pipe','blower','treatment','flare','engine','transformer']);
+  const add=(ids,color)=>{
+    ids.filter(id=>allowed.has(id)).forEach(id=>{
+      const component=components.find(item=>item.id===id);
+      if(!component)return;
+      component.group.updateMatrixWorld(true);
+      const helper=new THREE.BoxHelper(component.group,new THREE.Color(color));
+      helper.material.depthTest=false;helper.material.transparent=true;helper.material.opacity=.88;helper.renderOrder=12;
+      scene.add(helper);builderRouteHelpers.push(helper);
+    });
+  };
+  add(mainIds,'#5f8468');add(branchIds,'#bc8750');
+  document.documentElement.dataset.builderRoute=[...mainIds,...branchIds].join(',');
+}
+function updateBuilderRouteHighlights(){builderRouteHelpers.forEach(helper=>helper.update());}
+function beginStoryOverviewMove(){
+  if(!storyEmbedMode)return;
+  clearStoryAutoRotateTimer();setStoryAutoRotate(false);
+  storyCameraTransition={
+    elapsed:0,duration:1.15,fromPosition:camera.position.clone(),toPosition:new THREE.Vector3(68,50,-82),
+    fromTarget:controls.target.clone(),toTarget:new THREE.Vector3(-11,.65,0),
+    minDistance:controls.minDistance,maxDistance:controls.maxDistance
+  };
+  controls.enabled=false;
+}
 function clearStoryAutoRotateTimer(){
   if(storyAutoRotateTimer!==null){window.clearTimeout(storyAutoRotateTimer);storyAutoRotateTimer=null;}
 }
@@ -3268,7 +3302,7 @@ function selectComponent(c){
   if(exploded)exitExploded();
   updateComponentPanel(c);
   if(storyEmbedMode){
-    window.parent.postMessage({type:'lfg-story-selection',title:c.title,tag:c.tag},window.location.origin);
+    window.parent.postMessage({type:'lfg-story-selection',id:c.id,title:c.title,tag:c.tag},window.location.origin);
     focusComponent(c);
     $('sceneStatus').textContent='SELECTED: '+c.id.toUpperCase();
     return;
@@ -4073,14 +4107,25 @@ if(storyEmbedMode){
 if(document.documentElement.classList.contains('embed-mode')){
   window.addEventListener('message',event=>{
     if(event.source!==window.parent||event.origin!==window.location.origin)return;
-    if(event.data?.type==='lfg-story-rotate'){
-      setStoryAutoRotatePreference(event.data.enabled===true);
+    if(event.data?.type==='lfg-story-rotate'){setStoryAutoRotatePreference(event.data.enabled===true);return;}
+    if(event.data?.type==='lfg-builder-labels'){setLabels(event.data.enabled===true);return;}
+    if(event.data?.type==='lfg-builder-route'){
+      setBuilderRouteHighlights(Array.isArray(event.data.main)?event.data.main:[],Array.isArray(event.data.branch)?event.data.branch:[]);
       return;
     }
-    if(event.data?.type!=='lfg-story-focus')return;
-    const target=String(event.data.target||'');
-    if(!['landfill','treatment','engine'].includes(target))return;
-    beginStoryCameraMove(target);
+    if(event.data?.type==='lfg-builder-overview'){
+      clearBuilderRouteHighlights();beginStoryOverviewMove();document.documentElement.dataset.builderFocus='overview';return;
+    }
+    if(event.data?.type==='lfg-builder-focus'){
+      const target=String(event.data.target||'');
+      if(!['landfill','pipe','blower','treatment','flare','engine','transformer'].includes(target))return;
+      document.documentElement.dataset.builderFocus=target;beginStoryCameraMove(target);return;
+    }
+    if(event.data?.type==='lfg-story-focus'){
+      const target=String(event.data.target||'');
+      if(!['landfill','treatment','engine'].includes(target))return;
+      beginStoryCameraMove(target);
+    }
   });
 }
 
@@ -4157,6 +4202,7 @@ function animate(){
   if(instrumentHelper)instrumentHelper.update();
   updateAlarmBeacon(t);
   updateTourHighlights(t);
+  updateBuilderRouteHighlights();
   renderer.render(scene,camera);labelRenderer.render(scene,camera);
   frames++;const now=performance.now();
   if(now-lastFps>1000){$('fps').textContent=String(Math.min(60,Math.round(frames*1000/(now-lastFps))));frames=0;lastFps=now;}
