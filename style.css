@@ -1506,3 +1506,151 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 
 /* Keep drawer visibility immediate for reliable keyboard focus; animate only its slide. */
 .info-panel{transition:transform .24s ease}
+
+
+/* REV 46 — readable Process Tour and calm transitions between interface views */
+.ui-view-enter{
+  animation:uiViewEnter .24s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes uiViewEnter{
+  from{opacity:.25;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.panel-page.ui-view-enter,.engineering-view.ui-view-enter{
+  transform-origin:top center;
+}
+.process-tour-card{
+  width:min(640px,calc(100% - 36px));
+  max-height:min(58vh,620px);
+  padding:18px 20px 17px;
+  scrollbar-width:thin;
+  scrollbar-color:#9abdaf transparent;
+}
+.process-tour-card .tour-card-topline{
+  gap:10px;
+  font-size:11px;
+  line-height:1.45;
+  letter-spacing:.45px;
+}
+.process-tour-card .tour-card-topline #tourPhaseLabel{font-size:11px}
+.process-tour-card .tour-card-topline #tourStepCount{
+  color:#54736e;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.25px;
+}
+.process-tour-card h2{
+  font-size:22px;
+  line-height:1.42;
+  margin:10px 0 7px;
+}
+.process-tour-card>#tourDescription{
+  font-size:14px;
+  line-height:1.82;
+  color:#405e62;
+}
+.tour-machine-card{
+  margin-top:13px;
+  padding:13px 15px 12px;
+}
+.tour-machine-head{padding-bottom:9px}
+.tour-machine-head small{
+  font-size:11px;
+  letter-spacing:.2px;
+}
+.tour-machine-head b{font-size:18px;line-height:1.45}
+.tour-machine-head span:not(.tour-machine-index){font-size:10px}
+.tour-machine-index{flex-basis:38px;height:38px;font-size:15px}
+#tourMachineWhat{
+  margin:11px 0 7px;
+  font-size:14px;
+  line-height:1.8;
+}
+.tour-machine-role{
+  font-size:13px;
+  line-height:1.8;
+}
+.tour-io-grid{gap:9px;margin-top:11px}
+.tour-io-grid>div{padding:9px 11px}
+.tour-io-grid small{font-size:11px;margin-bottom:5px}
+.tour-io-grid b{font-size:12.5px;line-height:1.7}
+.tour-route-line{font-size:12px;line-height:1.75;margin-top:10px}
+.tour-part-focus{padding:12px 14px;margin-top:12px}
+.tour-part-focus small{font-size:11px;letter-spacing:.25px}
+.tour-part-focus b{font-size:16px;line-height:1.5}
+.tour-part-focus>p{font-size:13px;line-height:1.8}
+.tour-part-explain{gap:7px;margin-top:10px;padding-top:10px}
+.tour-part-explain p{font-size:12.5px;line-height:1.8}
+.tour-machine-note{
+  margin-top:11px!important;
+  padding:9px 11px;
+  font-size:11.5px!important;
+  line-height:1.75!important;
+}
+.tour-toggle{
+  min-height:36px;
+  padding:7px 12px;
+  font-size:11px;
+}
+.process-tour-card.is-collapsed{
+  max-height:64px;
+  padding:10px 14px;
+}
+.process-tour-card.is-collapsed>.tour-card-topline{min-height:40px}
+.process-tour-card.is-collapsed>.tour-card-topline #tourPhaseLabel{font-size:10px;max-width:26%}
+.process-tour-card.is-collapsed>.tour-card-topline .tour-compact-title{font-size:12px}
+.process-tour-card.is-collapsed>.tour-card-topline #tourStepCount{font-size:10px}
+.mode-switch button{
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.mode-switch button:hover{transform:translateY(-1px)}
+@media(max-width:1050px){
+  .process-tour-card{width:min(640px,calc(100% - 30px));max-height:min(60vh,640px)}
+}
+@media(max-width:760px){
+  .process-tour-card{
+    left:8px;right:8px;bottom:76px;width:auto;
+    max-height:min(66vh,660px);
+    padding:13px 14px;
+  }
+  .process-tour-card .tour-card-topline,
+  .process-tour-card .tour-card-topline #tourPhaseLabel{font-size:10px}
+  .process-tour-card .tour-card-topline #tourStepCount{font-size:10px}
+  .process-tour-card h2{font-size:20px;line-height:1.4}
+  .process-tour-card>#tourDescription{font-size:13px;line-height:1.78}
+  .tour-machine-card{margin-top:10px;padding:10px 11px}
+  .tour-machine-head small{font-size:10px}
+  .tour-machine-head b{font-size:16px}
+  .tour-machine-head span:not(.tour-machine-index){font-size:9px}
+  .tour-machine-index{flex-basis:34px;height:34px;font-size:14px}
+  #tourMachineWhat{font-size:13px;line-height:1.75}
+  .tour-machine-role{font-size:12.5px;line-height:1.75}
+  .tour-io-grid{gap:7px;margin-top:9px}
+  .tour-io-grid>div{padding:8px}
+  .tour-io-grid small{font-size:10px}
+  .tour-io-grid b{font-size:11.5px;line-height:1.65}
+  .tour-route-line{font-size:11px;line-height:1.7}
+  .tour-part-focus{margin-top:9px;padding:10px 11px}
+  .tour-part-focus small{font-size:10px}
+  .tour-part-focus b{font-size:15px}
+  .tour-part-focus>p{font-size:12px;line-height:1.75}
+  .tour-part-explain p{font-size:11.5px;line-height:1.75}
+  .tour-machine-note{font-size:10.5px!important;line-height:1.7!important}
+  .tour-toggle{min-height:35px;padding:7px 10px;font-size:10.5px}
+  .process-tour-card.is-collapsed{max-height:60px;padding:9px 10px}
+  .process-tour-card.is-collapsed>.tour-card-topline{min-height:40px;gap:7px}
+  .process-tour-card.is-collapsed>.tour-card-topline #tourPhaseLabel{font-size:9px;max-width:24%}
+  .process-tour-card.is-collapsed>.tour-card-topline .tour-compact-title{font-size:11px}
+  .process-tour-card.is-collapsed>.tour-card-topline #tourStepCount{font-size:9px}
+}
+@media(max-width:420px){
+  .process-tour-card{max-height:min(68vh,680px);padding:12px}
+  .process-tour-card h2{font-size:19px}
+  .tour-io-grid{grid-template-columns:1fr}
+  .tour-io-grid>div{padding:8px 10px}
+  .process-tour-card.is-collapsed{max-height:58px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ui-view-enter{animation:none!important}
+  .mode-switch button{transition:none}
+}
